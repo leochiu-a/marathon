@@ -203,7 +203,7 @@ function bubble() {
   if (q && on) { camera.updateMatrixWorld(); spot.copy(q.at()).project(camera); on = spot.z < 1 && Math.abs(spot.x) < 0.95 && Math.abs(spot.y) < 1.2; if (on) { e.textContent = q.text; e.style.left = `${(spot.x * 50 + 50).toFixed(2)}%`; e.style.top = `${Math.max(24, 50 - spot.y * 50).toFixed(2)}%` } }
   e.hidden = !on
 }
-const pose = { x: 0, y: 0, z: 0, heading: 0, phase: 0, run: 0, cheer: 0, fade: 1, lean: 0 }, M = new THREE.Matrix4()
+const pose = { x: 0, y: 0, z: 0, heading: 0, phase: 0, run: 0, cheer: 0, fade: 1, lean: 0 }, M = new THREE.Matrix4(), balloon = new THREE.Vector3()
 function fillPeople() {
   people.begin()
   const p = crowd.player, chasing = mode !== 'countdown' && (mode !== 'title' || late()), back = held('KeyC') && mode === 'race'
@@ -219,7 +219,11 @@ function fillPeople() {
       if (behind > 0.5 && behind < 6.2 && side < 1.25) pose.fade = Math.max(0, Math.min(1, (side - 0.62) / 0.6)); if (pose.fade < 0.15) pose.fade = 0
     }
     const guise = eggs.lookFor(a); if (guise) pose.cheer = 1; people.add(guise ?? looks[i], pose, camera.position)
-    if (a.pacer) for (let k = 0; k < 3; k++) { const sway = Math.sin(time * 1.7 + k * 2 + pacer) * 0.09; M.makeTranslation(q.x + (k - 1) * 0.27 + sway, q.y + 2.3 + (k === 1 ? 0.3 : 0) + Math.abs(Math.sin(a.phase)) * 0.05 * a.run, q.z + sway + (k === 1 ? 0.16 : 0)); balloons.setMatrixAt(pacer * 3 + k, M); if (k === 2) pacer++ }
+    if (a.pacer) for (let k = 0; k < 3; k++) {
+      const sway = Math.sin(time * 1.7 + k * 2 + pacer) * 0.09; balloon.set(q.x + (k - 1) * 0.27 + sway, q.y + 2.3 + (k === 1 ? 0.3 : 0) + Math.abs(Math.sin(a.phase)) * 0.05 * a.run, q.z + sway + (k === 1 ? 0.16 : 0))
+      const size = THREE.MathUtils.smoothstep(balloon.distanceTo(camera.position), 1, 2.6); M.makeScale(size, size, size).setPosition(balloon) // gone before one can fill the screen
+      balloons.setMatrixAt(pacer * 3 + k, M); if (k === 2) pacer++
+    }
   })
   balloons.count = pacer * 3; balloons.instanceMatrix.needsUpdate = true
   eggs.draw(people, camera.position, crowd, time); bubble()
