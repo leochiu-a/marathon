@@ -1,4 +1,5 @@
-import { FINISH_S, kmAt, place, RACE, streetAt } from './course'
+import { aidNear, FINISH_S, kmAt, place, RACE, streetAt } from './course'
+import { FARE, fareAt } from './fare'
 import type { Crowd } from './crowd/sim'
 import type { Weather } from './weather'
 
@@ -8,7 +9,7 @@ export interface Caller { s: number; d: number; x: number; y: number; z: number;
 const ALWAYS = ['加油！', '跑者加油！', '你很棒！', '腳步很漂亮！', '加油加油加油！', '帥喔！', '保持這個節奏！']
 const EARLY = ['不要衝，後面還很長！', '早安，加油！', '慢慢來，跑得開心！']
 const LATE = ['撐住！你可以的！', '不要停，小步跑也好！', '都跑到這裡了，加油！', '深呼吸，再一下下！']
-const CREW = ['水在這邊！', '慢慢喝，不要急！', '後面桌子還有！', '杯子丟旁邊就好！', '辛苦了，加油！']
+const CREW = ['後面桌子還有！', '杯子丟旁邊就好！', '辛苦了，加油！']
 const CHAT = ['先不要追，慢慢跑', '等一下吃什麼？', '你第幾次跑台北馬？', '昨天緊張到睡不著', '我跟在你後面喔！']
 const WET = ['鞋子全濕了…', '下雨反而比較涼', '小心水窪！']
 /** What runners remark on as they pass it, by the name of the street. */
@@ -33,7 +34,7 @@ export class Calls {
     const pacer = crowd.runners.find(a => a.pacer && a.s - p.s > 2 && a.s - p.s < 14)
     if (pacer && Math.random() < 0.3) this.say(['跟著氣球跑，肩膀放鬆！', '配速很穩，跟好！', '前面有水站，記得喝！'], () => { const q = place(pacer.s, pacer.d); return { ...q, y: q.y + 2.95 } })
     else if (one && Math.random() < 0.7) {
-      const lines = one.crew ? CREW : left < 1.2 ? ['最後一公里！衝啊！', '終點就在前面！'] : worn ? [...LATE, ...ALWAYS.slice(0, 3), `剩下 ${Math.ceil(left)} 公里！`] : km < 5 ? [...ALWAYS, ...EARLY] : ALWAYS
+      const aid = aidNear(one.s, one.d), lines = one.crew ? [...aid ? FARE[fareAt(aid, one.s)].calls : [], ...CREW] : left < 1.2 ? ['最後一公里！衝啊！', '終點就在前面！'] : worn ? [...LATE, ...ALWAYS.slice(0, 3), `剩下 ${Math.ceil(left)} 公里！`] : km < 5 ? [...ALWAYS, ...EARLY] : ALWAYS
       this.say(lines, () => ({ x: one.x, y: one.y + 2.05, z: one.z })); heard(Math.sign(one.d) * 0.6)
     } else {
       const a = crowd.runners.find(a => a !== p && !a.pacer && a.s - p.s > 4 && a.s - p.s < 12 && Math.abs(a.d - p.d) < 3.5 && (!worn || a.walk > 0 || Math.random() < 0.3)); if (!a || p.s > FINISH_S - 40) return

@@ -118,21 +118,6 @@ export function kmBoards(b: Batch, group: THREE.Group, from: number, to: number)
     b.box(metal, at(p.x, p.y, p.z, p.heading), 0.06, 0.7, 0.06, 0, 0.35, 0, 0x888888)
   }
 }
-const cup = new THREE.CylinderGeometry(0.042, 0.03, 0.1, 7)
-export function aidStation(b: Batch, group: THREE.Group, aid: Aid, r: Rng) {
-  const k = Math.sign(aid.d), wp = place(aid.from - 12, k * (halfAt(aid.from) - 0.25)), wm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, 0.06), board(256, 352, '#1b8fc4', g => { g.fillStyle = '#fff'; g.font = `900 92px ${FONT}`; g.fillText('補給', 128, 92); g.fillText('站', 128, 190); g.font = '800 44px Arial'; g.fillText('WATER', 128, 290) }))
-  wm.applyMatrix4(at(wp.x, wp.y + 1.4, wp.z, wp.heading + Math.PI)); wm.castShadow = true; group.add(wm)
-  for (let s = aid.from; s <= aid.to; s += 2.1) {
-    const p = place(s, aid.d), m = at(p.x, p.y, p.z, p.heading)
-    b.box(solid, m, 0.62, 0.05, 2, 0, 0.8, 0, 0xf4f1ea); b.box(solid, m, 0.58, 0.55, 1.96, 0, 0.52, 0, 0x2f9fd0)
-    for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) if (r.chance(0.85)) b.add(solid, cup.clone().translate(-0.18 + j * 0.17, 0.875, -0.85 + i * 0.21), m, r.chance(0.5) ? 0xffffff : 0xd8eef8)
-  }
-  for (let i = 0; i < 130; i++) { // dropped cups
-    const s = aid.from + 4 + Math.abs(r.range(-1, 1)) * 26, d = aid.d - k * (0.5 + r.next() ** 1.6 * (Math.abs(aid.d) - 0.6)), p = place(s, d)
-    b.add(solid, cup.clone().rotateX(1.5).rotateY(r.range(0, 6)), at(p.x, p.y + 0.04, p.z), 0xf6f6f2)
-  }
-  b.add(paint, ribbon(aid.from - 1, aid.to + 8, Math.min(aid.d, aid.d - k * 2.2), Math.max(aid.d, aid.d - k * 2.2), 0.012), null, 0x4b4a50)
-}
 export function car(b: Batch, m: THREE.Matrix4, color: number) {
   b.box(metal, m, 1.75, 0.62, 4.4, 0, 0.62, 0, color); b.box(metal, m, 1.55, 0.58, 2.3, 0, 1.2, -0.15, 0x27333c); b.box(metal, m, 1.5, 0.06, 2, 0, 1.5, -0.15, color)
   for (const x of [-0.8, 0.8]) for (const z of [-1.35, 1.35]) b.add(solid, new THREE.CylinderGeometry(0.33, 0.33, 0.22, 14).rotateZ(Math.PI / 2).translate(x, 0.33, z), m, 0x1b1c1f)

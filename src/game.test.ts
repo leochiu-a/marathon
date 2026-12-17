@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { Body } from './body'
-import { clockRate, edgeAt, EGG, FINISH_S, frameAt, kmAt, paceForSpeed, place, RACE, RACES, S_MAX, setRace, speedForPace, STAGES, sAtKm, streetAt } from './course'
+import { fare, fareAt } from './fare'
+import { AID, clockRate, edgeAt, EGG, FINISH_S, frameAt, kmAt, paceForSpeed, place, RACE, RACES, S_MAX, setRace, speedForPace, STAGES, sAtKm, streetAt } from './course'
 import { Crowd } from './crowd/sim'
 import { rng } from './rng'
 
@@ -34,6 +35,12 @@ describe.each(RACES)('$name course', race => {
   }, 60000)
   it('can be joined part-way', () => { for (const q of STAGES.slice(1)) { const c = new Crowd(1000, q.from + 5, rng(4)); runFor(c, 1, 8); expect(c.player.s).toBeGreaterThan(q.from + 15); expect(c.runners.length + c.unseenAhead.length + c.unseenBehind.length).toBe(1000) } })
   it('names where the runner is', () => { expect(streetAt(0)).toBe('市民廣場'); expect(streetAt(FINISH_S)).toBe(race.finish) })
+})
+describe.each(RACES)('$name drink stations', race => {
+  it('always have sports drink and water, and lay out more later on', () => {
+    setRace(race); for (const a of AID) { expect(fare(a).slice(0, 2)).toEqual(['sport', 'water']); expect(fareAt(a, a.from)).toBe('sport'); expect(fareAt(a, a.to)).toBe(fare(a).at(-1)) }
+    expect(fare(AID[0])).toHaveLength(2); expect(fare(AID.at(-1)!)).toContain('sponge')
+  })
 })
 describe('body', () => {
   const run = (b: Body, pace: number, km: number) => { for (let k = 0; k < km && b.stamina > 0; k += 0.1) b.step({ v: speedForPace(pace), draft: 0, km: 0.1, raceSeconds: pace / 10 }); return b.stamina }

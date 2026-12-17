@@ -7,6 +7,7 @@ import { stayAwake } from './awake'
 import { Eggs } from './eggs'
 import { Album, crop } from './album'
 import { Staff } from './staff'
+import { FARE, fare, fareAt, type Item } from './fare'
 import { Cup } from './cup'
 import { Calls } from './calls'
 import { medal, wrapped } from './medal'
@@ -30,7 +31,7 @@ import { sky } from './world/sky'
 import { tickWind } from './world/trees'
 import { scrap, World } from './world/world'
 
-const FIELD = 1000, PLAYER_START = -24, COUNTDOWN = 7, SIP = 2 // SIP: stamina per cup
+const FIELD = 1000, PLAYER_START = -24, COUNTDOWN = 7, SIP = 4 // SIP: stamina from one drink station
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view') as HTMLCanvasElement, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false }) // only the composer draws to the canvas, and it brings its own depth
 renderer.domElement.addEventListener('webglcontextlost', () => location.reload()) // the scenery is only on the graphics card, so it has to be built again
@@ -65,7 +66,7 @@ addEventListener('resize', resize); resize()
 
 type Mode = 'title' | 'countdown' | 'race' | 'done'
 let mode: Mode = 'title', time = 0, sinceGun = -COUNTDOWN, raceClock = 0, passedLineAt = -1, paused = false
-let crowd: Crowd, looks: Look[], body: Body, targetPace = RACE.steady, sips = 0, sipWait = 0, clapWait = 0, row = 0, heat = 0.3, splitKm = 0, splitClock = 0, splits: number[] = [], stage = STAGES[0], bumpWait = 0, warned = false, fov = 55
+let crowd: Crowd, looks: Look[], body: Body, targetPace = RACE.steady, taken: Item[] = [], sipWait = 0, clapWait = 0, row = 0, heat = 0.3, splitKm = 0, splitClock = 0, splits: number[] = [], stage = STAGES[0], bumpWait = 0, warned = false, fov = 55
 let from = STAGES[0] // where the next race starts
 let snap = 0 // a photograph is due, from this side: -1 left, 1 right
 let sprayWait = 0
@@ -85,7 +86,7 @@ function reset() {
   if (late()) { // the first part is taken as run at the race's steady pace
     sinceGun = 9999; passedLineAt = 0; raceClock = from.km0 * RACE.steady; body.stamina = Math.max(40, 100 - body.drainPerKm(speedForPace(RACE.steady), 0.3) * from.km0 + SIP * AID.filter(a => a.to < from.from).length); body.heart = 148; crowd.player.run = 1
   }
-  eggs.reset(); calls.reset(); staff.reset(); cup.reset(); album.reset(); snap = sprayWait = doneFor = 0; sips = 0; clapWait = 0; row = 0; heat = 0.3; splits = []; splitKm = Math.floor(kmAt(s) / 5) * 5; splitClock = splitKm * RACE.steady; stage = stageAt(Math.max(0, s)); warned = false; camD.v = 0.4; camD.y = heightAt(s)
+  eggs.reset(); calls.reset(); staff.reset(); cup.reset(); album.reset(); snap = sprayWait = doneFor = 0; taken = []; clapWait = 0; row = 0; heat = 0.3; splits = []; splitKm = Math.floor(kmAt(s) / 5) * 5; splitClock = splitKm * RACE.steady; stage = stageAt(Math.max(0, s)); warned = false; camD.v = 0.4; camD.y = heightAt(s)
 }
 async function begin() {
   if (mode === 'countdown' || mode === 'race' || hurry) return
@@ -185,8 +186,9 @@ function update(dt: number) {
       const medics = staff.medicsAhead(s0, p.s); if (medics) hud.pop(`前方醫護站，靠${medics > 0 ? '右' : '左'}側可以噴痠痛噴霧`, 3)
       sprayWait -= dt; if (sprayWait < 0 && staff.reaches(p.s, p.d)) { sprayWait = 20; staff.spray(time); sound.spray(); body.recover(4); hud.pop('腳涼涼的，體力 +4', 1.8) }
       sipWait -= dt; const aid = aidNear(p.s, p.d)
-      if (aid && Math.abs(p.d - aid.d) < 2.3 && sips < 2 && sipWait < 0) { sips++; sipWait = 2; cup.take(Math.sign(aid.d)); body.recover(SIP); sound.water(); hud.pop(`喝到水了，體力 +${SIP}`, 1.6) }
-      const next = AID.filter(a => p.s > a.from - 40 && s0 <= a.from - 40); if (next.length) { sips = 0; hud.pop(next.length > 1 ? '前方補給站，兩側都有' : `前方補給站，靠${next[0].d > 0 ? '右' : '左'}側跑`, 3) }
+      const item = aid && Math.abs(p.d - aid.d) < 2.3 && sipWait < 0 ? fareAt(aid, p.s) : null
+      if (aid && item && !taken.includes(item)) { const q = FARE[item]; taken.push(item); sipWait = 0.9; cup.take(Math.sign(aid.d), item); body.recover(q.stamina); body.heart -= q.heart; if (item !== 'banana') sound.water(); hud.pop(`${q.said}，體力 +${q.stamina}`, 1.5) }
+      const next = AID.filter(a => p.s > a.from - 40 && s0 <= a.from - 40); if (next.length) { taken = []; hud.pop(`前方補給站，${next.length > 1 ? '兩側都有' : `靠${next[0].d > 0 ? '右' : '左'}側跑`}：${fare(next[0]).map(q => FARE[q].name).join('、')}`, 3.5) }
       clapWait -= dt
       if (p.d ** 2 > 0 && clapWait < 0 && p.v > 1 && world.handAt(p.s, p.d)) { clapWait = 1.5; body.recover(0.3); sound.clap(); heat = Math.min(1.4, heat + 0.2); hud.pop('擊掌！', 0.9) }
       if (clapWait < 1.05 && p.v > 1 && eggs.handAt(p.s, p.d)) { clapWait = 1.5; body.recover(0.4); sound.clap(); heat = Math.min(1.4, heat + 0.1); hud.pop(`一路擊掌 ×${++row}`, 1.2) }
