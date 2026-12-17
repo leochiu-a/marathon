@@ -35,9 +35,11 @@ export class World {
   /** Builds the next stage along the course and returns it. */
   buildNext() {
     const { build, show } = this.todo.shift()!, site = build(); site.group.visible = false
-    if (!site.moving.length) site.group.traverse(o => { o.updateMatrix(); o.matrixAutoUpdate = false })
     const fans = new Spectators(site.fans, 55 + this.parts.length); if (this.weather) fans.dress(this.weather)
-    this.group.add(site.group); this.parts.push({ site, show, fans }); return site
+    this.group.add(site.group); site.group.updateMatrixWorld(true)
+    // three.js walks everything in the scene before each picture; only a stage in sight with something moving in it needs that
+    const walk = site.group.updateMatrixWorld; site.group.updateMatrixWorld = function (force) { if (this.visible && site.moving.length) walk.call(this, force) }
+    this.parts.push({ site, show, fans }); return site
   }
   dress(w: Weather) { this.weather = w; for (const p of this.parts) p.fans.dress(w) }
   private get live() { return this.parts.filter(p => p.site.group.visible) }

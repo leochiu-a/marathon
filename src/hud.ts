@@ -1,9 +1,13 @@
 import routes from './route.json'
 import { RACE } from './course'
+import { TOUCH } from './device'
 
 const $ = (id: string) => document.getElementById(id)!
 export const mmss = (sec: number) => { const s = Math.round(sec); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
 export const hms = (sec: number) => { const s = Math.floor(sec); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` }
+
+/** Text set again, even to the same words, makes the page lay itself out again. */
+const write = (e: HTMLElement, text: string) => { if (e.textContent !== text) e.textContent = text }
 
 /** Course outline with the distance covered so far. */
 class CourseMap {
@@ -33,13 +37,13 @@ export class Hud {
   show(on: boolean) { $('hud').hidden = !on }
   update(s: { v: number; pace: number; target: number; heart: number; stamina: number; advice: { text: string; mood: 'good' | 'low' | 'rest' }; draft: boolean; km: number; place: string; clock: number; rank: number; dt: number }) {
     const e = this.el
-    e.pace.textContent = s.v < 0.6 ? '--:--' : mmss(Math.min(s.pace, 1199)); e.target.textContent = mmss(s.target)
-    e.heart.textContent = String(Math.round(s.heart)); e.staminaText.textContent = String(Math.round(s.stamina))
+    write(e.pace, s.v < 0.6 ? '--:--' : mmss(Math.min(s.pace, 1199))); write(e.target, mmss(s.target))
+    write(e.heart, String(Math.round(s.heart))); write(e.staminaText, String(Math.round(s.stamina)))
     e.stamina.style.transform = `scaleX(${s.stamina / 100})`; e.stamina.style.background = s.stamina > 50 ? '#27b3ac' : s.stamina > 25 ? '#ffc45e' : '#ff6f4d'
-    if (e.advice.textContent !== s.advice.text) e.advice.textContent = s.advice.text; e.advice.dataset.mood = s.advice.mood
-    e.draft.classList.toggle('on', s.draft); e.km.textContent = s.km >= RACE.km ? String(RACE.km) : (Math.floor(s.km * 100) / 100).toFixed(2); e.place.textContent = s.place; e.clock.textContent = hms(s.clock); e.rank.textContent = String(s.rank)
+    write(e.advice, s.advice.text); e.advice.dataset.mood = s.advice.mood
+    e.draft.classList.toggle('on', s.draft); write(e.km, s.km >= RACE.km ? String(RACE.km) : (Math.floor(s.km * 100) / 100).toFixed(2)); write(e.place, s.place); write(e.clock, hms(s.clock)); write(e.rank, String(s.rank))
     this.beat += (s.dt * s.heart) / 60; (e.heart.previousElementSibling as HTMLElement).style.transform = `scale(${1 + 0.28 * Math.max(0, 1 - (this.beat % 1) * 4)})`
-    this.map.draw(s.km)
+    if (!TOUCH) this.map.draw(s.km) // the phone layout has no room for it
     if (this.until > 0 && (this.until -= s.dt) <= 0) e.pop.classList.remove('on')
   }
   pop(text: string, seconds = 2) { this.el.pop.textContent = text; this.el.pop.classList.add('on'); this.until = seconds }

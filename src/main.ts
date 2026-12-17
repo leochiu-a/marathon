@@ -255,7 +255,8 @@ const rest = (ms = 0) => new Promise(r => setTimeout(r, ms)) // lets the page pa
 /** The loading runner covers the race's distance. */
 const progress = (at: number) => { document.querySelector<HTMLElement>('.lane')!.style.setProperty('--at', String(at)); $('loaderKm').textContent = (at * RACE.km).toFixed(1); return rest() }
 let stocked: Promise<void>, hurry = false // hurry: someone is waiting at the start line for the rest of the course
-const peek = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }), scout = new THREE.PerspectiveCamera(55, 1, 0.25, 1600)
+// Graphics chips build their programs per kind of target, so this one has to match the one the race is drawn to
+const peek = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: composer.multisampling }), scout = new THREE.PerspectiveCamera(55, 1, 0.25, 1600)
 /** Lays out a race, then opens its title page as soon as the start line is standing. The rest of the course follows behind it. */
 async function prepare(race: typeof RACE) {
   const go = $('start') as HTMLButtonElement
@@ -268,9 +269,10 @@ async function prepare(race: typeof RACE) {
   world = new World(); eggs = new Eggs(sound, (text, seconds) => hud.pop(text, seconds)); scene.add(world.group, eggs.group)
   let at = 0; await progress(at)
   while (!world.readyAt(PLAYER_START)) { world.buildNext(); await progress(at += (1 - at) / 2) }
-  setWeather(weather); choose(STAGES[0]); update(0.001); stageView(0.001); composer.render(); await progress(1)
+  setWeather(weather); choose(STAGES[0]); update(0.001); stageView(0.001); confetti.mesh.visible = true; composer.render(); confetti.mesh.visible = false; // drawn once ahead of the gun, so nothing has to be prepared when it fires
+  await progress(1)
   for (const b of document.querySelectorAll<HTMLButtonElement>('#races button, #weathers button')) b.disabled = false
-  hurry = false; stocked = stock(world); go.disabled = false; go.focus(); document.body.classList.remove('loading'); last = performance.now(); renderer.setAnimationLoop(frame); sound.load()
+  hurry = false; stocked = stock(world); go.disabled = false; go.focus(); document.body.classList.remove('loading'); last = performance.now(); renderer.setAnimationLoop(frame); void rest(300).then(() => sound.load()) // once the title page has been painted
 }
 /** Builds the rest of the course behind the title page, opening each starting point as it becomes ready. */
 async function stock(w: World) {

@@ -103,7 +103,8 @@ export class Crowd {
       const isPlayer = a === this.player
       // The start ripples back through the field.
       if (!a.started && sinceGun > 0.25 - a.s / 9 + (a.phase % 1) * 0.5) a.started = true
-      let limit = a.started ? a.target : 0, push = 0, blockedBy: Runner | null = null
+      if (!a.started) continue // still standing in the queue
+      let limit = a.target, push = 0, blockedBy: Runner | null = null
       const k = Math.floor(a.s / CELL)
       for (let c = k - 1; c <= k + 2; c++) for (const b of this.cells.get(c) ?? []) {
         if (b === a) continue
@@ -116,7 +117,7 @@ export class Crowd {
       }
       let want = push
       if (isPlayer) { want = push * 0.45 + steer * Math.min(3.1, 0.9 + a.v * 0.5); bumped.ahead = blockedBy }
-      else if (a.started) {
+      else {
         if (blockedBy && blockedBy.v < a.target * 0.97) {
           const dir = blockedBy.d > a.d + 0.06 ? -1 : blockedBy.d < a.d - 0.06 ? 1 : a.side
           want += dir * 1.15
@@ -125,8 +126,7 @@ export class Crowd {
         const aid = a.water && aidNear(a.s, 45), e = edgeAt(a.s)
         if (aid) want += Math.max(0, aid.d - 1.6 - a.d) * 0.22
         else if (Math.abs(a.d) > e - 0.85) want -= Math.sign(a.d) * 0.25
-      } else want = 0
-      if (!a.started) want = 0
+      }
       const EDGE = edgeAt(a.s)
       if (Math.abs(a.d) > EDGE - 0.35 && Math.sign(want) === Math.sign(a.d)) { want *= Math.max(0, (EDGE - Math.abs(a.d)) / 0.35); a.side = -Math.sign(a.d) }
       a.vd += (want - a.vd) * Math.min(1, dt * (isPlayer ? 9 : 4))

@@ -1,5 +1,4 @@
-const FILES = ['crowd.mp3', 'applause.mp3', 'cheer1.mp3', 'cheer2.mp3', 'steps.wav', 'wet.wav'] as const
-type File = typeof FILES[number]
+type File = 'crowd.mp3' | 'applause.mp3' | 'cheer1.mp3' | 'cheer2.mp3' | 'steps.wav' | 'wet.wav'
 const LOOP_IN = 0.2, LOOP_EXTRA = 0.4 // each loop repeats its first 0.4 s at the end, so the jump back lands on identical sound
 const STEPS = 8, STEP = 0.34 // one runner's consecutive steps, left and right in turn, laid end to end in steps.wav and wet.wav
 
@@ -8,20 +7,22 @@ export class Sound {
   private c?: AudioContext; private out!: GainNode; private noise!: AudioBuffer
   private crowd!: GainNode; private applause!: GainNode
   private cheers: AudioBuffer[] = []; private steps?: AudioBuffer; private wet?: AudioBuffer; private foot = 0; private nextCheer = 0
-  private files = new Map<File, Promise<ArrayBuffer>>()
   muted = false
-  /** Downloads the recordings. Called once the page is up, so they do not hold it back. */
-  load() { for (const f of FILES) void this.file(f) }
-  private file(f: File) { let q = this.files.get(f); if (!q) this.files.set(f, q = fetch(`sounds/${f}`).then(r => r.arrayBuffer())); return q }
-  start() {
-    if (this.c) { void this.c.resume(); return }
+  /**
+   * Opens the sound device and readies the recordings, all silent until start(). Opening the
+   * device stops the picture for a moment, so this is best done while nothing is happening.
+   */
+  load() {
+    if (this.c) return
     const c = this.c = new AudioContext(); this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : 0.8
     const comp = c.createDynamicsCompressor(); this.out.connect(comp).connect(c.destination)
     this.noise = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
     this.crowd = this.bed('crowd.mp3'); this.applause = this.bed('applause.mp3')
     void Promise.all([this.decode('cheer1.mp3'), this.decode('cheer2.mp3')]).then(q => { this.cheers = q }); void this.decode('steps.wav').then(q => { this.steps = q }); void this.decode('wet.wav').then(q => { this.wet = q })
   }
-  private async decode(f: File) { return this.c!.decodeAudioData(await this.file(f)) }
+  /** Lets the sound out. Browsers only allow it within a tap or a key press. */
+  start() { this.load(); void this.c!.resume() }
+  private async decode(f: File) { return this.c!.decodeAudioData(await (await fetch(`sounds/${f}`)).arrayBuffer()) }
   /** A recording that loops without a seam, silent until its gain is raised. */
   private bed(f: File) {
     const c = this.c!, g = c.createGain(); g.gain.value = 0; g.connect(this.out)
