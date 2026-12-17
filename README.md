@@ -4,22 +4,19 @@
 
 **線上試玩：https://leochiu-a.github.io/marathon/**（需要鍵盤）
 
+[![仁愛路起跑，前方是擠滿跑者的起跑拱門](docs/start.jpg)](https://leochiu-a.github.io/marathon/)
+
+| 中山北路 | 環東高架 |
+| --- | --- |
+| ![中山北路，路旁有電音三太子加油](docs/zhongshan.jpg) | ![環東高架，兩側是內湖辦公大樓](docs/huandong.jpg) |
+| **河濱公園** | **南京東路（半馬）** |
+| ![河濱補給站，左邊是堤防壁畫](docs/riverside.jpg) | ![南京東路的招牌和騎樓](docs/nanjing.jpg) |
+
 - **全馬 42.195K**：仁愛路、中正紀念堂、北門、總統府、中山橋、環東高架、河濱公園，進臺北田徑場
 - **半馬 21.0975K**：杭州南路折返、景福門、中山橋、堤頂大道、麥帥一橋，終點在南京東路四段
 - 沿途有彩蛋，全馬八個、半馬六個
 
 街道順序照實際路線，長度有壓縮，補給站位置是估的。這是個人作品，與賽事主辦單位無關。
-
-## 開發
-
-```bash
-pnpm install
-pnpm dev         # http://localhost:5199
-pnpm test
-pnpm build       # 輸出單一檔案 dist/index.html
-```
-
-推到 `main` 會自動測試、打包並部署到 GitHub Pages。
 
 ## 操作
 
@@ -32,6 +29,19 @@ pnpm build       # 輸出單一檔案 dist/index.html
 | T | 吐舌頭（遇到舉牌的學生時） |
 | M | 聲音 |
 | P | 暫停 |
+
+## 開發
+
+使用 TypeScript、three.js 和 Vite，需要 Node.js 和 pnpm。
+
+```bash
+pnpm install
+pnpm dev         # http://localhost:5199
+pnpm test
+pnpm build       # 輸出單一檔案 dist/index.html
+```
+
+推到 `main` 會自動測試、打包並部署到 GitHub Pages。
 
 ## 程式結構
 
