@@ -156,9 +156,9 @@ function update(dt: number) {
       if (Math.floor(ph0 / Math.PI) !== Math.floor(p.phase / Math.PI)) sound.step(p.v / FASTEST, weather.wet)
       const now = stageAt(Math.max(0, p.s)); if (now !== stage) { stage = now; hud.pop(`${now.name}　${now.note}`, 4) }
       if (!TOUCH && p.s > MARK.kaidao + 18 && s0 <= MARK.kaidao + 18) hud.pop('按住 C 回頭看，總統府在身後', 3)
-      sipWait -= dt; const aid = aidNear(p.s)
-      if (aid && p.d > aid.d - 2.3 && sips < 2 && sipWait < 0) { sips++; sipWait = 2; body.recover(SIP); sound.water(); hud.pop(`喝到水了，體力 +${SIP}`, 1.6) }
-      if (AID.some(a => p.s > a.from - 40 && s0 <= a.from - 40)) { sips = 0; hud.pop('前方補給站，靠右側跑', 3) }
+      sipWait -= dt; const aid = aidNear(p.s, p.d)
+      if (aid && Math.abs(p.d - aid.d) < 2.3 && sips < 2 && sipWait < 0) { sips++; sipWait = 2; body.recover(SIP); sound.water(); hud.pop(`喝到水了，體力 +${SIP}`, 1.6) }
+      const next = AID.filter(a => p.s > a.from - 40 && s0 <= a.from - 40); if (next.length) { sips = 0; hud.pop(next.length > 1 ? '前方補給站，兩側都有' : `前方補給站，靠${next[0].d > 0 ? '右' : '左'}側跑`, 3) }
       clapWait -= dt
       if (p.d ** 2 > 0 && clapWait < 0 && p.v > 1 && world.handAt(p.s, p.d)) { clapWait = 1.5; body.recover(0.3); sound.clap(); heat = Math.min(1.4, heat + 0.2); hud.pop('擊掌！', 0.9) }
       if (clapWait < 1.05 && p.v > 1 && eggs.handAt(p.s, p.d)) { clapWait = 1.5; body.recover(0.4); sound.clap(); heat = Math.min(1.4, heat + 0.1); hud.pop(`一路擊掌 ×${++row}`, 1.2) }

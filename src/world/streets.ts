@@ -103,11 +103,12 @@ export const ZHONGHUA: Lot[] = [
   { w: 12, floors: 5, style: 4, tint: 0x8f9294, front: [0x4a4e50, 2], name: ['鐘錶行', NAVY, YELLOW], up: [['鐘錶', NAVY, YELLOW]] },
 ]
 
-/** 忠孝西路: the old stone post office, then a grey stone arcade stacked with cram-school signs and a tower over it. */
+/** 忠孝西路: an old stone building, a tower stacked with upright signs, green glass, then pale stone at the corner. */
 export const ZHONGXIAO: Lot[] = [
-  { w: 16, floors: 3, style: 4, tint: 0xa08c70, ribs: 0x8c7a62, columns: 0x8c7a62 },
-  { w: 13, floors: 6, style: 4, tint: 0xb9b6ae, front: [0x77736a, 3], name: ['補習班大樓', '#77736a', WHITE], up: [['升學補習', RED, WHITE], ['公職考試', BLUE, WHITE], ['留學美語', NAVY, YELLOW], ['數位科技', TEAL, WHITE]], columns: 0x77736a },
-  { w: 13, floors: 17, style: 4, tint: 0x8f969c, ribs: 0x6f767c, name: ['聯合診所', WHITE, RED], up: [['診所', WHITE, BLUE], ['牙科', TEAL, WHITE]] },
+  { w: 11, floors: 3, style: 4, tint: 0xa08c70, ribs: 0x8c7a62, columns: 0x8c7a62 },
+  { w: 9, floors: 10, style: 4, tint: 0xb9b6ae, front: [0x77736a, 2], columns: 0x77736a, name: ['補習班大樓', '#77736a', WHITE], up: [['升學補習', RED, WHITE], ['公職考試', BLUE, WHITE], ['留學美語', NAVY, YELLOW], ['數位科技', TEAL, WHITE]] },
+  { w: 10, floors: 14, style: 2, tint: 0x6fb09a, columns: 0xd9cdb4, front: [0xd9cdb4, 2] },
+  { w: 8, floors: 8, style: 3, tint: 0xd9cdb4, columns: 0xd9cdb4 },
 ]
 
 /** 明水路, left: old walk-ups by the bridge, then flats in brown-pink tile round an orange warehouse. */

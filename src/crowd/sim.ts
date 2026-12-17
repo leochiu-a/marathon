@@ -122,8 +122,8 @@ export class Crowd {
           want += dir * 1.15
         }
         if (head && a.s > head.s - 1 && a.s < head.s + 12 && Math.abs(a.d - head.d) < 1.2) want += (Math.sign(a.d - head.d) || a.side) * 2
-        const aid = a.water && aidNear(a.s, 45), e = edgeAt(a.s)
-        if (aid) want += Math.max(0, aid.d - 1.6 - a.d) * 0.22
+        const aid = a.water && aidNear(a.s, a.d, 45), e = edgeAt(a.s)
+        if (aid) { const k = Math.sign(aid.d); want += k * Math.max(0, Math.abs(aid.d) - 1.6 - k * a.d) * 0.22 }
         else if (Math.abs(a.d) > e - 0.85) want -= Math.sign(a.d) * 0.25
       } else want = 0
       if (!a.started) want = 0

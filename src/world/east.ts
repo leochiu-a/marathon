@@ -45,6 +45,13 @@ const mural = faced(2048, 512, g => {
   for (let i = 0; i < 9; i++) { g.fillStyle = ['#f0e6d2', '#d8668f', '#3f7f8f'][i % 3]; g.beginPath(); g.ellipse(1150 + i * 92, 190 + (i % 4) * 46, 10, 26, i, 0, 7); g.fill() }
   for (let i = 0; i < 80; i++) { const x = r.range(0, 2048), h = r.range(50, 300), q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, 'rgba(40,44,44,.4)'); q.addColorStop(1, 'rgba(40,44,44,0)'); g.fillStyle = q; g.fillRect(x, 0, r.range(4, 22), h) }
 })
+/** Blue and green blocks of colour, like a map of the river. */
+const atlas = faced(2048, 512, g => {
+  g.fillStyle = '#5b9cc2'; g.fillRect(0, 0, 2048, 512)
+  for (let i = 0; i < 60; i++) { g.fillStyle = r.pick(['#3f86b4', '#7fc0c9', '#6fae7c', '#4f9a86', '#a9cf9a', '#2f6f9f', '#cfe0c8']); g.beginPath(); const x = r.range(-60, 2048), y = r.range(-40, 480); g.moveTo(x, y); for (let j = 0; j < 5; j++) g.lineTo(x + r.range(-40, 230), y + r.range(-40, 190)); g.fill() }
+  g.strokeStyle = '#e8f2f0'; g.lineWidth = 16; g.lineJoin = 'round'; g.beginPath(); for (let x = 0; x <= 2048; x += 64) g.lineTo(x, 250 + 90 * Math.sin(x * 0.009) + 34 * Math.sin(x * 0.031)); g.stroke()
+  for (let i = 0; i < 80; i++) { const x = r.range(0, 2048), h = r.range(50, 300), q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, 'rgba(40,44,44,.35)'); q.addColorStop(1, 'rgba(40,44,44,0)'); g.fillStyle = q; g.fillRect(x, 0, r.range(4, 22), h) }
+})
 /** White-painted wall that local painters have started on. */
 const limewash = faced(2048, 512, g => {
   g.fillStyle = '#d8dadb'; g.fillRect(0, 0, 2048, 512); g.fillStyle = '#e0713a'; g.fillRect(260, 60, 330, 84); g.fillRect(540, 96, 90, 40)
@@ -58,7 +65,7 @@ export const louvre = faced(128, 128, g => {
   g.fillStyle = 'rgba(60,66,68,.5)'; for (const y of [0, 42, 85, 125]) g.fillRect(0, y, 128, 3); g.fillStyle = 'rgba(80,74,60,.16)'; g.fillRect(0, 96, 128, 32)
 }, { roughness: 0.6 })
 const both = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide })
-const WALLS = { concrete, mural, limewash }
+const WALLS = { concrete, mural, atlas, limewash }
 
 /** A length of upright wall; the picture fills its height and runs on every `along` metres. */
 export function wall(b: Batch, kind: keyof typeof WALLS, s0: number, s1: number, d: number, y0: number, y1: number, o: { along?: number; tint?: number; cap?: number } = {}) {
@@ -159,8 +166,10 @@ export const NEIHU: Tower[] = [
   { s: 34, d: -19, front: 'aqua', w: 20, depth: 12, h: 36, tint: 0xb4cdd9 }, { s: 57, d: -19, front: 'grid', w: 18, depth: 12, h: 32, tint: 0xffffff }, { s: 84, d: -35, front: 'stone', w: 30, depth: 17, h: 30, top: 'frame' },
   { s: 114, d: -34, front: 'bands', w: 29, depth: 24, h: 33, round: true }, { s: 141, d: -38, front: 'grid', w: 17, depth: 17, h: 34, tint: 0x9aa4ac }, { s: 164, d: -36, front: 'stone', w: 25, depth: 16, h: 26, tint: 0x93a9c2 },
   { s: 189, d: -44, front: 'flats', w: 16, depth: 15, h: 50, top: 'mansard' }, { s: 208, d: -46, front: 'flats', w: 14, depth: 15, h: 44, tint: 0xe6dfd6, top: 'mansard' }, { s: 226, d: -44, front: 'flats', w: 14, depth: 14, h: 38, tint: 0xb9aea4, top: 'steps' },
-  { s: 46, d: 62, front: 'flats', w: 20, depth: 15, h: 24 }, { s: 96, d: 66, front: 'flats', w: 18, depth: 15, h: 30, tint: 0xd8d4ce }, { s: 178, d: 48, front: 'aqua', w: 28, depth: 22, h: 34, top: 'steps' }, { s: 208, d: 46, front: 'grid', w: 21, depth: 21, h: 38, tint: 0xa8cfe0, round: true }, { s: 233, d: 52, front: 'grid', w: 22, depth: 22, h: 33, tint: 0xb9d4de, round: true },
-  { s: 318, d: 58, front: 'flats', w: 24, depth: 16, h: 31, tint: 0xe0a892, top: 'steps' }, { s: 357, d: 44, front: 'grid', w: 12, depth: 13, h: 60, tint: 0x7d858c },
+  // Brown-grey residential towers over the left-hand barrier
+  { s: 128, d: -74, front: 'flats', w: 20, depth: 18, h: 74, tint: 0xb3a698, top: 'steps' }, { s: 154, d: -70, front: 'flats', w: 20, depth: 18, h: 80, tint: 0xa89c90, top: 'steps' }, { s: 180, d: -74, front: 'flats', w: 19, depth: 18, h: 72, tint: 0xb9aea4, top: 'steps' },
+  { s: 46, d: 62, front: 'flats', w: 20, depth: 15, h: 24 }, { s: 96, d: 66, front: 'flats', w: 18, depth: 15, h: 30, tint: 0xd8d4ce }, { s: 178, d: 48, front: 'aqua', w: 28, depth: 22, h: 34, top: 'steps' }, { s: 208, d: 64, front: 'grid', w: 21, depth: 21, h: 38, tint: 0xb4c4cc, round: true }, { s: 236, d: 72, front: 'grid', w: 22, depth: 22, h: 33, tint: 0xbcc8cc, round: true },
+  { s: 322, d: 84, front: 'flats', w: 26, depth: 16, h: 31, tint: 0xe09a84, top: 'steps' }, { s: 366, d: 78, front: 'grid', w: 12, depth: 13, h: 60, tint: 0x7d858c },
 ]
 /** 堤頂大道 on the half course: offices across the road, yellow one included. */
 export const TIDING: Tower[] = [

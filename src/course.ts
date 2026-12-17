@@ -17,7 +17,7 @@ const deg = Math.PI / 180, STEP = 0.5
 
 export let RACE!: Race, MARK!: Race['marks'], STAGES!: Stage[], FINISH_S!: number, S_MAX!: number, RING_S!: number, ringCentre!: { x: number; z: number }
 export interface Aid { from: number; to: number; d: number }
-/** Drink tables on the right-hand side. */
+/** Drink tables; d is negative on the left-hand side. */
 export let AID!: Aid[]
 /** Where the roadside surprises stand. */
 export let EGG!: Race['eggs']
@@ -46,7 +46,7 @@ export function setRace(race: Race) {
   }
   S_MAX = samples[samples.length - 1].s
   RING_S = MARK.ring + (RING_RADIUS * 96 * deg) / 2; ringCentre = place(RING_S, -RING_RADIUS)
-  AID = race.aid.map(km => { const from = sAtKm(km); return { from, to: from + 22, d: halfAt(from + 10) - 0.05 } })
+  AID = race.aid.map(([from, side]) => ({ from, to: from + 22, d: side * (halfAt(from + 10) - 0.05) }))
 }
 
 export const stageAt = (s: number) => STAGES.findLast(q => s >= q.from) ?? STAGES[0]
@@ -94,7 +94,14 @@ export const edgeAt = (s: number) => halfAt(s) - 0.55
 /** Race seconds per real second at s. Keeps clock, pace and distance consistent with each other. */
 export const clockRate = (s: number) => { const q = stageAt(Math.max(0, s)); return (VISUAL_SPEED * (q.km1 - q.km0) * 1000) / (q.to - q.from) }
 
-export const aidNear = (s: number, before = 0) => AID.find(a => s > a.from - before && s < a.to)
+/** The drink tables beside s, or coming up within `before` metres; where both sides have them, those nearer to d. */
+export const aidNear = (s: number, d: number, before = 0) => AID.filter(a => s > a.from - before && s < a.to).sort((a, b) => Math.abs(a.d - d) - Math.abs(b.d - d))[0]
+
+/** Places that draw supporters: both ends of the race, corners and drink tables. Elsewhere people are few and cones mark the road. */
+export function livelyAt(s: number) {
+  if (s < 60 || s > FINISH_S - RACE.cheer || AID.some(a => s > a.from - 6 && s < a.to + 6)) return true
+  const a = frameAt(s - 16), b = frameAt(s + 16); return a.hx * b.hx + a.hz * b.hz < 0.75
+}
 
 /** Is (s, d) needed by one of them? */
 export const taken = (s: number, d: number) => Object.values(EGG).some((e: Post) => d * e.d > 0 && Math.abs(e.s - s) < e.half && Math.abs(Math.abs(d) - Math.abs(e.d)) < 2)

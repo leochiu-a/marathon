@@ -20,7 +20,7 @@ export function skyline() {
     const m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }); mats.push(m); group.add(new THREE.Mesh(q, m))
   }
   const m = new THREE.MeshBasicMaterial({ fog: false }), b = new Batch(); mats.push(m)
-  taipei101(b, at(0, 0, 0, 0.5, 0.36), m, m); for (let i = 0; i < 12; i++) b.box(m, at(r.range(-85, 85), 0, r.range(-20, 20), r.range(0, 1)), r.range(9, 17), r.range(34, 70), r.range(9, 17), 0, 22, 0)
+  taipei101(b, at(0, 0, 0, 0.5, 0.46), m, m); for (let i = 0; i < 12; i++) b.box(m, at(r.range(-85, 85), 0, r.range(-20, 20), r.range(0, 1)), r.range(9, 17), r.range(34, 70), r.range(9, 17), 0, 22, 0)
   far.add(b.build({ receive: false })); group.add(far)
   return { group, update(cam: THREE.Vector3, day: number, haze: THREE.Color, cloud: number) {
     group.position.set(cam.x, 0, cam.z); mats.forEach((q, i) => q.color.copy(HAZY[0][i]).lerp(HAZY[1][i], day).lerp(haze, cloud * 0.72))

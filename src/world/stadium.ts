@@ -22,7 +22,7 @@ export function stadium(q: Site) {
   b.add(asphalt, ribbon(M.stadium - 10, M.gate + 4, -8, 8, 0.03), null); b.add(paving, ribbon(M.stadium + 2, M.gate - 14, 6, 12, 0.06, 2.4), null)
   hoardings(c, M.stadium - 6, M.track - 1, -1, 5.6); hoardings(c, M.stadium + 1, M.gate - 19, -1, 7, 2.9, 0.7); hoardings(c, M.stadium - 20, M.track - 1, 1, 5.6)
   for (let s = M.stadium + 1; s < M.gate - 17; s += 3.8) { const p = place(s, -7.15); c.box(metal, at(p.x, 0, p.z, p.heading), 0.08, 3.6, 0.08, 0, 1.8, 0, 0x9aa1a4) }
-  for (let s = M.stadium + 6; s < M.gate - 12; s += 6.5) q.grove.add('camphor', place(s, 9.6), r.range(0.85, 1.1), 0.1)
+  for (let s = M.stadium + 6; s < M.stadium + 26; s += 6.5) q.grove.add('camphor', place(s, 9.6), r.range(0.85, 1.1), 0.1)
   for (let i = 0; i < 12; i++) q.grove.add('camphor', { x: gate.x - 34 + (i % 6) * 6, z: gate.z + 12 + Math.floor(i / 6) * 7 }, r.range(1, 1.3)) // the lane ends in trees
   q.crowd(M.stadium - 6, M.gate - 1, 0.8, [1], 1.4)
 
@@ -56,10 +56,15 @@ export function stadium(q: Site) {
     const sign = (w: number, h: number, mat: THREE.Material, x: number, y: number) => { const s = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateY(Math.PI), mat), g = new THREE.Group(); s.position.set(x, y, -D / 2 - 0.84); g.add(s); g.applyMatrix4(m); q.group.add(g) }
     sign(8, 1.3, board(1024, 166, '#2f5f9e', g => { g.fillStyle = '#fff'; g.font = `900 104px ${FONT}`; g.fillText('臺北田徑場　A 入口', 512, 88) }), 0, Y + 0.7)
   }
-  { // White steel roof over the west stand, hung from a row of masts
-    const len = 2 * u - 4, m = at(west - 8, 0, zc + 8, Math.PI / 2)
-    c.add(two, new THREE.CylinderGeometry(40, 40, len, 30, 1, true, 1.36, 0.46).rotateZ(Math.PI / 2).translate(0, -25.5, 0), m, 0xf2f1ec)
-    for (let x = -len / 2 + 2; x < len / 2; x += 9.4) { const p = (y: number, z: number) => V(x, y, z).applyMatrix4(m); beam(c, metal, p(0, -9.2), p(18.5, -8), 0.28, 0xe6eaeb); beam(c, metal, p(18.5, -8), p(14.3, 6), 0.09, 0xe6eaeb); beam(c, metal, p(8, -8.6), p(13.6, 2), 0.16, 0xe6eaeb) }
+  { // The roof of the west stand: dark trusses left bare, curving up and out over the track, with grey sheeting on top
+    const len = 2 * u - 4, m = at(west - 8, 0, zc + 8, Math.PI / 2), RAD = 21, Y = -6.5, a0 = 1.02, a1 = 2.05, T = 0x454b51, N = 12
+    c.add(two, new THREE.CylinderGeometry(RAD, RAD, len, 30, 1, true, a0, a1 - a0).rotateZ(Math.PI / 2).translate(0, Y, 0), m, 0x8d9498)
+    const p = (x: number, a: number, r: number) => V(x, Y + r * Math.sin(a), r * Math.cos(a)).applyMatrix4(m), ang = (i: number) => a0 + ((a1 - a0) * i) / N, deep = (i: number) => RAD - 0.5 - 1.9 * Math.sin((i / N) * Math.PI)
+    for (let x = -len / 2 + 1; x < len / 2; x += 4.7) {
+      for (let i = 0; i < N; i++) { beam(c, metal, p(x, ang(i), RAD - 0.2), p(x, ang(i + 1), RAD - 0.2), 0.13, T); beam(c, metal, p(x, ang(i), deep(i)), p(x, ang(i + 1), deep(i + 1)), 0.13, T); beam(c, metal, p(x, ang(i), i % 2 ? deep(i) : RAD - 0.2), p(x, ang(i + 1), i % 2 ? RAD - 0.2 : deep(i + 1)), 0.08, T) }
+      beam(c, metal, V(x, 0, -9.6).applyMatrix4(m), p(x, a1 - 0.1, RAD - 0.4), 0.26, T)
+    }
+    for (const i of [1, 4, 7, 10]) beam(c, metal, p(-len / 2, ang(i), deep(i)), p(len / 2, ang(i), deep(i)), 0.1, T)
   }
   for (const [x, z] of [[-R - 24, z0 - 26], [-R - 24, z1 + 24], [R + 24, z0 - 6], [R + 24, z1 + 24]]) { const m = at(cx + x, 0, z, x < 0 ? Math.PI / 2 : -Math.PI / 2); c.add(metal, new THREE.CylinderGeometry(0.4, 0.7, 30, 10).translate(0, 15, 0), m, 0xd8dcdd); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) c.add(glow, new THREE.BoxGeometry(1.1, 1, 0.2).translate(-2 + i * 1.35, 29 + j * 1.2, 0.3), m, 0xfffbe8) }
 
