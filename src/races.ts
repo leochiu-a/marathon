@@ -14,7 +14,7 @@ export interface Post { s: number; d: number; half: number }
 export interface Race {
   id: 'full' | 'half'; name: string; label: string; km: number; start: string; blurb: string; finish: string
   /** seconds per km the player starts with, also assumed for any part skipped */ steady: number
-  /** km at which dawn starts to turn into day, and how many km that takes */ dawn: [number, number]
+  /** by km: 0 = grey first light, 1 = clear blue day; the full race clouds over again after the riverside */ day: Keys
   pieces: Piece[]; marks: Record<string, number>; stages: Stage[]; /** road surface height */ height: Keys; /** half the width runners may use */ width: Keys
   /** km of the drink tables; positions are illustrative */ aid: number[]
   eggs: Record<'chant' | 'prince' | 'auntie' | 'troupe' | 'tongue' | 'granny', Post>; /** where a man starts looking for his wife */ search: number[]; /** where the three-hour convoy shows up */ convoy: number
@@ -78,7 +78,7 @@ function full(): Race {
     stage('finish', '南京東路到終點', m.tayou, m.finish, 38.6, 42.195, 360, '回到市區，衝進田徑場'),
   ]
   return {
-    id: 'full', name: '全馬', label: '42K', km: 42.195, start: '清晨 6:30', blurb: '跑完 42.195 公里，進臺北田徑場。', finish: '臺北田徑場', steady: 340, dawn: [20, 8],
+    id: 'full', name: '全馬', label: '42K', km: 42.195, start: '清晨 6:30', blurb: '跑完 42.195 公里，進臺北田徑場。', finish: '臺北田徑場', steady: 340, day: [[20, 0], [28, 1], [37, 1], [38.6, 0.35]],
     pieces: pen.pieces, marks: m, stages,
     height: [[m.bridge - 25, 0], [m.bridge + 38, 6], [m.bridge + 62, 6], [m.dazhi + 20, 0], [m.viaduct - 6, 0], [m.viaduct + 78, VIADUCT_Y], [m.nangang - 78, VIADUCT_Y], [m.nangang - 4, 0], [m.river - 4, 0], [m.river + 24, 1], [m.floodgate - 16, 1], [m.floodgate + 4, 0]],
     width: [[m.memorial + 20, 7], [m.memorial + 60, 6.6], [m.zhongshan, 6.6], [m.dazhi, 6.2], [m.viaduct - 20, 6.2], [m.viaduct + 30, 6.4], [m.nangang - 30, 6.4], [m.nangang + 12, 4.4], [m.river, 4.4], [m.tayou - 10, 4.4], [m.tayou + 18, 6.4], [m.stadium - 12, 6.4], [m.stadium + 12, 4.8]],
@@ -111,7 +111,7 @@ function half(): Race {
     stage('finish', '南京東路到終點', m.nanjing, m.finish, 19.7, 21.0975, 460, '直直衝到底，終點在健康路口前'),
   ]
   return {
-    id: 'half', name: '半馬', label: '21K', km: 21.0975, start: '清晨 7:00', blurb: '跑完 21.0975 公里，衝過南京東路的終點。', finish: '南京東路四段', steady: 320, dawn: [1, 12],
+    id: 'half', name: '半馬', label: '21K', km: 21.0975, start: '清晨 7:00', blurb: '跑完 21.0975 公里，衝過南京東路的終點。', finish: '南京東路四段', steady: 320, day: [[1, 0], [13, 1]],
     pieces: pen.pieces, marks: m, stages,
     height: [[m.bridge - 25, 0], [m.bridge + 38, 6], [m.bridge + 62, 6], [m.dazhi + 20, 0], [m.maishuai - 4, 0], [m.maishuai + 55, 6.5], [m.nanjing - 62, 6.5], [m.nanjing - 4, 0]],
     width: [[m.memorial + 20, 7], [m.memorial + 60, 6.6], [m.uturn - 24, 6.6], [m.uturn - 4, 5.2], [m.back + 4, 5.2], [m.back + 24, 6.6], [m.zhongshan, 6.6], [m.dazhi, 6.2], [m.tiding, 6.2], [m.maishuai, 6.4]],

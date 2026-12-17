@@ -409,7 +409,7 @@ function river() {
   for (const [a, z] of [[g.from + 14, g.from + 40], [M.guanshan + 30, M.guanshan + 56]]) for (let s = a; s < z; s += 12) { const p = place(s + r.range(-3, 3), 9.6); q.grove.add('camphor', p, r.range(0.55, 0.85), -0.05) }
   for (let i = 0; i < 26; i++) { const z = e.z - r.range(6, 150), x = r.chance(0.5) ? r.range(LX + 4, LX + 10) : r.range(e.x - 12, e.x - 5); q.grove.add('camphor', { x, z }, r.range(0.7, 1)) }
   // Opposite bank
-  for (let i = 0; i < 46; i++) { const s = r.range(g.from - 50, west), p = place(s, r.range(86, 98)); q.grove.add('camphor', { x: p.x, z: p.z }, r.range(0.4, 0.7)) }
+  for (let i = 0; i < 20; i++) { const s = r.range(g.from - 50, west), p = place(s, r.range(86, 98)); q.grove.add('camphor', { x: p.x, z: p.z }, r.range(0.4, 0.7)) }
   q.blocks({ from: g.from - 60, to: g.to, near: 106, far: 190, share: 0.6, only: (_x, z) => z < -400 })
   // White egrets standing in the shallows
   for (let i = 0; i < 16; i++) { const p = place(r.range(g.from + 10, west), r.range(19, 24)), m = at(p.x, 0.05, p.z, r.range(0, 6)); b.add(solid, new THREE.SphereGeometry(0.2, 8, 6).scale(0.8, 0.8, 1.7).translate(0, 0.62, 0), m, 0xffffff); b.add(solid, new THREE.CylinderGeometry(0.03, 0.05, 0.5, 5).rotateX(0.35).translate(0, 0.95, 0.35), m, 0xffffff); b.add(solid, new THREE.CylinderGeometry(0.015, 0.015, 0.5, 4).translate(0, 0.25, 0), m, 0x33322e); b.add(solid, new THREE.ConeGeometry(0.025, 0.22, 5).rotateX(1.57).translate(0, 1.18, 0.55), m, 0xe0a830) }

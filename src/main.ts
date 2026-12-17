@@ -5,7 +5,7 @@ import './style.css'
 import { Sound } from './audio'
 import { Eggs } from './eggs'
 import { Body, FASTEST, SLOWEST } from './body'
-import { AID, aidNear, clockRate, FINISH_S, frameAt, heightAt, kmAt, MARK, paceForSpeed, place, RACE, RACES, setRace, speedForPace, STAGES, stageAt, streetAt } from './course'
+import { AID, aidNear, clockRate, dayAt, FINISH_S, frameAt, heightAt, kmAt, MARK, paceForSpeed, place, RACE, RACES, setRace, speedForPace, STAGES, stageAt, streetAt } from './course'
 import { PACER_LOOK, PLAYER_LOOK, runnerLook } from './crowd/looks'
 import { PeopleMesh, type Look } from './crowd/mesh'
 import { Crowd } from './crowd/sim'
@@ -156,7 +156,7 @@ function update(dt: number) {
     p.target = speedForPace(RACE.steady); crowd.step(dt, sinceGun, 0); if (p.s > Math.min(from.to, FINISH_S - 30)) reset()
   }
   const still = mode === 'title' && !late()
-  moveCamera(dt); light.setDay(Math.min(1, Math.max(0, (kmAt(p.s) - RACE.dawn[0]) / RACE.dawn[1])))
+  moveCamera(dt); light.setDay(dayAt(p.s))
   world.update(p.s, time, camera.position, light.day); fillPeople()
   const focus = frameAt(still ? -14 : p.s + 16); light.follow(focus.x, focus.y, focus.z); light.move(camera.position)
 }

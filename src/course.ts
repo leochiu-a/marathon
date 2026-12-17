@@ -55,6 +55,8 @@ export function kmAt(s: number) {
   if (s <= 0) return 0
   const q = stageAt(Math.min(s, FINISH_S)); return Math.min(RACE.km, q.km0 + ((s - q.from) / (q.to - q.from)) * (q.km1 - q.km0))
 }
+/** How far the morning has come, 0..1. */
+export const dayAt = (s: number) => along(RACE.day, kmAt(s))
 export const sAtKm = (km: number) => sOn(STAGES, km)
 
 export interface Frame { x: number; y: number; z: number; hx: number; hz: number; heading: number }
