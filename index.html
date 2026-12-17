@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230e7c86%27/%3E%3Cpath d=%27M16 5l3 5v13h-6V10z%27 fill=%27%23ffc45e%27/%3E%3Crect x=%279%27 y=%2724%27 width=%2714%27 height=%273%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<title>跑・台北 42K</title>
+<meta name="claude:search" content="瀏覽器 3D 馬拉松跑步遊戲。玩家和一千名電腦跑者從台北市民廣場起跑，用方向鍵控制配速與位置，管理體力，可以選全馬 42.195 公里或半馬 21.0975 公里，沿台北馬拉松各自的路線跑。全馬經過中正紀念堂、北門、總統府、中山橋、環東高架、河濱公園，進臺北田徑場；半馬在杭州南路折返，經景福門、中山橋、堤頂大道、麥帥一橋，終點在南京東路。沿途有阿彌陀佛、電音三太子、找老婆、變裝加油團、吐舌頭加速、破三列車、舉牌阿嬤等彩蛋。可以從任一賽段開始。寫實比例的低多邊形風格，天色從清晨到上午。3D running game, crowd simulation, three.js.">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud" hidden>
+  <section class="vitals">
+    <div class="pace"><b id="pace">--:--</b><span>/公里</span></div>
+    <div class="row"><span>目標 <b id="target">5:40</b></span><span class="heart"><i>♥</i> <b id="heart">92</b></span></div>
+    <div class="bar"><div id="stamina"></div></div>
+    <div class="row small"><span>體力</span><b id="staminaText">100</b></div>
+    <div id="draft" class="chip">跟跑省力</div>
+  </section>
+  <section class="centre"><div class="km"><b id="km">0.00</b><span id="total"></span></div><div class="sub"><span id="place">市民廣場</span><b id="clock">0:00:00</b></div></section>
+  <section class="rank"><span>名次</span><b id="rank">–</b><small>/ 1,000</small></section>
+  <section class="map"><canvas id="map" width="400" height="300"></canvas></section>
+  <section class="keys"><kbd>↑</kbd><kbd>↓</kbd> 配速　<kbd>←</kbd><kbd>→</kbd> 移動　<kbd>空白</kbd> 衝刺　<kbd>C</kbd> 回頭看　<kbd>M</kbd> 聲音　<kbd>P</kbd> 暫停</section>
+</div>
+<div id="pop" aria-live="polite"></div>
+<div id="count"></div>
+<div id="bubble" hidden></div>
+<main id="title" class="panel">
+  <p class="eyebrow" id="when"></p>
+  <h1>跑・台北 <em id="label"></em></h1>
+  <p>和一千名跑者一起，從市民廣場出發，<br><span id="blurb"></span></p>
+  <button id="start" disabled>賽道準備中…</button>
+  <fieldset id="races"><legend>跑多遠</legend></fieldset>
+  <fieldset id="stages"><legend>從哪裡開始</legend></fieldset>
+  <p class="tip" id="stageNote"></p>
+  <p class="tip">配速穩住，體力才撐得久。跟在別人後面跑，會比較省力。</p>
+</main>
+<main id="result" class="panel" hidden>
+  <p class="eyebrow" id="rTitle"></p>
+  <h2 id="rTime"></h2>
+  <dl><div><dt>平均配速</dt><dd id="rPace"></dd></div><div><dt>名次</dt><dd id="rRank"></dd></div><div><dt>最快 5 公里</dt><dd id="rBest"></dd></div><div><dt>剩餘體力</dt><dd id="rStamina"></dd></div></dl>
+  <ol id="rSplits"></ol>
+  <p id="rEggs"></p>
+  <p id="rNote"></p>
+  <button id="again">再跑一次</button><button id="menu" class="quiet">回標題</button>
+</main>
+<div id="paused" hidden>暫停中，按 P 繼續</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

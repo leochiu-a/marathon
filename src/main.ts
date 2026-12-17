@@ -1,0 +1,237 @@
+import * as THREE from 'three'
+import { BloomEffect, EffectComposer, EffectPass, HueSaturationEffect, RenderPass, SMAAEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing'
+import { N8AOPostPass } from 'n8ao'
+import './style.css'
+import { Sound } from './audio'
+import { Eggs } from './eggs'
+import { Body, FASTEST, SLOWEST } from './body'
+import { AID, aidNear, clockRate, FINISH_S, frameAt, heightAt, kmAt, MARK, paceForSpeed, place, RACE, RACES, setRace, speedForPace, STAGES, stageAt, streetAt } from './course'
+import { PACER_LOOK, PLAYER_LOOK, runnerLook } from './crowd/looks'
+import { PeopleMesh, type Look } from './crowd/mesh'
+import { Crowd } from './crowd/sim'
+import { $, hms, Hud, mmss } from './hud'
+import { rng } from './rng'
+import { Confetti } from './world/props'
+import { sky } from './world/sky'
+import { tickWind } from './world/trees'
+import { scrap, World } from './world/world'
+
+const FIELD = 1000, PLAYER_START = -24, COUNTDOWN = 7, SIP = 2 // SIP: stamina per cup
+
+const renderer = new THREE.WebGLRenderer({ canvas: $('view') as HTMLCanvasElement, antialias: false, powerPreference: 'high-performance', stencil: false })
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
+let dpr = Math.min(devicePixelRatio, 1.75)
+renderer.setPixelRatio(dpr)
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(55, 1, 0.25, 1600)
+const light = sky(scene, renderer), confetti = new Confetti(), people = new PeopleMesh(FIELD + 2000)
+scene.add(people.group, confetti.mesh)
+const hud = new Hud(), sound = new Sound()
+let world: World, eggs: Eggs // rebuilt for each race
+
+// Pacers carry balloons so they are easy to find
+const balloons = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 18, 14).scale(1, 1.2, 1), new THREE.MeshPhysicalMaterial({ roughness: 0.25, clearcoat: 0.6 }), 9)
+balloons.castShadow = true; balloons.frustumCulled = false; scene.add(balloons)
+for (let i = 0; i < 9; i++) balloons.setColorAt(i, new THREE.Color([0xff5fa2, 0xffc45e, 0x27b3ac][i % 3]))
+
+const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType })
+composer.addPass(new RenderPass(scene, camera))
+const ao = new N8AOPostPass(scene, camera); ao.configuration.aoRadius = 1.6; ao.configuration.distanceFalloff = 1; ao.configuration.intensity = 2.6; ao.configuration.color = new THREE.Color(0x2a1a2e); ao.configuration.halfRes = true; ao.setQualityMode('Medium')
+composer.addPass(ao)
+composer.addPass(new EffectPass(camera, new SMAAEffect(), new BloomEffect({ intensity: 0.55, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, mipmapBlur: true }), new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), new HueSaturationEffect({ saturation: 0.16 }), new VignetteEffect({ darkness: 0.36, offset: 0.28 })))
+const resize = () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); composer.setSize(innerWidth, innerHeight) }
+addEventListener('resize', resize); resize()
+
+type Mode = 'title' | 'countdown' | 'race' | 'done'
+let mode: Mode = 'title', time = 0, sinceGun = -COUNTDOWN, raceClock = 0, passedLineAt = -1, paused = false
+let crowd: Crowd, looks: Look[], body: Body, targetPace = RACE.steady, sips = 0, sipWait = 0, clapWait = 0, row = 0, heat = 0.3, splitKm = 0, splitClock = 0, splits: number[] = [], stage = STAGES[0], bumpWait = 0, warned = false, fov = 55
+let from = STAGES[0] // where the next race starts
+const camD = { v: 0.4, y: 0 }, eye = new THREE.Vector3(), look = new THREE.Vector3()
+const keys = new Set<string>()
+const late = () => from !== STAGES[0]
+
+function reset() {
+  const r = rng(Date.now() & 0xffff), s = late() ? from.from + 4 : PLAYER_START
+  const dress = (pacer: boolean) => pacer ? PACER_LOOK(r) : runnerLook(r, 1000 + Math.floor(r.range(0, 8999)))
+  crowd = new Crowd(FIELD, s, r); body = new Body(); targetPace = RACE.steady
+  looks = crowd.runners.map((a, i) => i === 0 ? PLAYER_LOOK : dress(a.pacer))
+  crowd.onRemove = i => looks.splice(i, 1); crowd.onAdd = () => looks.push(dress(false))
+  sinceGun = -COUNTDOWN; raceClock = 0; passedLineAt = -1
+  if (late()) { // the first part is taken as run at the race's steady pace
+    sinceGun = 9999; passedLineAt = 0; raceClock = from.km0 * RACE.steady; body.stamina = Math.max(40, 100 - body.drainPerKm(speedForPace(RACE.steady), 0.3) * from.km0 + SIP * AID.filter(a => a.to < from.from).length); body.heart = 148; crowd.player.run = 1
+  }
+  eggs.reset(); sips = 0; clapWait = 0; row = 0; heat = 0.3; splits = []; splitKm = Math.floor(kmAt(s) / 5) * 5; splitClock = splitKm * RACE.steady; stage = stageAt(Math.max(0, s)); warned = false; camD.v = 0.4; camD.y = heightAt(s)
+}
+function begin() {
+  if (mode === 'countdown' || mode === 'race') return
+  reset(); mode = late() ? 'race' : 'countdown'; sound.start(); $('title').hidden = $('result').hidden = true; document.body.classList.remove('menu'); hud.show(true); hud.clearPop(); hud.count('')
+  if (late()) { hud.pop(`${from.name}　${from.note}`, 3.5); sound.beep(true) }
+}
+function menu() { reset(); mode = 'title'; $('result').hidden = true; $('title').hidden = false; document.body.classList.add('menu'); hud.show(false); hud.clearPop(); $('start').focus() }
+function choose(q: typeof from) {
+  from = q; for (const b of $('stages').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === q.id))
+  $('start').textContent = late() ? `從${q.name}開始` : '站上起跑線'
+  $('stageNote').textContent = late() ? `${q.note}。前 ${q.km0} 公里以每公里 ${mmss(RACE.steady)} 計算。` : `完整 ${RACE.km} 公里，大約 ${Math.round(FINISH_S / speedForPace(RACE.steady) / 60)} 分鐘。`
+  reset()
+}
+function finish() {
+  mode = 'done'
+  const net = raceClock - passedLineAt, rank = crowd.rank(), pace = net / RACE.km
+  splits.push((raceClock - splitClock) / (RACE.km - splitKm))
+  $('rTime').textContent = hms(net); $('rPace').textContent = `${mmss(pace)}/公里`; $('rRank').textContent = `${rank} / 1,000`; $('rBest').textContent = `${mmss(Math.min(...splits))}/公里`; $('rStamina').textContent = String(Math.round(body.stamina))
+  $('rSplits').replaceChildren(...splits.map((v, i) => { const li = document.createElement('li'), b = document.createElement('b'), end = i === splits.length - 1 ? '終點' : `${(Math.floor(RACE.km / 5) - (splits.length - 2 - i)) * 5}K`; b.textContent = mmss(v); li.append(end, b); return li }))
+  $('rEggs').textContent = eggs.met.size ? `遇到的彩蛋：${[...eggs.met].join('、')}` : `路上有${'零一二三四五六七八'[eggs.total]}個彩蛋，這次都沒遇到。`
+  if (eggs.met.has('舉牌阿嬤')) $('rEggs').textContent += '。阿嬤有看到你跑完。'
+  $('rNote').textContent = (late() ? `從${from.name}起跑，前 ${from.km0} 公里以每公里 ${mmss(RACE.steady)} 計算。` : '') + (splits[splits.length - 1] - splits[0] > 20 ? '後段掉速了。下次前半段放慢一點。' : body.stamina > 25 ? '體力還有剩，下次可以早一點加速。' : '體力用得剛好，配速很穩。')
+  setTimeout(() => { if (mode === 'done') { $('result').hidden = false; document.body.classList.add('menu'); hud.show(false); hud.clearPop(); ($('again') as HTMLButtonElement).focus() } }, 4200)
+}
+const option = (text: string, small: string, id: string, go: () => void) => { const b = document.createElement('button'), k = document.createElement('small'); b.type = 'button'; b.dataset.id = id; b.disabled = true; k.textContent = small; b.append(text, k); b.onclick = go; return b }
+for (const q of RACES) $('races').append(option(q.name, `${q.km}K`, q.id, () => { if (q !== RACE) void prepare(q) }))
+$('start').onclick = $('again').onclick = begin; $('menu').onclick = menu
+addEventListener('keydown', e => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && (mode === 'race' || mode === 'countdown')) e.preventDefault()
+  if (!e.repeat && e.code === 'KeyM') sound.toggle()
+  if (!e.repeat && e.code === 'KeyP' && (mode === 'race' || mode === 'countdown')) { paused = !paused; $('paused').hidden = !paused; sound.pause(paused) }
+  if (!e.repeat && e.code === 'KeyT' && mode === 'race') eggs.tongue()
+  keys.add(e.code)
+})
+addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear())
+const held = (...k: string[]) => k.some(q => keys.has(q))
+
+const CHEER: Record<string, number> = { renai: 0.62, memorial: 0.5, palace: 0.6, zhongshan: 0.72, dazhi: 0.35, viaduct: 0.3, river: 0.25, tiding: 0.35, finish: 0.95 }
+function update(dt: number) {
+  time += dt; tickWind(time); PeopleMesh.tick(time); confetti.step(dt)
+  const p = crowd.player
+  if (mode === 'countdown' || mode === 'race' || mode === 'done') {
+    const before = sinceGun; sinceGun += dt
+    if (mode === 'countdown') {
+      const left = Math.ceil(-sinceGun); hud.count(left > 5 ? '' : left > 3 ? '各就各位' : left > 0 ? String(left) : '')
+      for (const k of [3, 2, 1]) if (before < -k && sinceGun >= -k) sound.beep(k === 1)
+      if (sinceGun >= 0) { mode = 'race'; sound.gun(); confetti.fire(-1); hud.count(''); hud.pop('起跑！跟著人群慢慢往前', 3); heat = 1.2 }
+    }
+    const racing = mode === 'race', steer = racing ? Number(held('ArrowRight', 'KeyD')) - Number(held('ArrowLeft', 'KeyA')) : 0
+    if (racing) targetPace = Math.min(540, Math.max(paceForSpeed(FASTEST), targetPace + (Number(held('ArrowDown', 'KeyS')) - Number(held('ArrowUp', 'KeyW'))) * 45 * dt))
+    const sprint = racing && held('Space', 'ShiftLeft', 'ShiftRight') && body.stamina > 3
+    p.target = mode === 'done' ? (p.s < FINISH_S + 28 ? SLOWEST * 0.8 : 0) : Math.min(body.topSpeed, sprint ? Math.max(FASTEST, speedForPace(targetPace)) : speedForPace(targetPace))
+    if (racing) p.target = eggs.spur(p.target)
+    const s0 = p.s, ph0 = p.phase, { ahead } = crowd.step(dt, sinceGun, steer)
+    const met = eggs.step(dt, crowd, body, s0, mode === 'done', time)
+    if (met) { hud.pop(met.text, 3); body.recover(met.stamina); body.heart += met.heart }
+    if (sinceGun > 0 && mode === 'race') {
+      const rate = clockRate(p.s), climb = (heightAt(p.s + 2) - heightAt(p.s - 2)) / 4, wind = stage.wind
+      raceClock += dt * rate
+      if (passedLineAt < 0 && p.s >= 0) { passedLineAt = raceClock; splitClock = raceClock; sound.beep(true); hud.pop('通過起跑線，晶片計時開始') }
+      const draft = eggs.aboard(crowd) ? 2 : crowd.draft(); body.step({ v: p.v, draft, climb, wind, km: p.s > 0 ? kmAt(p.s) - kmAt(Math.max(0, s0)) : 0, raceSeconds: dt * rate })
+      if (Math.floor(ph0 / Math.PI) !== Math.floor(p.phase / Math.PI)) sound.step(p.v / FASTEST)
+      const now = stageAt(Math.max(0, p.s)); if (now !== stage) { stage = now; hud.pop(`${now.name}　${now.note}`, 4) }
+      if (p.s > MARK.kaidao + 18 && s0 <= MARK.kaidao + 18) hud.pop('按住 C 回頭看，總統府在身後', 3)
+      sipWait -= dt; const aid = aidNear(p.s)
+      if (aid && p.d > aid.d - 2.3 && sips < 2 && sipWait < 0) { sips++; sipWait = 2; body.recover(SIP); sound.water(); hud.pop(`喝到水了，體力 +${SIP}`, 1.6) }
+      if (AID.some(a => p.s > a.from - 40 && s0 <= a.from - 40)) { sips = 0; hud.pop('前方補給站，靠右側跑', 3) }
+      clapWait -= dt
+      if (p.d ** 2 > 0 && clapWait < 0 && p.v > 1 && world.handAt(p.s, p.d)) { clapWait = 1.5; body.recover(0.3); sound.clap(); heat = Math.min(1.4, heat + 0.2); hud.pop('擊掌！', 0.9) }
+      if (clapWait < 1.05 && p.v > 1 && eggs.handAt(p.s, p.d)) { clapWait = 1.5; body.recover(0.4); sound.clap(); heat = Math.min(1.4, heat + 0.1); hud.pop(`一路擊掌 ×${++row}`, 1.2) }
+      bumpWait -= dt; if (ahead && p.s > 20 && p.v < p.target * 0.72 && bumpWait < 0) { bumpWait = 25; hud.pop('前面塞住了，往兩側找空隙', 2) }
+      if (!warned && body.stamina < 25) { warned = true; hud.pop('撞牆了，腳步變重。放慢並跟著人跑', 3.5) }
+      const km = kmAt(p.s); if (km >= splitKm + 5 && km < RACE.km) { const each = (raceClock - splitClock) / 5; splits.push(each); splitKm += 5; splitClock = raceClock; hud.pop(`${splitKm} 公里　平均 ${mmss(each)}`, 2.8); sound.beep() }
+      if (p.s >= FINISH_S) { sound.beep(true); sound.gun(); confetti.fire(FINISH_S + 13); hud.pop(`完賽！${RACE.km} 公里`, 4); heat = 1.4; finish() }
+      hud.update({ v: p.v, pace: paceForSpeed(p.v), target: targetPace, heart: body.heart, stamina: body.stamina, draft: draft > 0.3 && p.v > 2, km: kmAt(p.s), place: streetAt(p.s), clock: passedLineAt < 0 ? 0 : raceClock - passedLineAt, rank: crowd.rank(), dt })
+    } else if (mode === 'countdown') hud.update({ v: 0, pace: 0, target: targetPace, heart: body.heart, stamina: 100, draft: false, km: 0, place: '市民廣場', clock: 0, rank: crowd.rank(), dt })
+    heat += (CHEER[stage.id] * (p.s < 60 ? 1.5 : 1) - heat) * dt * 0.25
+    sound.ambience(0.5 + heat * 0.3, heat, p.v > 1 ? Math.max(0, Math.sin(p.phase / 2)) * Math.max(0, (body.heart - 130) / 60) : 0)
+  }
+  else if (late()) { // the title page follows the pack through the chosen stage
+    p.target = speedForPace(RACE.steady); crowd.step(dt, sinceGun, 0); if (p.s > Math.min(from.to, FINISH_S - 30)) reset()
+  }
+  const still = mode === 'title' && !late()
+  moveCamera(dt); light.setDay(Math.min(1, Math.max(0, (kmAt(p.s) - RACE.dawn[0]) / RACE.dawn[1])))
+  world.update(p.s, time, camera.position, light.day); fillPeople()
+  const focus = frameAt(still ? -14 : p.s + 16); light.follow(focus.x, focus.y, focus.z); light.move(camera.position)
+}
+
+const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), ease = (t: number) => { t = Math.min(1, Math.max(0, t)); return t * t * t * (t * (t * 6 - 15) + 10) }
+function titleCam(out: THREE.Vector3, at: THREE.Vector3) {
+  const a = place(20 + Math.sin(time * 0.13) * 1.5, 3.4 + Math.sin(time * 0.1)); out.set(a.x, 3.3 + Math.sin(time * 0.17) * 0.25, a.z)
+  at.set(a.x + 30, 8.6, a.z + 12.5)
+}
+function chase(out: THREE.Vector3, at: THREE.Vector3) {
+  const p = crowd.player, back = held('KeyC') && mode === 'race' ? -1 : 1, dist = 4.5 + p.v * 0.06
+  const a = place(p.s - dist * back, camD.v), b = place(p.s + 7 * back, camD.v * 0.9 + p.d * 0.1)
+  out.set(a.x, camD.y + 2.35, a.z); at.set(b.x, camD.y * 0.4 + b.y * 0.6 + 1.42, b.z)
+}
+function moveCamera(dt: number) {
+  const p = crowd.player; camD.v += (p.d - camD.v) * Math.min(1, dt * 4.5); camD.y = heightAt(p.s - 2)
+  if (mode === 'title' && !late()) titleCam(eye, look)
+  else if (mode === 'countdown') {
+    // Crane down over the whole field and settle behind the player
+    const t = ease((sinceGun + COUNTDOWN) / (COUNTDOWN - 1.5)), a = place(-92, -5), b = place(-30, 0)
+    chase(eye, look); tmpA.set(a.x, 13, a.z).lerp(eye, t); tmpB.set(b.x, 3, b.z).lerp(look, Math.min(1, t * 1.25))
+    eye.copy(tmpA); look.copy(tmpB)
+  } else chase(eye, look)
+  camera.position.copy(eye)
+  if (mode === 'race') camera.position.y += Math.sin(p.phase * 2) * 0.012 * Math.min(1, p.v / 4)
+  camera.lookAt(look)
+  const want = mode === 'race' ? 55 + Math.max(0, p.v - 4.5) * 2.4 : 55; fov += (want - fov) * Math.min(1, dt * 3); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix() }
+}
+
+const spot = new THREE.Vector3()
+/** Speech bubble over whoever is talking. */
+function bubble() {
+  const e = $('bubble'), q = eggs.speech; let on = !!q && (mode === 'race' || mode === 'done') && $('result').hidden
+  if (q && on) { camera.updateMatrixWorld(); spot.copy(q.at()).project(camera); on = spot.z < 1 && Math.abs(spot.x) < 0.95 && Math.abs(spot.y) < 1.2; if (on) { e.textContent = q.text; e.style.left = `${(spot.x * 50 + 50).toFixed(2)}%`; e.style.top = `${Math.max(24, 50 - spot.y * 50).toFixed(2)}%` } }
+  e.hidden = !on
+}
+const pose = { x: 0, y: 0, z: 0, heading: 0, phase: 0, run: 0, cheer: 0, fade: 1, lean: 0 }, M = new THREE.Matrix4()
+function fillPeople() {
+  people.begin()
+  const p = crowd.player, chasing = mode !== 'countdown' && (mode !== 'title' || late()), back = held('KeyC') && mode === 'race'
+  let pacer = 0
+  crowd.runners.forEach((a, i) => {
+    if (Math.abs(a.s - p.s) > 260) return
+    const q = place(a.s, a.d); pose.x = q.x; pose.z = q.z; pose.y = q.y; pose.heading = q.heading - (a.v > 0.5 ? Math.atan2(a.vd, a.v) * 0.7 : 0)
+    pose.phase = a.phase; pose.run = a.run; pose.lean = a.vd * 0.03 * a.run; pose.cheer = 0; pose.fade = 1
+    if (mode === 'done' && i === 0) pose.cheer = 1
+    // Runners between the camera and the player turn see-through
+    if (i && (chasing || sinceGun > -3)) {
+      const behind = back ? a.s - p.s : p.s - a.s, side = Math.abs(a.d - camD.v)
+      if (behind > 0.5 && behind < 6.2 && side < 1.25) pose.fade = Math.max(0, Math.min(1, (side - 0.62) / 0.6)); if (pose.fade < 0.15) pose.fade = 0
+    }
+    const guise = eggs.lookFor(a); if (guise) pose.cheer = 1; people.add(guise ?? looks[i], pose, camera.position)
+    if (a.pacer) for (let k = 0; k < 3; k++) { const sway = Math.sin(time * 1.7 + k * 2 + pacer) * 0.09; M.makeTranslation(q.x + (k - 1) * 0.27 + sway, q.y + 2.3 + (k === 1 ? 0.3 : 0) + Math.abs(Math.sin(a.phase)) * 0.05 * a.run, q.z + sway + (k === 1 ? 0.16 : 0)); balloons.setMatrixAt(pacer * 3 + k, M); if (k === 2) pacer++ }
+  })
+  balloons.count = pacer * 3; balloons.instanceMatrix.needsUpdate = true
+  eggs.draw(people, camera.position, crowd, time); bubble()
+  world.drawFans(people, camera.position, Math.max(0, p.s), mode === 'title' ? 0.7 : heat, time)
+  people.end()
+}
+
+// Lower the resolution if the machine cannot keep up
+let slow = 0, frames = 0, acc = 0
+function adapt(ms: number) {
+  acc += ms; if (++frames < 50) return
+  const avg = acc / frames; frames = acc = 0; slow = avg > 18.5 ? slow + 1 : 0
+  if (slow >= 2 && dpr > 1) { dpr = Math.max(1, dpr * 0.88); renderer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight); slow = 0 }
+}
+/** Lays out a race: its course, scenery and surprises, then the title page for it. */
+async function prepare(race: typeof RACE) {
+  const go = $('start') as HTMLButtonElement, tell = async (t: string) => { go.textContent = t; await new Promise(r => setTimeout(r)) }
+  renderer.setAnimationLoop(null); document.body.classList.add('menu'); go.disabled = true
+  for (const b of document.querySelectorAll<HTMLButtonElement>('fieldset button')) { b.disabled = true; if (b.parentElement!.id === 'races') b.setAttribute('aria-pressed', String(b.dataset.id === race.id)) }
+  setRace(race); hud.load()
+  $('when').textContent = `12 月，${race.start}`; $('label').textContent = race.label; $('blurb').textContent = race.blurb; $('rTitle').textContent = `${race.name}完賽，${race.km} 公里`
+  $('stages').replaceChildren($('stages').firstElementChild!, ...STAGES.map(q => option(q.name, q.km0 ? `${q.km0}K` : '起點', q.id, () => choose(q))))
+  if (world) { scrap(world.group); scrap(eggs.group) }
+  world = new World(); eggs = new Eggs(sound, (text, seconds) => hud.pop(text, seconds)); scene.add(world.group, eggs.group)
+  for (const name of world.build()) await tell(`鋪設賽道：${name}`)
+  // Draw every stage once so that shaders and textures are ready before the race reaches them.
+  for (const q of STAGES) { await tell(`試跑：${q.name}`); from = q; reset(); update(0.001); composer.render() }
+  for (const b of document.querySelectorAll<HTMLButtonElement>('fieldset button')) b.disabled = false
+  go.disabled = false; choose(STAGES[0]); go.focus(); last = performance.now(); renderer.setAnimationLoop(frame)
+}
+let last = 0
+function frame(now: number) {
+  const ms = now - last; last = now; if (document.hidden) return
+  if (!paused) { let dt = Math.min(0.1, ms / 1000); while (dt > 0) { const h = Math.min(dt, 1 / 40); update(h); dt -= h } if (mode !== 'title') adapt(Math.min(ms, 100)) }
+  composer.render()
+}
+await prepare(RACES[0])
+if (import.meta.env.DEV) Object.assign(window, { game: { course: await import('./course'), get crowd() { return crowd }, get mode() { return mode }, get body() { return body }, get dpr() { return dpr }, get clock() { return raceClock }, renderer, camera, keys, begin, scene, get world() { return world }, get eggs() { return eggs }, race: (i: number) => prepare(RACES[i]), startAt: (i: number) => { choose(STAGES[i]); begin() }, stop: () => renderer.setAnimationLoop(null), draw: () => composer.render(), advance: (t: number) => { for (let q = 0; q < t; q += 1 / 40) update(1 / 40); composer.render() } } })

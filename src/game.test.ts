@@ -1,0 +1,78 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { Body } from './body'
+import { clockRate, edgeAt, EGG, FINISH_S, frameAt, kmAt, paceForSpeed, place, RACE, RACES, S_MAX, setRace, speedForPace, STAGES, sAtKm, streetAt } from './course'
+import { Crowd } from './crowd/sim'
+import { rng } from './rng'
+
+const runFor = (c: Crowd, from: number, to: number, steer = 0) => { for (let t = from; t < to; t += 1 / 60) c.step(1 / 60, t, steer) }
+
+beforeEach(() => setRace(RACES[0]))
+describe.each(RACES)('$name course', race => {
+  beforeEach(() => setRace(race))
+  it('is continuous and keeps a unit heading', () => {
+    for (let s = -200; s < S_MAX - 1; s++) {
+      const a = frameAt(s), b = frameAt(s + 1)
+      expect(Math.hypot(b.x - a.x, b.z - a.z)).toBeCloseTo(1, 1); expect(Math.abs(b.y - a.y)).toBeLessThan(0.25)
+    }
+  })
+  it('puts positive d on the runner\'s right (north when heading west)', () => expect(place(0, 5).z).toBeLessThan(0))
+  it('keeps clock, distance and pace consistent', () => {
+    const v = speedForPace(340); let t = 0
+    for (const q of STAGES) t += ((q.to - q.from) / v) * clockRate((q.from + q.to) / 2)
+    expect(t / RACE.km).toBeCloseTo(340, 3); expect(kmAt(FINISH_S)).toBeCloseTo(RACE.km, 6)
+    for (let km = 1; km < RACE.km; km++) expect(kmAt(sAtKm(km))).toBeCloseTo(km, 6)
+  })
+  it('has no gaps between stages and keeps everything placed on it finite', () => {
+    STAGES.slice(1).forEach((q, i) => { expect(q.from).toBe(STAGES[i].to); expect(q.km0).toBe(STAGES[i].km1) })
+    for (const l of [race.height, race.width, race.streets]) for (const [i, [s]] of l.entries()) { expect(Number.isFinite(s)).toBe(true); if (i) expect(s).toBeGreaterThan(l[i - 1][0]) }
+    for (const e of Object.values(EGG)) expect(Number.isNaN(e.s)).toBe(false); for (const s of race.search) expect(s).toBeLessThan(FINISH_S)
+  })
+  it('keeps a full field accounted for over the whole race, with company all the way', () => {
+    const c = new Crowd(1000, -24, rng(3)); let t = 0, least = 999
+    for (; c.player.s < FINISH_S && t < 1200; t += 1 / 30) { c.step(1 / 30, t, 0); if (c.player.s > 100 && c.player.s < FINISH_S - 300) least = Math.min(least, c.runners.length) }
+    expect(c.player.s).toBeGreaterThanOrEqual(FINISH_S); expect(c.runners.length + c.unseenAhead.length + c.unseenBehind.length).toBe(1000); expect(least).toBeGreaterThan(120)
+  }, 60000)
+  it('can be joined part-way', () => { for (const q of STAGES.slice(1)) { const c = new Crowd(1000, q.from + 5, rng(4)); runFor(c, 1, 8); expect(c.player.s).toBeGreaterThan(q.from + 15); expect(c.runners.length + c.unseenAhead.length + c.unseenBehind.length).toBe(1000) } })
+  it('names where the runner is', () => { expect(streetAt(0)).toBe('市民廣場'); expect(streetAt(FINISH_S)).toBe(race.finish) })
+})
+describe('body', () => {
+  const finish = (pace: number) => { const b = new Body(); let km = 0; while (km < 42.195 && b.stamina > 0) { b.step({ v: speedForPace(pace), draft: 0, km: 0.1, raceSeconds: pace / 10 }); km += 0.1 } return km }
+  it('lasts the distance at 5:40 and hits the wall around 20K at 5:00', () => {
+    expect(finish(340)).toBeGreaterThan(42); expect(finish(300)).toBeGreaterThan(16); expect(finish(300)).toBeLessThan(26)
+  })
+})
+describe('body over the half', () => {
+  it('has enough for 5:20 but not for 4:40', () => {
+    const left = (pace: number) => { const b = new Body(); for (let km = 0; km < 21.1; km += 0.1) b.step({ v: speedForPace(pace), draft: 0, km: 0.1, raceSeconds: pace / 10 }); return b.stamina }
+    expect(left(320)).toBeGreaterThan(20); expect(left(280)).toBe(0)
+  })
+})
+describe('crowd', () => {
+  it('waits for the gun, then the front leaves before the back', () => {
+    const c = new Crowd(1000, -24, rng(1))
+    runFor(c, -2, 0); expect(c.runners.every(r => r.v === 0)).toBe(true)
+    runFor(c, 0, 4)
+    const front = c.runners.filter(r => r.s > -5), back = c.runners.filter(r => r.s < -70)
+    expect(front.length).toBeGreaterThan(0); expect(front.every(r => r.started)).toBe(true); expect(back.every(r => !r.started)).toBe(true)
+  })
+  it('stays on the road, does not pile up, and lets the player through', () => {
+    const c = new Crowd(1000, -24, rng(2)); runFor(c, 0, 60)
+    let overlaps = 0
+    const l = c.runners
+    for (let i = 0; i < l.length; i++) { expect(Math.abs(l[i].d)).toBeLessThanOrEqual(edgeAt(l[i].s) + 0.4); for (let j = i + 1; j < l.length; j++) if (Math.hypot(l[i].s - l[j].s, l[i].d - l[j].d) < 0.3) overlaps++ }
+    expect(overlaps).toBeLessThan(15)
+    expect(c.player.s).toBeGreaterThan(130)
+    expect(paceForSpeed(c.player.v)).toBeLessThan(480)
+  })
+  it('lets the three-hour convoy through without running anyone over, and keeps the count', () => {
+    const c = new Crowd(1000, RACE.convoy, rng(5)); runFor(c, 1, 3); c.dispatch(c.player.s - 52, c.player.d + 1.5)
+    let touching = 0, frames = 0, least = 9
+    for (let t = 3; t < 50; t += 1 / 60) {
+      c.step(1 / 60, t, 0); if (!c.convoy) break; frames++
+      for (const a of c.convoy.cars) { for (const b of c.runners) if (Math.hypot(a.s - b.s, a.d - b.d) < 0.45) touching++; const g = Math.hypot(a.s - c.player.s, a.d - c.player.d); least = Math.min(least, g) }
+    }
+    console.log('convoy lead', (c.convoy!.head.s - c.player.s).toFixed(0), 'touching per frame', (touching / frames).toFixed(2), 'closest to player', least.toFixed(2))
+    expect(c.convoy!.head.s).toBeGreaterThan(c.player.s); expect(least).toBeGreaterThan(0.5); expect(touching / frames).toBeLessThan(0.3)
+    expect(c.runners.length + c.unseenAhead.length + c.unseenBehind.length + c.convoy!.cars.length).toBe(1000)
+  })
+})

@@ -1,0 +1,47 @@
+import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+
+/** Collects static geometry per material and merges it into one mesh each. */
+export class Batch {
+  private parts = new Map<THREE.Material, THREE.BufferGeometry[]>()
+  add(mat: THREE.Material, geo: THREE.BufferGeometry, m: THREE.Matrix4 | null, color: THREE.ColorRepresentation = 0xffffff) {
+    let g = geo.index ? geo.toNonIndexed() : geo.clone()
+    if (m) g.applyMatrix4(m)
+    const n = g.attributes.position.count, c = new THREE.Color(color), col = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3))
+    if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2))
+    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k)
+    const l = this.parts.get(mat); l ? l.push(g) : this.parts.set(mat, [g])
+  }
+  box(mat: THREE.Material, m: THREE.Matrix4, w: number, h: number, d: number, x: number, y: number, z: number, color?: THREE.ColorRepresentation, uv?: number) {
+    const g = new THREE.BoxGeometry(w, h, d)
+    if (uv) {
+      const p = g.attributes.position, n = g.attributes.normal, t = g.attributes.uv
+      for (let i = 0; i < p.count; i++) t.setXY(i, (Math.abs(n.getX(i)) > 0.5 ? p.getZ(i) + d / 2 : p.getX(i) + w / 2) / uv, (p.getY(i) + h / 2) / uv)
+    }
+    g.translate(x, y, z); this.add(mat, g, m, color)
+  }
+  build(o: { cast?: boolean; receive?: boolean } = {}) {
+    const group = new THREE.Group()
+    for (const [mat, l] of this.parts) {
+      const mesh = new THREE.Mesh(mergeGeometries(l), mat)
+      mesh.castShadow = !!o.cast; mesh.receiveShadow = o.receive ?? true; group.add(mesh)
+    }
+    return group
+  }
+}
+export const solid = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 })
+export const metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.55 })
+export const glow = new THREE.MeshBasicMaterial({ vertexColors: true })
+
+export const at = (x: number, y: number, z: number, heading = 0, scale = 1) =>
+  new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), heading), new THREE.Vector3(scale, scale, scale))
+
+export function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h
+  draw(c.getContext('2d')!)
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
