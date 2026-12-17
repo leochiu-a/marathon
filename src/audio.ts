@@ -1,10 +1,5 @@
-import applause from './sounds/applause.mp3?inline'
-import cheer1 from './sounds/cheer1.mp3?inline'
-import cheer2 from './sounds/cheer2.mp3?inline'
-import crowd from './sounds/crowd.mp3?inline'
-import wet from './sounds/wet.wav?inline'
-import steps from './sounds/steps.wav?inline'
-
+const FILES = ['crowd.mp3', 'applause.mp3', 'cheer1.mp3', 'cheer2.mp3', 'steps.wav', 'wet.wav'] as const
+type File = typeof FILES[number]
 const LOOP_IN = 0.2, LOOP_EXTRA = 0.4 // each loop repeats its first 0.4 s at the end, so the jump back lands on identical sound
 const STEPS = 8, STEP = 0.34 // one runner's consecutive steps, left and right in turn, laid end to end in steps.wav and wet.wav
 
@@ -13,21 +8,24 @@ export class Sound {
   private c?: AudioContext; private out!: GainNode; private noise!: AudioBuffer
   private crowd!: GainNode; private applause!: GainNode
   private cheers: AudioBuffer[] = []; private steps?: AudioBuffer; private wet?: AudioBuffer; private foot = 0; private nextCheer = 0
+  private files = new Map<File, Promise<ArrayBuffer>>()
   muted = false
+  /** Downloads the recordings. Called once the page is up, so they do not hold it back. */
+  load() { for (const f of FILES) void this.file(f) }
+  private file(f: File) { let q = this.files.get(f); if (!q) this.files.set(f, q = fetch(`sounds/${f}`).then(r => r.arrayBuffer())); return q }
   start() {
     if (this.c) { void this.c.resume(); return }
     const c = this.c = new AudioContext(); this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : 0.8
     const comp = c.createDynamicsCompressor(); this.out.connect(comp).connect(c.destination)
     this.noise = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
-    this.crowd = this.bed(crowd); this.applause = this.bed(applause)
-    void Promise.all([cheer1, cheer2].map(q => this.decode(q))).then(q => { this.cheers = q }); void this.decode(steps).then(q => { this.steps = q }); void this.decode(wet).then(q => { this.wet = q })
+    this.crowd = this.bed('crowd.mp3'); this.applause = this.bed('applause.mp3')
+    void Promise.all([this.decode('cheer1.mp3'), this.decode('cheer2.mp3')]).then(q => { this.cheers = q }); void this.decode('steps.wav').then(q => { this.steps = q }); void this.decode('wet.wav').then(q => { this.wet = q })
   }
-  /** Decode from the page itself, so nothing is fetched. */
-  private decode(url: string) { return this.c!.decodeAudioData(Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), q => q.charCodeAt(0)).buffer) }
+  private async decode(f: File) { return this.c!.decodeAudioData(await this.file(f)) }
   /** A recording that loops without a seam, silent until its gain is raised. */
-  private bed(url: string) {
+  private bed(f: File) {
     const c = this.c!, g = c.createGain(); g.gain.value = 0; g.connect(this.out)
-    void this.decode(url).then(b => { const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = LOOP_IN; s.loopEnd = LOOP_IN + b.duration - LOOP_EXTRA; s.connect(g); s.start(0, LOOP_IN) })
+    void this.decode(f).then(b => { const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = LOOP_IN; s.loopEnd = LOOP_IN + b.duration - LOOP_EXTRA; s.connect(g); s.start(0, LOOP_IN) })
     return g
   }
   pause(on: boolean) { if (this.c) void (on ? this.c.suspend() : this.c.resume()) }

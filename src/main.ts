@@ -73,9 +73,11 @@ function reset() {
   }
   eggs.reset(); sips = 0; clapWait = 0; row = 0; heat = 0.3; splits = []; splitKm = Math.floor(kmAt(s) / 5) * 5; splitClock = splitKm * RACE.steady; stage = stageAt(Math.max(0, s)); warned = false; camD.v = 0.4; camD.y = heightAt(s)
 }
-function begin() {
-  if (mode === 'countdown' || mode === 'race') return
-  reset(); mode = late() ? 'race' : 'countdown'; sound.start(); void stayAwake(true); $('title').hidden = $('result').hidden = true; document.body.classList.remove('menu'); hud.show(true); hud.clearPop(); hud.count('')
+async function begin() {
+  if (mode === 'countdown' || mode === 'race' || hurry) return
+  sound.start(); void stayAwake(true) // both have to happen within the tap
+  if (world.built < 1) { hurry = true; document.body.classList.add('loading'); await stocked; hurry = false; document.body.classList.remove('loading') }
+  reset(); mode = late() ? 'race' : 'countdown'; $('title').hidden = $('result').hidden = true; document.body.classList.remove('menu'); hud.show(true); hud.clearPop(); hud.count('')
   if (late()) { hud.pop(`${from.name}　${from.note}`, 3.5); sound.beep(true) }
 }
 function menu() { reset(); mode = 'title'; $('result').hidden = true; $('title').hidden = false; document.body.classList.add('menu'); hud.show(false); hud.clearPop(); $('start').focus() }
@@ -249,30 +251,42 @@ function adapt(ms: number) {
   const avg = acc / frames; frames = acc = 0; slow = avg > 18.5 ? slow + 1 : 0
   if (slow >= 2 && dpr > 1) { dpr = Math.max(1, dpr * 0.88); renderer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight); slow = 0 }
 }
-/** Lays out a race: its course, scenery and surprises, then the title page for it. */
+const rest = (ms = 0) => new Promise(r => setTimeout(r, ms)) // lets the page paint between steps
+/** The loading runner covers the race's distance. */
+const progress = (at: number) => { document.querySelector<HTMLElement>('.lane')!.style.setProperty('--at', String(at)); $('loaderKm').textContent = (at * RACE.km).toFixed(1); return rest() }
+let stocked: Promise<void>, hurry = false // hurry: someone is waiting at the start line for the rest of the course
+const peek = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }), scout = new THREE.PerspectiveCamera(55, 1, 0.25, 1600)
+/** Lays out a race, then opens its title page as soon as the start line is standing. The rest of the course follows behind it. */
 async function prepare(race: typeof RACE) {
-  const go = $('start') as HTMLButtonElement, rest = () => new Promise(r => setTimeout(r)) // lets the page paint between steps
+  const go = $('start') as HTMLButtonElement
   renderer.setAnimationLoop(null); document.body.classList.add('menu', 'loading'); go.disabled = true
   for (const b of document.querySelectorAll<HTMLButtonElement>('fieldset button')) { b.disabled = true; if (b.parentElement!.id === 'races') b.setAttribute('aria-pressed', String(b.dataset.id === race.id)) }
   setRace(race); hud.load()
-  const show = (at: number) => { // the loading runner covers the race's distance
-    document.querySelector<HTMLElement>('.lane')!.style.setProperty('--at', String(at)); $('loaderKm').textContent = (at * race.km).toFixed(1); return rest()
-  }
   $('label').textContent = race.label; $('blurb').textContent = race.blurb; $('rTitle').textContent = `${race.name}完賽，${race.km} 公里`
   $('stages').replaceChildren($('stages').firstElementChild!, ...STAGES.map(q => option(q.name, q.km0 ? `${q.km0}K` : '起點', q.id, () => choose(q))))
   if (world) { scrap(world.group); scrap(eggs.group) }
   world = new World(); eggs = new Eggs(sound, (text, seconds) => hud.pop(text, seconds)); scene.add(world.group, eggs.group)
-  for (const at of world.build()) await show(at / 2)
-  setWeather(weather)
-  // Draw every stage once so that shaders and textures are ready before the race reaches them. The loading screen covers the canvas meanwhile.
-  for (const [i, q] of STAGES.entries()) { await show((1 + i / STAGES.length) / 2); from = q; reset(); update(0.001); stageView(0.001); composer.render() }
-  for (const b of document.querySelectorAll<HTMLButtonElement>('fieldset button')) b.disabled = false
-  go.disabled = false; choose(STAGES[0]); go.focus(); update(0.001); stageView(0.001); composer.render(); await show(1); document.body.classList.remove('loading'); last = performance.now(); renderer.setAnimationLoop(frame)
+  let at = 0; await progress(at)
+  while (!world.readyAt(PLAYER_START)) { world.buildNext(); await progress(at += (1 - at) / 2) }
+  setWeather(weather); choose(STAGES[0]); update(0.001); stageView(0.001); composer.render(); await progress(1)
+  for (const b of document.querySelectorAll<HTMLButtonElement>('#races button, #weathers button')) b.disabled = false
+  hurry = false; stocked = stock(world); go.disabled = false; go.focus(); document.body.classList.remove('loading'); last = performance.now(); renderer.setAnimationLoop(frame); sound.load()
+}
+/** Builds the rest of the course behind the title page, opening each starting point as it becomes ready. */
+async function stock(w: World) {
+  const open = () => { for (const q of STAGES) if (w.readyAt(q.from + 4)) $('stages').querySelector<HTMLButtonElement>(`[data-id=${q.id}]`)!.disabled = false }
+  for (open(); w.built < 1; open()) {
+    await (hurry ? progress(w.built) : rest(120)); if (w !== world) return // another race was chosen
+    const site = w.buildNext()
+    // Draw it once, unseen, so that its shaders and textures are ready before the race reaches it
+    const a = place(site.from + 1, 0), b = place(site.from + 30, 0); scout.position.set(a.x, a.y + 2.4, a.z); scout.lookAt(b.x, b.y + 1.4, b.z)
+    site.group.visible = true; renderer.setRenderTarget(peek); renderer.render(scene, scout); renderer.setRenderTarget(null); site.group.visible = false
+  }
 }
 let last = 0
 function frame(now: number) {
   const ms = now - last; last = now; if (document.hidden) return
-  if (!paused) { const dt = Math.min(0.1, ms / 1000); for (let left = dt; left > 0; left -= 1 / 40) update(Math.min(left, 1 / 40)); stageView(dt); adapt(Math.min(ms, 100)) }
+  if (!paused) { const dt = Math.min(0.1, ms / 1000); for (let left = dt; left > 0; left -= 1 / 40) update(Math.min(left, 1 / 40)); stageView(dt); if (world.built === 1) adapt(Math.min(ms, 100)) }
   composer.render()
 }
 await prepare(RACES[0])

@@ -20,7 +20,7 @@ export function scrap(root: THREE.Object3D) {
 }
 export class World {
   readonly group = new THREE.Group()
-  private parts: Part[] = []; private skyline = skyline()
+  private parts: Part[] = []; private skyline = skyline(); private todo = scenes(); private weather?: Weather
   constructor() {
     const g = new THREE.PlaneGeometry(3200, 3200).rotateX(-Math.PI / 2), uv = g.attributes.uv, n = uv.count
     for (let i = 0; i < n; i++) uv.setXY(i, uv.getX(i) * 1000, uv.getY(i) * 1000)
@@ -28,17 +28,18 @@ export class World {
     const ground = new THREE.Mesh(g, paving); ground.position.set(-200, -0.05, -120); ground.receiveShadow = true
     this.group.add(ground, this.skyline.group)
   }
-  /** Builds one stage per step so the page stays responsive, and yields how far along it is. */
-  *build() {
-    const all = scenes()
-    for (const [i, b] of all.entries()) {
-      yield i / all.length
-      const site = b.build(); site.group.visible = false
-      if (!site.moving.length) site.group.traverse(o => { o.updateMatrix(); o.matrixAutoUpdate = false })
-      this.group.add(site.group); this.parts.push({ site, show: b.show, fans: new Spectators(site.fans, 55 + i) })
-    }
+  /** How much of the course is standing, 0..1. */
+  get built() { return this.parts.length / (this.parts.length + this.todo.length) }
+  /** Whether everything that can be seen from s is standing. */
+  readyAt(s: number) { return !this.todo.some(q => s >= q.show[0] && s <= q.show[1]) }
+  /** Builds the next stage along the course and returns it. */
+  buildNext() {
+    const { build, show } = this.todo.shift()!, site = build(); site.group.visible = false
+    if (!site.moving.length) site.group.traverse(o => { o.updateMatrix(); o.matrixAutoUpdate = false })
+    const fans = new Spectators(site.fans, 55 + this.parts.length); if (this.weather) fans.dress(this.weather)
+    this.group.add(site.group); this.parts.push({ site, show, fans }); return site
   }
-  dress(w: Weather) { for (const p of this.parts) p.fans.dress(w) }
+  dress(w: Weather) { this.weather = w; for (const p of this.parts) p.fans.dress(w) }
   private get live() { return this.parts.filter(p => p.site.group.visible) }
   update(s: number, time: number, cam: THREE.Vector3, day: number, haze: THREE.Color, cloud: number) {
     for (const p of this.parts) p.site.group.visible = s >= p.show[0] && s <= p.show[1]
