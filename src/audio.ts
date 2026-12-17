@@ -34,7 +34,7 @@ export class Sound {
   toggle() { this.muted = !this.muted; if (this.c) this.out.gain.setTargetAtTime(this.muted ? 0 : 0.8, this.c.currentTime, 0.05) }
   ambience(crowd: number, cheer: number) {
     if (!this.c) return; const t = this.c.currentTime
-    this.crowd.gain.setTargetAtTime(crowd, t, 0.3); this.applause.gain.setTargetAtTime(cheer * 0.3, t, 0.5)
+    this.crowd.gain.setTargetAtTime(crowd * 0.75, t, 0.3); this.applause.gain.setTargetAtTime(cheer * 0.3, t, 0.5)
     if (t > this.nextCheer) { if (this.nextCheer) this.shout(0.2 + cheer * 0.3); this.nextCheer = t + (2 + Math.random() * 5) / Math.max(0.3, cheer) }
   }
   /** One group of spectators shouting from somewhere beside the road. */
@@ -56,7 +56,7 @@ export class Sound {
   /** hard: how fast the foot lands. wet: how much water is on the road. */
   step(hard: number, wet: number) {
     this.foot = (this.foot + 1) % STEPS
-    this.play(this.steps, 0.5 + hard * 0.35); if (wet) this.play(this.wet, wet * (0.35 + hard * 0.2))
+    this.play(this.steps, 0.9 + hard * 0.6); if (wet) this.play(this.wet, wet * (0.6 + hard * 0.4))
   }
   private play(b: AudioBuffer | undefined, gain: number) {
     if (!this.c || !b) return; const c = this.c, s = c.createBufferSource(), g = c.createGain()
