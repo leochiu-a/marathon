@@ -354,7 +354,7 @@ function viaduct() {
 function river() {
   const g = span('river'), q = new Site(g.from, g.to, 83), b = q.still, r = q.r, west = M.uturn2 - 46 - 28.3, e = place(west, 0), LX = -242
   b.add(grass, flat(760, 240), at(140, -0.045, -385)); b.add(grass, flat(100, 160), at(-192, -0.04, -345))
-  const track = (a: number, z: number, y = 0.012) => { b.add(asphalt, ribbon(a, z, -4.9, 4.9, y), null, 0xd6ccb4); for (const d of [-4.6, 4.6]) b.add(paint, ribbon(a, z, d - 0.05, d + 0.05, y + 0.008), null, 0xf2efe8); for (let s = a; s < z - 2; s += 6) b.add(paint, ribbon(s, s + 2.4, -0.06, 0.06, y + 0.008), null, 0xe9b03a) }
+  const track = (a: number, z: number, y = 0.012) => { b.add(asphalt, ribbon(a, z, -4.9, 4.9, y), null, 0xf6ead2); for (const d of [-4.6, 4.6]) b.add(paint, ribbon(a, z, d - 0.05, d + 0.05, y + 0.008), null, 0xf2efe8); for (let s = a; s < z - 2; s += 6) b.add(paint, ribbon(s, s + 2.4, -0.06, 0.06, y + 0.008), null, 0xe9b03a) }
   track(g.from - 2, g.to + 2)
   // Banks: flat verge, then a slope down to the water
   b.add(grass, ribbon(g.from, west, -8.4, 12, -0.03), null); b.add(grass, band(g.from, west, 12, -0.03, 19, -0.95), null, 0xe4ecd8); b.add(grass, ribbon(west - 2, M.floodgate, -6.6, 6.6, -0.05), null)
@@ -406,10 +406,10 @@ function river() {
   }
   crossing(g.from + 138, 0xd23b2f, 9, 9, true); crossing(M.guanshan - 66, 0x68509a, 8.6, 5, false); crossing(M.guanshan + 64, 0xe9e5da, 10.5, 15, false); crossing(M.guanshan + 120, 0xe8683a, 8.5, 5, true)
   for (let i = 0; i < 150; i++) { const s = r.range(g.from + 8, west - 6), p = place(s, r.chance(0.75) ? r.range(11, 18) : r.range(-7.8, -6.8)); if (s > lot[0] && s < lot[1] && clearance(p.x, p.z, s - 5, s + 5) < 9) continue; q.grove.add('shrub', p, r.range(0.6, 1.5), p.y > 0.9 ? -0.15 : 0) }
-  for (const [a, z] of [[g.from + 12, g.from + 60], [M.guanshan - 92, M.guanshan - 70], [M.guanshan + 24, M.guanshan + 60]]) for (let s = a; s < z; s += 10) { const p = place(s + r.range(-3, 3), 9.6); q.grove.add('camphor', p, r.range(0.55, 0.85), -0.05) }
+  for (const [a, z] of [[g.from + 14, g.from + 40], [M.guanshan + 30, M.guanshan + 56]]) for (let s = a; s < z; s += 12) { const p = place(s + r.range(-3, 3), 9.6); q.grove.add('camphor', p, r.range(0.55, 0.85), -0.05) }
   for (let i = 0; i < 26; i++) { const z = e.z - r.range(6, 150), x = r.chance(0.5) ? r.range(LX + 4, LX + 10) : r.range(e.x - 12, e.x - 5); q.grove.add('camphor', { x, z }, r.range(0.7, 1)) }
   // Opposite bank
-  for (let i = 0; i < 60; i++) { const s = r.range(g.from - 50, west), p = place(s, r.range(86, 98)); q.grove.add('camphor', { x: p.x, z: p.z }, r.range(0.9, 1.4)) }
+  for (let i = 0; i < 46; i++) { const s = r.range(g.from - 50, west), p = place(s, r.range(86, 98)); q.grove.add('camphor', { x: p.x, z: p.z }, r.range(0.4, 0.7)) }
   q.blocks({ from: g.from - 60, to: g.to, near: 106, far: 190, share: 0.6, only: (_x, z) => z < -400 })
   // White egrets standing in the shallows
   for (let i = 0; i < 16; i++) { const p = place(r.range(g.from + 10, west), r.range(19, 24)), m = at(p.x, 0.05, p.z, r.range(0, 6)); b.add(solid, new THREE.SphereGeometry(0.2, 8, 6).scale(0.8, 0.8, 1.7).translate(0, 0.62, 0), m, 0xffffff); b.add(solid, new THREE.CylinderGeometry(0.03, 0.05, 0.5, 5).rotateX(0.35).translate(0, 0.95, 0.35), m, 0xffffff); b.add(solid, new THREE.CylinderGeometry(0.015, 0.015, 0.5, 4).translate(0, 0.25, 0), m, 0x33322e); b.add(solid, new THREE.ConeGeometry(0.025, 0.22, 5).rotateX(1.57).translate(0, 1.18, 0.55), m, 0xe0a830) }

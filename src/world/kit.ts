@@ -184,3 +184,28 @@ export function roof(w: number, d: number, h: number, curl: number, ridge = 0.12
   const f = g.toNonIndexed(); f.computeVertexNormals(); return f
 }
 
+
+/** A city block seen from afar. Most of Taipei is narrow walk-ups with tin sheds and steel tanks on the roof; taller flats with stacked balconies stand between them. */
+export function block(b: Batch, m: THREE.Matrix4, w: number, d: number, floors: number, r: Rng) {
+  const roof = (x: number, z: number, y: number, sx: number, sz: number) => {
+    b.box(solid, m, sx + 0.3, 0.9, sz + 0.3, x, y + 0.2, z, 0x9f9c94)
+    if (r.chance(0.6)) { const c = r.pick(SHEET), q = r.range(0.55, 0.95); b.box(solid, m, sx * q, 2.5, sz * q, x, y + 1.6, z, new THREE.Color(c).multiplyScalar(0.8).getHex()); b.box(solid, m, sx * q + 0.7, 0.2, sz * q + 0.7, x, y + 2.9, z, c) }
+    else b.box(solid, m, sx * 0.4, 2.8, sz * 0.35, x, y + 1.8, z, 0xa19e96)
+    b.box(tank, m, 1.5, 1.7, 1.5, x + sx * r.range(-0.3, 0.3), y + 3.9, z + sz * r.range(-0.3, 0.3), 0xc9d0d3)
+  }
+  if (floors < 8) { // a terrace of walk-ups, no two quite alike
+    const n = w > 17 ? 3 : 2, u = w / n
+    for (let i = 0; i < n; i++) {
+      const style = r.pick([0, 0, 1, 4]), h = (floors + r.pick([-1, 0, 0, 1])) * CELL, x = -w / 2 + (i + 0.5) * u; b.box(facades[style], m, u - 0.1, h, d, x, h / 2, 0, r.pick(STYLES[style].tints), TILE); roof(x, 0, h, u, d)
+      if (r.chance(0.6)) for (let y = CELL; y < h - 1; y += CELL) for (const k of [-1, 1]) b.box(solid, m, u * 0.6, 1, 0.9, x, y + 0.5, k * (d / 2 + 0.45), 0xaba79e)
+    }
+    return
+  }
+  const style = r.pick([4, 0, 0, 3, 1, 2]), tint = r.pick(STYLES[style].tints), h = floors * CELL
+  b.box(facades[style], m, w, h, d, 0, h / 2, 0, tint, TILE)
+  if (style === 2 || style === 3) { b.box(solid, m, w + 0.4, 0.9, d + 0.4, 0, h + 0.2, 0, 0x9aa0a2); b.box(solid, m, w * 0.5, 3.4, d * 0.5, 0, h + 1.9, 0, 0x848c90); return }
+  for (const k of [-1, 1]) for (const x of [-w * 0.27, w * 0.27]) { // balcony stacks front and back
+    b.box(solid, m, w * 0.2, h - CELL, 0.25, x, h / 2, k * (d / 2 + 0.1), 0x55585a); for (let y = CELL; y < h - 1; y += CELL) b.box(solid, m, w * 0.22, 1.05, 1.2, x, y + 0.5, k * (d / 2 + 0.6), new THREE.Color(tint).multiplyScalar(0.82).getHex())
+  }
+  const top = r.pick([0.55, 0.7]); b.box(facades[style], m, w * top, CELL * 2, d * top, 0, h + CELL, 0, tint, TILE); roof(0, 0, h + CELL * 2, w * top, d * top)
+}

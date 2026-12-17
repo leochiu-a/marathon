@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { AID, clearance, type Frame, frameAt, halfAt, place, taken } from '../course'
 import { rng, type Rng } from '../rng'
 import { at, Batch, solid } from './batch'
-import { building, CELL, facades, STYLES, TILE } from './kit'
+import { block, building, CELL, facades, STYLES, TILE } from './kit'
 import { aidStation, barriers, car, CARS, type Hanging, kmBoards, lamp, slogan } from './props'
 import { bus, busStop, Clutter, stamp } from './street'
 import { asphalt, grass, paint, paving, ribbon } from './road'
@@ -118,11 +118,10 @@ export class Site {
     for (let s = this.from - 40; s < this.to + 60; s += 6) pts.push(frameAt(s))
     const xs = pts.map(p => p.x), zs = pts.map(p => p.z), STEP = 25
     for (let gx = Math.min(...xs) - far; gx < Math.max(...xs) + far; gx += STEP) for (let gz = Math.min(...zs) - far; gz < Math.max(...zs) + far; gz += STEP) {
-      const x = gx + r.range(-3, 3), z = gz + r.range(-3, 3), w = r.range(14, 21), d = r.range(14, 21), style = r.pick([0, 1, 2, 3, 4, 0, 4, 3])
+      const x = gx + r.range(-3, 3), z = gz + r.range(-3, 3), w = r.range(14, 21), d = r.range(14, 21)
       if (!r.chance(share) || (o.only && !o.only(x, z)) || this.taken.some(q => Math.abs(q.x - x) < q.hx + w / 2 + 0.5 && Math.abs(q.z - z) < q.hz + d / 2 + 0.5)) continue
       const c = clearance(x, z, o.from, o.to); if (c < near || c > far || clearance(x, z, this.from - 260, this.to + 260) < 26) continue
-      const h = r.range(4, c < 60 ? 8 : 12) * CELL * tall * (r.chance(0.14) ? 1.8 : 1), m = at(x, 0, z)
-      this.still.box(facades[style], m, w, h, d, 0, h / 2, 0, r.pick(STYLES[style].tints), TILE); this.still.box(solid, m, w + 0.5, 0.8, d + 0.5, 0, h + 0.2, 0, 0xaaa8a1); this.still.box(solid, m, w * 0.4, 3, d * 0.4, r.range(-3, 3), h + 1.8, 0, r.pick([0x9b9890, 0x5f8270, 0x7d8f9a, 0xa9a69e]))
+      block(this.still, at(x, 0, z), w, d, Math.round((r.chance(0.55) ? r.range(4, 6.4) : r.range(8, c < 60 ? 11 : 14)) * tall * (r.chance(0.1) ? 1.7 : 1)), r)
       this.reserve(x, z, w / 2, d / 2)
     }
   }
