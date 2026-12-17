@@ -58,7 +58,7 @@ export function shopfronts(q: Site, left: Lot[], right: Lot[], from: number, o: 
       if (l.ribs !== undefined) { const n = Math.round(l.w / 2.4); for (let i = 0; i <= n; i++) b.box(solid, m, 0.55, top - 0.4, 0.5, 0.25, (top - 0.4) / 2, (i / n - 0.5) * (l.w - 0.8), l.ribs) }
       const ns = Math.abs(Math.cos(p.heading)) > 0.7; q.reserve(c.x, c.z, (ns ? o.depth : l.w) / 2, (ns ? l.w : o.depth) / 2)
       if (l.front) b.box(solid, m, 0.35, l.front[1] * CELL - 0.5, l.w - 0.3, 0.16, G + 1.3 + (l.front[1] * CELL - 0.5) / 2, 0, l.front[0])
-      if (l.name) { show(flat, m, l.w - 0.3, 1.5, n, 1, N, g => g.rotateY(Math.PI / 2).translate(0.74, G + 0.6, 0)); b.box(solid, m, 0.6, 1.6, l.w - 0.2, 0.4, G + 0.6, 0, 0x55565a) }
+      if (l.name) { show(flat, m, l.w - 0.3, 1.5, n, 1, N, g => g.rotateY(Math.PI / 2).translate(1.1, G + 0.6, 0)); b.box(solid, m, 1, 1.6, l.w - 0.2, 0.57, G + 0.6, 0, 0x55565a) }
       if (l.columns) for (let z = -l.w / 2 + 1; z <= l.w / 2 - 0.9; z += (l.w - 2) / 3) b.add(solid, new THREE.CylinderGeometry(0.62, 0.62, G, 20).translate(0, G / 2, z), m, l.columns)
       if (l.banner) { const i = ['portrait', 'pink', 'sale', 'scroll'].indexOf(l.banner), thin = l.banner === 'scroll', h = thin ? 13 : 9, w = thin ? 3 : 5.6, y = Math.min(top - h / 2 - 0.8, G + 4 + h / 2); show(banners, m, w, h, i, 4, 1, g => g.rotateY(Math.PI / 2).translate(0.75, y, 0)); b.box(solid, m, 0.5, h + 0.2, w + 0.2, 0.45, y, 0, 0x6b6c6e) }
       // Nearest the runner first, so each is read before the next one hides it

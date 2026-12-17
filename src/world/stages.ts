@@ -10,7 +10,7 @@ import { rng } from '../rng'
 import { shopfronts } from './shopfronts'
 import { band, Site } from './site'
 import { bus, mailboxes, metro } from './street'
-import { CHONGQING, MINGSHUI, NANJING, ZHONGHUA, ZHONGSHAN, ZHONGXIAO } from './streets'
+import { CHONGQING, MINGSHUI, NANJING, TAYOU, ZHONGHUA, ZHONGSHAN, ZHONGXIAO } from './streets'
 import { renaiTrees } from './trees'
 
 const two = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide })
@@ -153,9 +153,13 @@ function palace() {
   }
   zhonghua(q)
   for (const d of [16, 21.5]) q.trees('camphor', g.from + 2, M.zhonghua - 22, d, 7.5, [0.95, 1.25]) // 愛國西路 runs through a small wood
-  q.row(M.zhonghua + 24, M.zhongxiao - 20, -1, 31, { mix: 0.5, tall: [11, 16], styles: [1, 4, 0], talls: [4, 1], busy: 0.3 }); q.row(M.zhonghua, M.zhongxiao, 1, 14.2, { mix: 0.6, talls: [4, 3, 1], busy: 0.75 }); q.row(M.zhongxiao - 4, M.chongqing, -1, 14.2, { mix: 0.5, tall: [9, 14], talls: [0, 3, 1], busy: 1 }); q.row(M.zhongxiao, M.chongqing, 1, 14.2, { busy: 1 }); q.reserve(-585, 99, 22, 46)
+  q.row(M.zhonghua + 24, M.zhongxiao - 20, -1, 31, { mix: 0.5, tall: [11, 16], styles: [1, 4, 0], talls: [4, 1], busy: 0.3 }); q.row(M.zhonghua, M.zhongxiao, 1, 14.2, { mix: 0.6, talls: [4, 3, 1], busy: 0.75 }); q.row(M.zhongxiao, M.chongqing, 1, 14.2, { busy: 1 }); q.reserve(-585, 99, 22, 46)
   for (const k of [-1, 1]) q.bed(g.from + 6, M.zhonghua - 14, k); q.bed(M.zhonghua + 14, M.zhongxiao - 14, -1)
   mailboxes(q.casting, M.zhonghua + 34, 9.6); metro(q.still, q.casting, M.zhonghua - 40, 12.6); q.scooters(M.zhonghua + 12, M.chongqing - 14, 1); q.scooters(M.zhongxiao + 14, M.chongqing - 12, -1)
+  { // 忠孝西路 is open on the left: trees, then the bus lanes in front of the station
+    const a = M.zhongxiao + 2, e = M.zhongxiao + 42; b.add(grass, ribbon(a, e, -19, -13.4, 0.14), null); b.add(asphalt, ribbon(a, e + 6, -34, -19, 0.015), null); q.trees('camphor', a, e, 16.4, 8, [0.8, 1.05], [-1])
+    for (const [s, c] of [[6, 0xd9a021], [20, 0x2f8a5c], [34, 0xc23b2e]]) { const p = place(a + s, -23.5); bus(q.casting, at(p.x, 0, p.z, p.heading + Math.PI), c) } const p = place((a + e) / 2, -26); q.reserve(p.x, p.z, 22, 9)
+  }
   q.trees('camphor', g.from, M.zhongxiao - 14, 10.4, 8, [0.85, 1.1]); q.trees('camphor', M.zhongxiao + 10, M.chongqing - 16, 10.4, 15, [0.7, 0.85]); q.lamps(g.from + 6, g.to, 9, 28)
   q.fence(g.from, g.to); q.crowd(g.from, g.to, 0.6)
   signals(q.casting, q.group, M.zhonghua - 30, 8.3, '愛國西路', 'Aiguo W. Rd.'); signals(q.casting, q.group, M.zhongxiao - 30, 8.3, '中華路一段', 'Sec. 1, Zhonghua Rd.');
@@ -209,10 +213,14 @@ function zhongshan() {
   const s0 = M.bridge - 22, s1 = M.dazhi + 18
   b.add(asphalt, ribbon(s0, s1, -8, 8, 0.012), null); for (const d of [-2.6, 2.6]) for (let s = s0; s < s1 - 4; s += 10) b.add(paint, ribbon(s, s + 4, d - 0.07, d + 0.07, 0.02), null, 0xf2efe8)
   for (const k of [-1, 1]) {
-    b.add(two, band(s0, s1, k * 8, -1.5, k * 8, 0.45), null, 0xd8d0c2); b.add(two, band(s0, s1, k * 8.3, -1.5, k * 8.3, 0.45), null, 0xcbc2b3); b.add(two, band(s0, s1, k * 8.4, 1.05, k * 7.9, 1.05), null, 0xe8e2d6)
-    for (let s = s0; s < s1; s += 1.6) { const p = place(s, k * 8.15); q.casting.box(solid, at(p.x, p.y, p.z, p.heading), 0.16, 0.65, 0.24, 0, 0.75, 0, 0xe8e2d6) }
-    for (let s = M.bridge + 4; s < M.dazhi - 30; s += 22) { const p = place(s, k * 8.15); q.casting.add(metal, new THREE.CylinderGeometry(0.1, 0.16, 4, 8).translate(0, 2.4, 0), at(p.x, p.y, p.z), 0x3f5a52); q.casting.add(glow, new THREE.SphereGeometry(0.3, 12, 10).translate(0, 4.6, 0), at(p.x, p.y, p.z), 0xfff0d0) }
+    b.add(two, band(s0, s1, k * 8, -1.5, k * 8, 0.75), null, 0xaaa69b); b.add(two, band(s0, s1, k * 8.35, -1.5, k * 8.35, 0.75), null, 0x98948a); b.add(two, band(s0, s1, k * 8.4, 0.75, k * 7.95, 0.75), null, 0xbdb9ae)
+    // Green posts on the parapet on one side, a black railing on the other
+    for (let s = s0; s < s1; s += k < 0 ? 1.7 : 1.3) { const p = place(s, k * 8.2), m = at(p.x, p.y, p.z, p.heading); if (k < 0) q.casting.box(solid, m, 0.1, 1.5, 0.5, 0, 1.5, 0, 0x1f7a56); else q.casting.box(solid, m, 0.08, 1.1, 0.08, 0, 1.3, 0, 0x22262a) }
+    if (k > 0) for (const h of [1.1, 1.45, 1.82]) b.add(two, band(s0, s1, 8.2, h, 8.2, h + 0.07), null, 0x22262a)
   }
+  q.lamps(M.bridge + 2, M.dazhi - 24, 9, 17, [1], 'flag')
+  // The slip roads of the interchange cross over the bridge
+  overpass(q, M.bridge + 10, { y: 14.2, w: 13, len: 190, color: 0x8d8b85 }); overpass(q, M.bridge + 36, { y: 14.8, w: 9, len: 190, color: 0x9a978f })
   b.add(two, band(M.bridge - 10, M.dazhi - 20, -8, -1.4, 8, -1.4), null, 0xa79c8d)
   for (const s of [M.bridge + 26, M.bridge + 50, M.bridge + 74]) { const p = place(s, 0); b.box(solid, at(p.x, 0, p.z, p.heading), 15, p.y - 1.2, 2.2, 0, (p.y - 1.2) / 2, 0, 0xbab09f) }
   // Grand Hotel on its hill across the water
@@ -237,7 +245,7 @@ function dazhi() {
     const p = place(M.lequn + 60.7, 0), t = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.2), board(1000, 120, '#b3231f', c => { c.fillStyle = '#fff'; c.font = `900 84px ${FONT}`; c.fillText('全臺北　為你加油', 500, 64) })); t.applyMatrix4(at(p.x, 7.1, p.z, p.heading + Math.PI)); q.group.add(t)
     const c = place(M.lequn + 92, -40), m = at(c.x, 0, c.z); towers(q); b.add(glass, new THREE.CylinderGeometry(15, 13, 50, 40, 1).translate(0, 25, 0), m, 0x77838f); for (let i = 1; i < 14; i++) b.add(solid, new THREE.CylinderGeometry(15.1, 15.1, 0.3, 40).translate(0, i * 3.5, 0), m, 0xb4bcc4)
     const d = place(M.lequn + 88, -76), n = at(d.x, 0, d.z, d.heading); b.box(facades[2], n, 26, 66, 22, 0, 33, 0, 0x6d747c, TILE); b.box(solid, n, 27, 1.4, 23, 0, 66.5, 0, 0x55595e); for (let x = -12.5; x <= 12.6; x += 2.5) for (const z of [-11.2, 11.2]) b.box(solid, n, 0.6, 66, 0.6, x, 33, z, 0xc3c7ca)
-    const e = place(M.lequn + 140, -50), u = at(e.x, 0, e.z); b.add(glass, new THREE.SphereGeometry(1, 40, 20, 0, 6.2832, 0, Math.PI / 2).scale(18, 40, 18), u, 0x4a7f90); for (let i = 1; i < 11; i++) { const y = i * 3.5, R = 18 * Math.sqrt(1 - (y / 40) ** 2) + 0.12; b.add(solid, new THREE.CylinderGeometry(R, R, 0.35, 40).translate(0, y, 0), u, 0xa8cdd4) } // the blue glass dome on 堤頂大道
+    const e = place(M.lequn + 140, -50), u = at(e.x, 0, e.z); if (half) { b.add(glass, new THREE.SphereGeometry(1, 40, 20, 0, 6.2832, 0, Math.PI / 2).scale(18, 40, 18), u, 0x4a7f90); for (let i = 1; i < 11; i++) { const y = i * 3.5, R = 18 * Math.sqrt(1 - (y / 40) ** 2) + 0.12; b.add(solid, new THREE.CylinderGeometry(R, R, 0.35, 40).translate(0, y, 0), u, 0xa8cdd4) } } else { b.add(solid, new THREE.CylinderGeometry(12, 12, 34, 36).translate(0, 17, 0), u, 0xdaa521); for (let i = 1; i < 9; i++) b.add(glass, new THREE.CylinderGeometry(12.15, 12.15, 1.5, 36).translate(0, i * 3.8, 0), u, 0x3f4d57) } // the blue glass dome on 堤頂大道, or the yellow office where the ramp begins
   }
   for (const k of [-1, 1]) q.bed(a + 24, g.to, k, { gaps })
   // Keelung River on the right with a grassy bank
@@ -272,7 +280,7 @@ function dazhi() {
     const curve = new THREE.CatmullRomCurve3([V(-9, 0, 0), V(-7, 16, 0), V(0, 34, 0), V(7, 16, 0), V(9, 0, 0)]); b.add(solid, new THREE.TubeGeometry(curve, 40, 1, 10), at(X, 0, Z), W)
     for (let i = 1; i <= 8; i++) for (const s of [-1, 1]) beam(b, metal, V(X, 34 - i * 0.6, Z), V(X, 9.4, Z + s * i * 7), 0.1, 0xffffff)
   }
-  q.fence(g.from + 26, g.to + 4, 0.25, s => gaps.some(c => Math.abs(c - s) < 1)); q.crowd(a, g.to, 0.22); q.reserve(-530 + o.x, -395 + o.z, 165, 90); q.blocks({ from: M.zhongshan, to: next + 120, only: (_x, z) => z < -282 + o.z || (!half && z > -142) })
+  q.fence(g.from + 26, g.to + 4, 0.25, s => gaps.some(c => Math.abs(c - s) < 1)); q.crowd(a, g.to, 0.22); q.reserve(-530 + o.x, -395 + o.z, 165, 90); q.blocks({ from: M.zhongshan, to: next + 120, only: (x, z) => z < (x < -440 + o.x ? -490 : -282) + o.z || (!half && z > -142) })
   signals(q.casting, q.group, gaps[0] + 7, 8.3, '明水路', 'Mingshui Rd.'); return q.finish()
 }
 
@@ -306,13 +314,19 @@ function viaduct() {
   q.lamps(s0 + 10, s1 - 10, 7.75, 30, [-1, 1], null)
   // Tech-park offices on both sides, kept clear of the riverside path the course returns on
   const clearRiver = (x: number, z: number) => z > -268 && !(x > 190 && Math.abs(z + 246) < 46)
-  { // A yellow rounded office by the ramp, and one tower still in its netting
-    const p = place(s0 + 44, 38), m = at(p.x, 0, p.z); q.reserve(p.x, p.z, 14, 14); b.add(solid, new THREE.CylinderGeometry(12, 12, 34, 36).translate(0, 17, 0), m, 0xdaa521); for (let i = 1; i < 9; i++) b.add(glass, new THREE.CylinderGeometry(12.15, 12.15, 1.5, 36).translate(0, i * 3.8, 0), m, 0x3f4d57)
+  { // One tower still in its netting
     const u = place(s0 + 300, -46); if (clearRiver(u.x, u.z - 12)) { scaffold(b, at(u.x, 0, u.z, u.heading), 18, 48, 20); q.reserve(u.x, u.z, 13, 13) }
   }
+  { // A dark oval tower beside a slim one, past the arch
+    const p = place(s0 + 330, 46), m = at(p.x, 0, p.z, p.heading); if (clearRiver(p.x, p.z - 14)) { q.reserve(p.x, p.z, 15, 15)
+      b.add(glass, new THREE.SphereGeometry(1, 36, 24).scale(9, 27, 13).translate(0, 26, 0), m, 0x3a4148); for (let y = 3; y < 52; y += 3.2) { const R = Math.sqrt(Math.max(0, 1 - ((y - 26) / 27) ** 2)); b.add(solid, new THREE.CylinderGeometry(R, R, 0.5, 36).scale(9.5, 1, 13.5).translate(0, y, 0), m, 0x8b9299) }
+      b.box(facades[4], m, 8, 58, 9, 4, 29, 17, 0x6c7076, TILE) }
+  }
+  // Offices in the order the ramp passes them on the left, then flats
+  const left: [number, number, number][] = [[2, 12, 0x8fe0dc], [3, 11, 0xffffff], [0, 8, 0xf0ead8], [3, 9, 0xa9d8c0], [2, 8, 0x6f86a8], [4, 12, 0xe2d6c2], [4, 14, 0xd8cbb8], [4, 13, 0xe8dcc8]]; let nth = 0
   for (const k of [-1, 1]) for (let s = s0 + 8; s < s1 + 10; s += 21) {
     const p = place(s + q.r.range(-3, 3), k * q.r.range(38, 66)), w = q.r.range(15, 22), d = q.r.range(13, 18); if (!clearRiver(p.x, p.z - 12) || !q.free(p.x, p.z, 30)) continue
-    building(b, at(p.x, 0, p.z, p.heading + (k > 0 ? 0 : Math.PI)), w, d, Math.round(q.r.range(6, 13)), q.r.pick([4, 4, 3, 0, 2]), 0, false); q.reserve(p.x, p.z, 12, 12)
+    const [style, floors, tint] = (k < 0 ? left[nth++] : undefined) ?? [q.r.pick([4, 4, 3, 0, 2]), Math.round(q.r.range(6, 13))]; building(b, at(p.x, 0, p.z, p.heading + (k > 0 ? 0 : Math.PI)), w, d, floors, style, 0, false, tint); q.reserve(p.x, p.z, 12, 12)
   }
   { // Pale yellow arch leaning in over the road
     const c = s0 + 262, L = 34; for (const k of [-1, 1]) { const pts = Array.from({ length: 13 }, (_, i) => { const u = i / 6 - 1, p = place(c + u * L, k * (8.7 - 3.4 * (1 - u * u))); return V(p.x, p.y - 0.5 + 19 * (1 - u * u), p.z) }); q.casting.add(solid, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.6, 8), null, 0xd9cf94); for (let i = 2; i < 11; i++) { const p = place(c + (i / 6 - 1) * L, k * 8); beam(q.casting, metal, V(p.x, p.y, p.z), pts[i], 0.07, 0xe8e6dc) } }
@@ -500,8 +514,8 @@ function finale() {
   const g = span('finish'), q = new Site(g.from, M.finish, 89), b = q.still, r = q.r, gaps = [M.nanjing + 62]
   q.street(g.from - 2, M.stadium - 8, { gaps }); q.stub(M.nanjing - 25, 70); q.cross(gaps[0], 120)
   overpass(q, M.tayou + 14, { w: 12 }); overpass(q, M.nanjing - 34, { color: 0x6fb3ad, girder: true, w: 11 }); overpass(q, M.nanjing + 18, { w: 13 })
-  { // The turquoise flyover keeps the runners company down the left of 塔悠路
-    const a = M.nanjing - 84, e = M.nanjing - 34, y = 8.4; b.add(two, band(a, e, -20, y, -11.4, y, 4, 2, true), null, 0x5d9c96)
+  { // The turquoise flyover comes in on the left for the last of 塔悠路
+    const a = M.nanjing - 62, e = M.nanjing - 34, y = 8.4; b.add(two, band(a, e, -20, y, -11.4, y, 4, 2, true), null, 0x5d9c96)
     for (const d of [-11.4, -20]) b.add(two, band(a, e, d, y - 0.8, d, y + 1.3, 4, 2, true), null, 0x6fb3ad); for (const d of [-13.4, -15.7, -18]) b.add(two, band(a, e, d, y - 1.2, d, y, 4, 2, true), null, 0x5d9c96)
     for (let s = a + 4; s < e; s += 15) { const p = place(s, -15.7), m = at(p.x, 0, p.z, p.heading); q.casting.box(solid, m, 2.2, y - 1.8, 2.2, 0, (y - 1.8) / 2, 0, 0xcfcdc5); q.casting.box(solid, m, 8, 1, 2.4, 0, y - 1.7, 0, 0xcfcdc5); q.reserve(p.x, p.z, 8, 8) }
   }
@@ -509,9 +523,15 @@ function finale() {
   const top = place(M.track, 0), bend = place(M.bend, 0), cx = bend.x + TRACK.radius, z1 = bend.z, z0 = bend.z - TRACK.straight, cz = (z0 + z1) / 2, R = TRACK.radius
   q.reserve(cx, cz, 62, 76)
   shopfronts(q, NANJING.left, NANJING.right, M.nanjing + 1, { to: M.stadium - 6, d: 14.2, depth: 12, gaps, check: true })
+  // 塔悠路: shaded on both sides, with parked cars on the left and palms among the trees on the right
+  shopfronts(q, TAYOU.left, TAYOU.right, g.from + 24, { to: M.nanjing - 30, d: 15.2, depth: 11, check: true })
+  for (let s = g.from + 22; s < M.nanjing - 64; s += 5.8) { const p = place(s, -8.9); car(q.casting, at(p.x, p.y + 0.1, p.z, p.heading + Math.PI), r.pick(CARS)) }
+  q.trees('palm', g.from + 20, M.nanjing - 40, 12.9, 6.5, [0.75, 0.95], [1])
+  // Lawns and trees where the road comes in through the floodgate
+  for (const k of [-1, 1]) b.add(grass, ribbon(M.floodgate + 6, g.from + 6, Math.min(k * 6.2, k * 15), Math.max(k * 6.2, k * 15), 0.02), null); q.trees('camphor', M.floodgate + 7, g.from + 8, 10.2, 6, [0.85, 1.1])
   q.row(g.from + 14, M.nanjing - 6, 1, 14.2, { mix: 0.4, busy: 0.6 }); q.row(M.nanjing - 4, M.stadium + 12, 1, 14.2, { mix: 0.75, tall: [9, 15], talls: [0, 0, 3, 1, 2], busy: 0.85, gaps }); q.row(M.nanjing + 2, M.stadium - 20, -1, 14.2, { mix: 0.6, busy: 0.85, depth: [8, 12], gaps })
   q.scooters(g.from + 14, M.nanjing - 14, 1); q.scooters(M.nanjing + 12, M.stadium - 14, 1, 12.2, gaps)
-  q.trees('camphor', g.from, M.nanjing - 16, 10.4, 7.6, [0.85, 1.1]); q.trees('camphor', M.nanjing + 4, M.stadium - 26, 10.4, 13, [0.7, 0.9], [-1, 1], gaps); q.lamps(g.from + 8, M.stadium - 14, 9, 27)
+  q.trees('camphor', g.from + 10, M.nanjing - 16, 10.7, 5.4, [1, 1.3]); q.trees('camphor', M.nanjing + 4, M.stadium - 26, 10.4, 13, [0.7, 0.9], [-1, 1], gaps); q.lamps(g.from + 8, M.stadium - 14, 9, 27)
   arena(q, -317, -144)
   q.fence(g.from + 4, M.stadium + 36, 0.75, s => gaps.some(c => Math.abs(c - s) < 1)); q.crowd(g.from + 4, M.stadium - 8, 0.95); signals(q.casting, q.group, gaps[0] + 7, 8.3, '南京東路四段', 'Sec. 4, Nanjing E. Rd.')
   // Way in: forecourt and a tunnel under the north stand

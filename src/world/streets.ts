@@ -111,3 +111,16 @@ export const MINGSHUI: Lot[] = [
   { w: 12, floors: 7, style: 4, tint: 0xf2f0ea },
   { w: 17, floors: 13, style: 4, tint: 0xc99a88 },
 ]
+
+/** 塔悠路: low walk-ups behind the trees, shutters and small workshops below. */
+export const TAYOU: { left: Lot[]; right: Lot[] } = {
+  left: [
+    { w: 12, floors: 4, style: 1, tint: 0xd8b8a8, name: ['汽車保養', BLUE, WHITE], up: [['汽車保養', BLUE, WHITE]] },
+    { w: 11, floors: 5, style: 0, tint: 0xd8d4c8, name: ['五金行', YELLOW, RED], up: [['五金', YELLOW, RED], ['水電', BLUE, WHITE]] },
+  ],
+  right: [
+    { w: 13, floors: 5, style: 0, tint: 0xc9c2b2, name: ['早餐店', YELLOW, RED], up: [['早餐', YELLOW, RED]] },
+    { w: 12, floors: 4, style: 0, tint: 0xe0d8c6, name: ['機車行', RED, WHITE], up: [['機車', RED, WHITE], ['輪胎', NAVY, WHITE]] },
+    { w: 15, floors: 12, style: 4, tint: 0xe8e4d8 },
+  ],
+}
