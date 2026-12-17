@@ -61,9 +61,9 @@ fieldset button{margin:0;font-size:15px;font-weight:700;padding:10px 13px;border
   #hud .drive .sprint{grid-area:2/2/4/3;height:100%;background:var(--sun);color:#3a1608}#hud .drive .sprint.held{background:#fff}#hud #tongue{grid-area:1/1/2/3;background:var(--hot)}
   #hud .drive [data-key=ArrowUp]{grid-area:2/1}#hud .drive [data-key=ArrowDown]{grid-area:3/1}
   /* One card: pace, target, distance and the stamina bar. Advice only shows when it asks for something */
-  .rank,.map,.sub,.heart,#total,.pace span,.row.small,.chip,#advice[data-mood=good]{display:none}
-  #hud{--edge:max(66px,100vw - 420px)}.vitals{left:12px;top:12px;right:var(--edge);width:auto;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;column-gap:12px}
-  .pace b{font-size:32px}.row{margin:0}.bar{width:100%;height:8px;margin-top:8px}#advice{margin-top:6px}
-  .centre{left:auto;right:calc(var(--edge) + 14px);top:23px;transform:none;text-shadow:none}.km b{font-size:20px}.km::after{content:" 公里";font-size:14px}
+  .rank,.map,.sub,.heart,#total,.row.small,.chip,#advice[data-mood=good]{display:none}
+  #hud{--edge:max(66px,100vw - 420px)}.vitals{left:12px;top:12px;right:var(--edge);width:auto;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+  .pace b{font-size:30px}.pace span{font-size:13px;margin-left:3px}.row{margin:0;font-size:13px}.bar{width:100%;height:8px;margin-top:8px}#advice{margin-top:6px}
+  .centre{left:auto;right:calc(var(--edge) + 14px);top:23px;transform:none;text-shadow:none}.km b{font-size:18px}.km::after{content:" 公里";font-size:13px}
   #pop{font-size:16px;white-space:normal;width:max-content;max-width:92vw;text-align:center;border-radius:18px;padding:7px 16px;top:112px}
 }
