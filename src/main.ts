@@ -223,6 +223,10 @@ function chase(out: THREE.Vector3, at: THREE.Vector3) {
   const p = crowd.player, back = held('KeyC') && mode === 'race' ? -1 : 1, dist = 4.5 + p.v * 0.06
   const a = place(p.s - dist * back, camD.v), b = place(p.s + 7 * back, camD.v * 0.9 + p.d * 0.1)
   out.set(a.x, camD.y + 2.35, a.z); at.set(b.x, camD.y * 0.4 + b.y * 0.6 + 1.42, b.z)
+  // In a bend the road ahead is off to one side of the runner: turn back towards them just enough to keep them near the middle, however narrow the screen
+  const q = place(p.s, p.d), far = Math.hypot(at.x - out.x, at.z - out.z), ahead = Math.atan2(at.x - out.x, at.z - out.z), off = Math.atan2(q.x - out.x, q.z - out.z) - ahead, aside = Math.atan2(Math.sin(off), Math.cos(off))
+  const most = Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * camera.aspect) * 0.35, aim = ahead + aside - most * Math.tanh(aside / most)
+  at.x = out.x + Math.sin(aim) * far; at.z = out.z + Math.cos(aim) * far
 }
 /** Swings round to the front once the line is crossed, to see the medal go on. */
 function salute(out: THREE.Vector3, at: THREE.Vector3) {
