@@ -1,15 +1,16 @@
 import * as THREE from 'three'
 import { clearance, FINISH_S, MARK as M, place, RACE, STAGES, TRACK } from '../course'
 import { at, Batch, canvasTexture, glow, metal, solid } from './batch'
-import { bookstreet } from './bookstreet'
 import { building, facades, roof, scaffold, TILE } from './kit'
 import { eastGate, presidentialOffice } from './monuments'
 import { arch, board, car, CARS, FONT, renaiProps, signals, tent } from './props'
 import { asphalt, CROSSINGS, grass, inMedian, paint, paving, renaiRoad, ribbon, ringGap } from './road'
 import { renaiCity } from './renai'
 import { rng } from '../rng'
+import { shopfronts } from './shopfronts'
 import { band, Site } from './site'
 import { bus, mailboxes, metro } from './street'
+import { CHONGQING, NANJING, ZHONGSHAN } from './streets'
 import { renaiTrees } from './trees'
 
 const two = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide })
@@ -144,7 +145,7 @@ function kaidao() {
   const g = { from: M.chongqing, to: M.zhongshan }, q = new Site(g.from, g.to, 69), b = q.still
   q.street(g.from - 2, g.to + 2); q.stub(M.kaidao - 25, 50); q.reserve(-664, 99, 15, 42)
   const e = place(M.kaidao + 64, 0); eastGate(b, at(e.x + 72, 0, e.z, Math.PI / 2)); q.reserve(e.x + 72, e.z, 26, 26)
-  bookstreet(q); for (const k of [-1, 1]) q.row(M.chongqing - 4, M.kaidao - 12, k, 13.6, { busy: 1, styles: [0, 0, 1, 3], floors: [5, 8], tall: [8, 12], talls: [0, 3, 1, 4], w: [6, 10], depth: [7, 9] }) // a canyon of bookshop signs
+  shopfronts(q, CHONGQING.left, CHONGQING.right, M.chongqing + 2, { to: M.kaidao, d: 13.6, depth: 9 }); for (const k of [-1, 1]) q.row(M.chongqing - 4, M.kaidao - 12, k, 13.6, { busy: 1, styles: [0, 0, 1, 3], floors: [5, 8], tall: [8, 12], talls: [0, 3, 1, 4], w: [6, 10], depth: [7, 9] }) // a canyon of bookshop signs
   for (const k of [-1, 1]) q.scooters(g.from + 10, M.kaidao - 14, k, 11.6)
   for (const k of [-1, 1]) q.bed(M.kaidao + 12, M.zhongshan - 14, k)
   { // The wide ceremonial end: dark trees, white marquees, a grey pylon, and office towers beyond the gate
@@ -165,10 +166,11 @@ function zhongshan() {
   const g = span('zhongshan'), q = new Site(g.from, g.to, 71), b = q.still, o = shift(), half = RACE.id === 'half', gaps = [M.zhongshan + 62, M.zhongshan + 140]
   for (const s of gaps) q.cross(s, 170)
   if (half) { q.reserve(-656, 0, 60, 36); q.reserve(-820, 0, 160, 24); q.reserve(-560, 0, 60, 26); b.add(asphalt, flat(90, 26, 6), at(-586, -0.016, 0)) }
-  q.street(g.from + (half ? -2 : 16), M.bridge - 20, { gaps }); for (const k of [-1, 1]) { q.bed(M.zhongshan + 16, M.bridge - 24, k, { gaps }); q.scooters(M.zhongshan + 16, M.bridge - 80, k, 12.9, gaps) }
-  q.trees('camphor', M.zhongshan + 4, M.bridge - 24, 9.8, 6.4, [1.02, 1.26], [-1, 1], gaps)
+  q.street(g.from + (half ? -2 : 1), M.bridge - 20, { gaps }); for (const k of [-1, 1]) { q.bed(M.zhongshan + 16, M.bridge - 24, k, { gaps }); q.scooters(M.zhongshan + 16, M.bridge - 80, k, 12.9, gaps) }
+  q.trees('camphor', M.zhongshan + 4, M.bridge - 24, 9.6, 4.9, [1.15, 1.42], [-1, 1], gaps)
   overpass(q, gaps[0], { w: 12 }); overpass(q, M.bridge - 84, { color: 0x9a4a3c, girder: true, w: 3.4, len: 32, y: 6.6 }) // 市民大道, then the red footbridge
   { const p = place(M.bridge - 52, -27); q.reserve(p.x, p.z, 11, 23) }
+  shopfronts(q, ZHONGSHAN.left, ZHONGSHAN.right, M.zhongshan + 18, { to: M.bridge - 78, d: 14.2, depth: 13, gaps, check: true })
   q.row(g.from + 20, M.bridge - 78, 1, 14.2, { gaps, mix: 0.55, busy: 0.6 }); q.row(g.from + 20, M.bridge - 24, -1, 14.2, { gaps, mix: 0.55, busy: 0.6 }); q.lamps(M.zhongshan + 12, M.bridge - 20, 8.9, 26)
   for (let s = M.bridge - 96; s < M.bridge - 26; s += 1.5) { const p = place(s, -8.3); q.casting.add(solid, new THREE.CylinderGeometry(0.13, 0.13, 1, 8).translate(0, 0.7, 0), at(p.x, p.y, p.z), 0x1d6b4c) } // green lane posts
   { // The old palace-style hall: white walls, red windows, orange roofs
@@ -449,6 +451,7 @@ function nanjing() {
   const g = span('finish'), q = new Site(g.from, M.finish + 60, 101), b = q.still, gaps = [M.nanjing + 92], end = M.finish + 78, road = place(M.finish, 0)
   q.street(g.from, end, { gaps }); q.cross(gaps[0], 170); q.stub(end - 1, 150); q.cross(end + 10, 170)
   arena(q, road.x - 170, road.z + 62)
+  shopfronts(q, NANJING.left, NANJING.right, g.from + 12, { to: end, d: 14.2, depth: 14, gaps, check: true })
   for (const k of [-1, 1]) q.row(g.from + 14, end, k, 14.2, { mix: 0.75, tall: [9, 15], talls: [0, 0, 3, 1, 2], busy: 0.85, gaps })
   for (const k of [-1, 1]) q.scooters(g.from + 12, M.finish - 80, k, 12.2, gaps)
   q.trees('camphor', g.from + 6, M.finish - 24, 10.4, 13, [0.7, 0.9], [-1, 1], gaps); q.lamps(g.from + 10, end, 9, 27)
@@ -475,6 +478,7 @@ function finale() {
   // Stadium site
   const top = place(M.track, 0), bend = place(M.bend, 0), cx = bend.x + TRACK.radius, z1 = bend.z, z0 = bend.z - TRACK.straight, cz = (z0 + z1) / 2, R = TRACK.radius
   q.reserve(cx, cz, 62, 76)
+  shopfronts(q, NANJING.left, NANJING.right, M.nanjing + 1, { to: M.stadium - 6, d: 14.2, depth: 12, gaps, check: true })
   q.row(g.from + 14, M.nanjing - 6, 1, 14.2, { mix: 0.4, busy: 0.6 }); q.row(M.nanjing - 4, M.stadium + 12, 1, 14.2, { mix: 0.75, tall: [9, 15], talls: [0, 0, 3, 1, 2], busy: 0.85, gaps }); q.row(M.nanjing + 2, M.stadium - 20, -1, 14.2, { mix: 0.6, busy: 0.85, depth: [8, 12], gaps })
   q.scooters(g.from + 14, M.nanjing - 14, 1); q.scooters(M.nanjing + 12, M.stadium - 14, 1, 12.2, gaps)
   q.trees('camphor', g.from, M.nanjing - 16, 10.4, 7.6, [0.85, 1.1]); q.trees('camphor', M.nanjing + 4, M.stadium - 26, 10.4, 13, [0.7, 0.9], [-1, 1], gaps); q.lamps(g.from + 8, M.stadium - 14, 9, 27)
