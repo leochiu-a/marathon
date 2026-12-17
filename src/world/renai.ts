@@ -1,51 +1,51 @@
 import * as THREE from 'three'
-import { clearance, place, RING_S, ringCentre } from '../course'
-import { rng } from '../rng'
-import { at, Batch, canvasTexture, solid } from './batch'
-import { building, CELL, facades, roof, STYLES, TILE } from './kit'
-import { CROSSINGS, grass, ribbon, ringGap } from './road'
+import { MARK, place, RING_S, ringCentre } from '../course'
+import { at, type Batch, canvasTexture, solid } from './batch'
+import { building, CELL, facades, roof, scaffold, TILE } from './kit'
+import { CROSSINGS, grass, ribbon } from './road'
+import { shopfronts } from './shopfronts'
+import type { Site } from './site'
+import { house, RENAI_EAST, RENAI_WEST, sunshades } from './west'
 
 /** Buildings and landmarks along 仁愛路. */
-export function renaiCity() {
-  const r = rng(8), b = new Batch()
-  // Blocks that stand out in the course video: brick towers by the start, the white stepped offices before the roundabout, blue glass near 建國
-  const known: [number, number, number, number, number, number, number][] = [[14, -1, 22, 17, 1, 0xffb08c, 0], [38, -1, 18, 13, 1, 0xf0a07c, 0], [14, 1, 24, 15, 1, 0xffb490, 0], [42, 1, 14, 10, 1, 0xe9b49c, 0], [152, -1, 24, 15, 3, 0xffffff, 1], [364, 1, 18, 19, 2, 0xa8cdf0, 0], [364, -1, 20, 12, 3, 0xe9ecec, 2], [458, 1, 22, 13, 1, 0xe8a98c, 0], [500, -1, 22, 11, 3, 0xffffff, 1]]
-  for (const [s, k, w, floors, style, tint, extra] of known) {
-    const p = place(s + w / 2, k * 25.2), m = at(p.x, 0, p.z, p.heading + (k > 0 ? 0 : Math.PI)), h = 4.4 + floors * CELL; building(b, m, w - 0.4, 18, floors, style, 0.2, true, tint)
-    if (extra === 1) for (let f = 1; f < floors; f++) b.box(solid, m, 1.3, 0.9, w - 0.6, 0.5, 4.4 + f * CELL, 0, 0xf2f2ee) // deep white sunshades on every floor
-    if (extra === 2) b.box(solid, m, 0.5, h - 8, 5, 0.3, h / 2 + 2, 0, 0x2a6fb8)
-  }
-  // Street walls
-  for (const k of [-1, 1]) for (let s = 14; s < 575;) {
-    const w = r.range(12, 25), c = s + w / 2
-    const blocked = CROSSINGS.some(q => q > s - 8 && q < s + w + 8) || ringGap(s - 12) || ringGap(s + w + 12) || (k > 0 && s + w > 84 && s < 176) || known.some(q => q[1] === k && s < q[0] + q[2] && s + w > q[0])
-    if (blocked) { s += 3; continue }
-    const p = place(c, k * 25.2), tall = r.next()
-    building(b, at(p.x, 0, p.z, p.heading + (k > 0 ? 0 : Math.PI)), w - 0.4, r.range(15, 20), tall < 0.55 ? Math.round(r.range(5, 8)) : Math.round(r.range(9, 15)), tall < 0.6 ? r.pick([0, 1, 4]) : r.pick([2, 3, 4, 4]), 0.25)
-    s += w
+export function renaiCity(q: Site) {
+  const b = q.still, far = MARK.memorial, o = { d: 25.2, depth: 16, gaps: CROSSINGS, check: true }
+  q.reserve(ringCentre.x, ringCentre.z, 46, 46); q.reserve(place(130, 92).x, -92, 46, 60)
+  shopfronts(q, RENAI_EAST.left, RENAI_EAST.right, 14, { ...o, to: RING_S - 50 }); shopfronts(q, RENAI_WEST.left, RENAI_WEST.right, RING_S + 58, { ...o, to: far - 78 })
+  { // The last stretch: offices with deep sunshades, then a grey stone ministry behind the trees
+    const m = house(q, far - 76, -1, 25.2, 26, 16, 8, 3, 0xe8dfcc); sunshades(b, m, 26, 8)
+    const n = house(q, far - 48, -1, 26, 24, 16, 7, 4, 0xc2b4a4); for (let z = -10.5; z < 11; z += 3.5) b.box(solid, n, 0.8, 7 * CELL + 3, 1, 0.3, (7 * CELL + 3) / 2 + 1, z, 0xa89a8a); b.box(solid, n, 1.4, 1.2, 24, 0.4, 7 * CELL + 4.4, 0, 0xb4a696)
   }
   for (const [a, z] of [[-40, -9], [9, 40]]) b.add(grass, ribbon(RING_S + a, RING_S + z, 10, 17.5, 0.1), null) // planted islands on its outer side
-  // Around the roundabout
-  for (let a = 0; a < 360; a += 17) {
-    if ([0, 90, 180, 270, 360].some(q => Math.abs(q - a) < 24)) continue
-    const t = (a * Math.PI) / 180, R = 62; if (clearance(ringCentre.x + Math.cos(t) * R, ringCentre.z + Math.sin(t) * R, 0, 590) < 28) continue
-    if (a === 136) { // the round bank tower with its stacked balconies
-      const m = at(ringCentre.x + Math.cos(t) * 66, 0, ringCentre.z + Math.sin(t) * 66), disc = (R: number, h: number, y: number, c: number) => b.add(solid, new THREE.CylinderGeometry(R, R, h, 40).translate(0, y + h / 2, 0), m, c)
-      disc(10, 46, 0, 0x4a5358); for (let i = 0; i < 12; i++) disc(12, 1.7, 4 + i * 3.6, 0xcdbfa8); b.box(solid, m, 5, 50, 12, 10, 25, 6, 0xc7b89f); continue
-    }
-    building(b, at(ringCentre.x + Math.cos(t) * R, 0, ringCentre.z + Math.sin(t) * R, Math.PI - t), 17, 16, Math.round(r.range(9, 15)), r.pick([0, 4, 3, 1]), 0.4)
-  }
-  // City behind, softened by haze
-  for (let i = 0; i < 420; i++) {
-    const s = r.range(-200, 760), k = r.chance(0.5) ? 1 : -1, d = k * r.range(58, 260), f = place(Math.min(s, 590), 0), x = s > 590 ? f.x - (s - 590) : f.x, z = -d
-    if (Math.abs(x - ringCentre.x) < 20 || (k > 0 && s > 60 && s < 200 && d < 210) || (s > 560 && Math.abs(d) < 110) || CROSSINGS.some(c => Math.abs(c - s) < 16)) continue
-    if (s < 10 && Math.abs(d) < 100) continue
-    const style = r.pick([0, 1, 2, 3, 4, 0, 4]), w = r.range(14, 30), dp = r.range(14, 26), h = r.range(5, 12) * CELL * (r.chance(0.18) ? 2.1 : 1)
-    b.box(facades[style], at(x, 0, z, 0), w, h, dp, 0, h / 2, 0, r.pick(STYLES[style].tints), TILE)
-    b.box(solid, at(x, 0, z), w * 0.4, 3, dp * 0.4, r.range(-3, 3), h + 1.5, 0, 0x9b9890)
-  }
+  ring(q)
+  // Roads that lead away between the houses stay open
+  for (const s of CROSSINGS) q.reserve(place(s, 0).x, 0, 7.5, 280)
+  const x = place(far, 0).x; q.reserve(ringCentre.x, 0, 16, 300); q.reserve(x - 62, 0, 70, 46); q.reserve(x - 260, 0, 200, 40); q.reserve(150, -120, 78, 34); q.reserve(place(150, 215).x, -215, 74, 74)
+  scaffold(b, at(place(506, 0).x, 0, -62), 18, 66, 18); q.reserve(place(506, 0).x, -62, 10, 10)
+  q.blocks({ from: 0, to: far, near: 50, far: 175, share: 0.74, only: (u, v) => v < 0 || u > x + 130 })
   landmarks(b)
-  return b.build()
+}
+
+/** What stands around 仁愛圓環, by bearing from its centre: 180 is where the race leaves, 270 its northern side. */
+function ring(q: Site) {
+  const b = q.still, spot = (deg: number, R: number) => { const t = deg * Math.PI / 180, x = ringCentre.x + Math.cos(t) * R, z = ringCentre.z + Math.sin(t) * R; q.reserve(x, z, 14, 14); return at(x, 0, z, Math.PI - t) }
+  const wrap = (g: THREE.BufferGeometry, w: number, h: number) => { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w / TILE, u.getY(i) * h / TILE); return g }
+  { // Bronze glass bowed towards the island, in a pale stone frame, with a blue banner down one edge
+    const m = spot(143, 62), R = 26, a = 0.62, H = 38, bow = (r: number, h: number, y: number, open: boolean) => new THREE.CylinderGeometry(r, r, h, 28, 1, open, Math.PI / 2 - a, a * 2).translate(-R, y + h / 2, 0), C = 0xdcc4a6
+    b.add(facades[2], wrap(bow(R, H - 10, 7, true), R * a * 2, H - 10), m, 0xd89a58); for (const [h, y] of [[7, 0], [3, H - 3]]) b.add(solid, bow(R + 0.5, h, y, false), m, y ? C : 0x4a3a30)
+    for (let f = 0; f < 8; f++) b.add(solid, bow(R + 0.12, 0.3, 7 + f * CELL, true), m, 0x7a5636)
+    b.box(solid, m, 13, H, 31.5, -11.6, H / 2, 0, C); for (const z of [-15.4, 15.4]) b.box(solid, m, 4, H, 1.6, -5, H / 2, z, C)
+    b.box(solid, m, 2.4, H - 8, 0.5, -2.4, H / 2 + 5, 16.4, 0x2f5fb4); b.box(solid, m, 2.4, H - 12, 0.5, -2.4, H / 2 + 3, -16.4, 0xd9692e)
+  }
+  { // The round tower: smooth below, rings of balconies above
+    const m = spot(221, 77), disc = (r: number, h: number, y: number, c: number) => b.add(solid, new THREE.CylinderGeometry(r, r, h, 44).translate(0, y + h / 2, 0), m, c), C = 0xe0cdb0
+    disc(10.4, 44, 0, 0x4c4640); b.add(facades[3], wrap(new THREE.CylinderGeometry(10.8, 10.8, 22, 44, 1, true).translate(0, 15, 0), 68, 22), m, C); disc(12, 3, 2, 0x8a7c6a)
+    for (let i = 0; i < 5; i++) disc(12.4, 2.1, 25.4 + i * 3.6, C); disc(12.8, 3, 43.4, C); disc(7, 4, 46, 0xbdab90)
+  }
+  building(b, spot(248, 66), 27, 16, 11, 3, 0.2, true, 0xe8ccb0) // the old block of flats studded with air conditioners
+  building(b, spot(296, 64), 18, 16, 10, 0, 0.2, true, 0xe6dccb); building(b, spot(318, 68), 18, 16, 12, 4, 0.2, true, 0xe4bfa8)
+  scaffold(b, spot(116, 74), 16, 40, 16)
+  building(b, spot(64, 64), 18, 16, 13, 2, 0.2, true, 0x8fb4d8); building(b, spot(42, 68), 18, 16, 10, 0, 0.2, true, 0xe2dccf)
 }
 
 /** Where it stands; the skyline uses this to know which way to look for it. */
