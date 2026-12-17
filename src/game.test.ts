@@ -25,7 +25,7 @@ describe.each(RACES)('$name course', race => {
   it('has no gaps between stages and keeps everything placed on it finite', () => {
     STAGES.slice(1).forEach((q, i) => { expect(q.from).toBe(STAGES[i].to); expect(q.km0).toBe(STAGES[i].km1) })
     for (const l of [race.height, race.width, race.streets]) for (const [i, [s]] of l.entries()) { expect(Number.isFinite(s)).toBe(true); if (i) expect(s).toBeGreaterThan(l[i - 1][0]) }
-    for (const e of Object.values(EGG)) expect(Number.isNaN(e.s)).toBe(false); for (const s of race.search) expect(s).toBeLessThan(FINISH_S)
+    for (const e of Object.values(EGG)) expect(Number.isNaN(e.s)).toBe(false); for (const s of [...race.search, ...race.squads.map(q => q[0])]) expect(s).toBeLessThan(FINISH_S); for (const [km] of race.moments) expect(km).toBeLessThan(race.km)
   })
   it('keeps a full field accounted for over the whole race, with company all the way', () => {
     const c = new Crowd(1000, -24, rng(3)); let t = 0, least = 999
@@ -63,6 +63,11 @@ describe('crowd', () => {
     expect(overlaps).toBeLessThan(15)
     expect(c.player.s).toBeGreaterThan(130)
     expect(paceForSpeed(c.player.v)).toBeLessThan(480)
+  })
+  it('has tired runners walking late in the race but not early, and nobody walking up to the line', () => {
+    const at = (km: number) => { const c = new Crowd(1000, sAtKm(km), rng(6)); runFor(c, 1, 25); return c.runners.filter(a => a.walk > 0 && kmAt(a.s) < RACE.km - 0.8).length / c.runners.length }
+    expect(at(15)).toBe(0); expect(at(36)).toBeGreaterThan(0.04); expect(at(36)).toBeLessThan(0.3)
+    const c = new Crowd(1000, sAtKm(41.6), rng(6)); runFor(c, 1, 10); expect(c.runners.some(a => a.walk > 0 && a.s < FINISH_S && kmAt(a.s) > RACE.km - 0.8)).toBe(false)
   })
   it('lets the three-hour convoy through without running anyone over, and keeps the count', () => {
     const c = new Crowd(1000, RACE.convoy, rng(5)); runFor(c, 1, 3); c.dispatch(c.player.s - 52, c.player.d + 1.5)

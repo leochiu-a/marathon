@@ -8,7 +8,7 @@ const SPACING = 1.6, FLAT = speedForPace(255), CLIMB = speedForPace(265) // 4:15
 export class Convoy {
   readonly cars: Runner[]
   constructor(s: number, private lane: number, readonly speeds: number[]) {
-    this.cars = speeds.map((_, i) => ({ s: s - i * SPACING, d: lane, v: FLAT, vd: 0, target: FLAT, phase: i * 2.1, run: 1, started: true, side: 1, water: false, pacer: false }))
+    this.cars = speeds.map((_, i) => ({ s: s - i * SPACING, d: lane, v: FLAT, vd: 0, target: FLAT, phase: i * 2.1, run: 1, started: true, side: 1, water: false, pacer: false, walk: 0 }))
   }
   static readonly speed = FLAT
   get head() { return this.cars[0] }

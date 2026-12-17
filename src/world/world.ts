@@ -52,5 +52,7 @@ export class World {
     this.skyline.update(cam, day, haze, cloud)
   }
   drawFans(mesh: PeopleMesh, cam: THREE.Vector3, s: number, heat: number, time: number) { for (const p of this.live) p.fans.draw(mesh, cam, s, heat, time) }
+  /** Supporters and volunteers standing between these two points. */
+  fansIn(from: number, to: number) { return this.live.flatMap(p => p.fans.callers(from, to)) }
   handAt(s: number, d: number) { return this.live.some(p => p.fans.handAt(s, d)) }
 }

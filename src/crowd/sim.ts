@@ -1,4 +1,4 @@
-import { aidNear, edgeAt, FINISH_S, paceForSpeed, QUEUE_LENGTH, speedForPace, stageAt } from '../course'
+import { aidNear, edgeAt, FINISH_S, kmAt, paceForSpeed, RACE, QUEUE_LENGTH, speedForPace, stageAt } from '../course'
 import type { Rng } from '../rng'
 import { CARS, Convoy } from './convoy'
 
@@ -7,11 +7,14 @@ export interface Runner {
   /** speed this runner wants to hold, world m/s */ target: number
   phase: number; run: number; started: boolean
   /** preferred side when overtaking, -1 or 1 */ side: number
-  water: boolean; pacer: boolean
+  water: boolean; pacer: boolean; /** seconds left of a walking break */ walk: number
 }
 export const BODY = 0.5 // shoulder width
 const GAP = 0.85 // closest following distance while running
 const CELL = 2
+const WALK = speedForPace(760) // tired legs, and everyone past the finish
+/** Share of the field walking at s: none for the first two thirds, then more and more, until the finish pulls everyone along. */
+const walking = (s: number) => { const km = kmAt(s); return km > RACE.km - 0.8 ? 0 : Math.min(0.2, Math.max(0, km - RACE.km * 0.66) * 0.02) }
 const AHEAD = 250, BEHIND = 130 // runners further away than this are only counted
 
 
@@ -41,7 +44,7 @@ export class Crowd {
     }
   }
   private make(s: number, d: number, target: number, r: Rng): Runner {
-    return { s, d, v: 0, vd: 0, target, phase: r.range(0, 6.28), run: 0, started: false, side: r.chance(0.5) ? 1 : -1, water: r.chance(0.4), pacer: false }
+    return { s, d, v: 0, vd: 0, target, phase: r.range(0, 6.28), run: 0, started: false, side: r.chance(0.5) ? 1 : -1, water: r.chance(0.4), pacer: false, walk: 0 }
   }
   /** Joins the race part-way: everyone already running, spread out around the player. */
   private midRace(s: number) {
@@ -104,7 +107,11 @@ export class Crowd {
       // The start ripples back through the field.
       if (!a.started && sinceGun > 0.25 - a.s / 9 + (a.phase % 1) * 0.5) a.started = true
       if (!a.started) continue // still standing in the queue
-      let limit = a.target, push = 0, blockedBy: Runner | null = null
+      if (!isPlayer && !a.pacer) {
+        const share = walking(a.s); if (a.walk > 0) a.walk = share ? a.walk - dt : 0; else if (share && this.r.chance(share * dt / 10)) a.walk = this.r.range(6, 18)
+      }
+      const ambling = a.walk > 0 || (!isPlayer && a.s > FINISH_S + 8)
+      let limit = ambling ? Math.min(WALK, a.target) : a.target, push = 0, blockedBy: Runner | null = null
       const k = Math.floor(a.s / CELL)
       for (let c = k - 1; c <= k + 2; c++) for (const b of this.cells.get(c) ?? []) {
         if (b === a) continue
@@ -122,6 +129,7 @@ export class Crowd {
           const dir = blockedBy.d > a.d + 0.06 ? -1 : blockedBy.d < a.d - 0.06 ? 1 : a.side
           want += dir * 1.15
         }
+        if (a.walk > 0 && Math.abs(a.d) < edgeAt(a.s) - 1.2) want += (Math.sign(a.d) || a.side) * 0.7 // out of the way
         if (head && a.s > head.s - 1 && a.s < head.s + 12 && Math.abs(a.d - head.d) < 1.2) want += (Math.sign(a.d - head.d) || a.side) * 2
         const aid = a.water && aidNear(a.s, a.d, 45), e = edgeAt(a.s)
         if (aid) { const k = Math.sign(aid.d); want += k * Math.max(0, Math.abs(aid.d) - 1.6 - k * a.d) * 0.22 }
@@ -139,7 +147,7 @@ export class Crowd {
       const EDGE = edgeAt(a.s), next = a.d + a.vd * dt * Math.min(1, 0.25 + a.v / 3)
       // Ease in, rather than snap, where the road narrows.
       a.d = Math.abs(next) > EDGE ? next - Math.sign(next) * Math.min(Math.abs(next) - EDGE, 2.4 * dt) : next
-      const run = Math.min(1, a.v / 2.6)
+      const run = a.walk > 0 || (a !== this.player && a.s > FINISH_S + 8) ? Math.min(0.5, a.v / 3) : Math.min(1, a.v / 2.6)
       a.run += (run - a.run) * Math.min(1, dt * 6)
       a.phase += dt * 2 * Math.PI * (0.95 + a.v * 0.11) * Math.min(1, a.v * 1.2)
     }

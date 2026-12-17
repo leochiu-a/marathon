@@ -104,7 +104,7 @@ export function livelyAt(s: number) {
 }
 
 /** Is (s, d) needed by one of them? */
-export const taken = (s: number, d: number) => Object.values(EGG).some((e: Post) => d * e.d > 0 && Math.abs(e.s - s) < e.half && Math.abs(Math.abs(d) - Math.abs(e.d)) < 2)
+export const taken = (s: number, d: number) => RACE.squads.some(([q, side]) => d * side > 0 && Math.abs(q - s) < 5 && Math.abs(d) < halfAt(q) + 4) || Object.values(EGG).some((e: Post) => d * e.d > 0 && Math.abs(e.s - s) < e.half && Math.abs(Math.abs(d) - Math.abs(e.d)) < 2)
 
 export const streetAt = (s: number) => s < 8 ? '市民廣場' : RACE.streets.findLast(q => s >= q[0])?.[1] ?? '仁愛路四段'
 

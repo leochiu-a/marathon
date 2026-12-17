@@ -3,6 +3,7 @@ import { AID, clearance, type Frame, frameAt, halfAt, livelyAt, place, taken } f
 import { rng, type Rng } from '../rng'
 import { at, Batch, solid } from './batch'
 import { block, building, CELL, facades, STYLES, TILE } from './kit'
+import { timingMats } from './timing'
 import { aidStation, barriers, car, CARS, kmBoards, lamp, type Lamp, slogan } from './props'
 import { bus, busStop, Clutter, stamp } from './street'
 import { asphalt, grass, type Offset, offsetAt, paint, paving, ribbon } from './road'
@@ -179,7 +180,7 @@ export class Site {
     }
   }
   finish() {
-    kmBoards(this.casting, this.group, this.from, this.to)
+    kmBoards(this.casting, this.group, this.from, this.to); timingMats(this.casting, this.from, this.to)
     for (const a of AID) if (a.from >= this.from && a.from < this.to) { aidStation(this.casting, this.group, a, this.r); for (let s = a.from; s < a.to; s += 1.5) this.fan(s, a.d + Math.sign(a.d) * 0.75, 0, 0.4, true) }
     this.group.add(this.still.build(), this.casting.build({ cast: true }), this.grove.build(), this.clutter.build(this.r)); return this
   }
