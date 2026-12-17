@@ -2,6 +2,8 @@
 
 瀏覽器裡的 3D 台北馬拉松。和一千名電腦跑者從市民廣場出發，控制配速、管理體力，跑完全馬或半馬。
 
+**線上試玩：https://leochiu-a.github.io/marathon/**（需要鍵盤）
+
 - **全馬 42.195K**：仁愛路、中正紀念堂、北門、總統府、中山橋、環東高架、河濱公園，進臺北田徑場
 - **半馬 21.0975K**：杭州南路折返、景福門、中山橋、堤頂大道、麥帥一橋，終點在南京東路四段
 - 沿途有彩蛋，全馬八個、半馬六個
@@ -11,11 +13,13 @@
 ## 開發
 
 ```bash
-npm install
-npm run dev     # http://localhost:5199
-npm test
-npm run build   # 輸出單一檔案 dist/index.html
+pnpm install
+pnpm dev         # http://localhost:5199
+pnpm test
+pnpm build       # 輸出單一檔案 dist/index.html
 ```
+
+推到 `main` 會自動測試、打包並部署到 GitHub Pages。
 
 ## 操作
 
