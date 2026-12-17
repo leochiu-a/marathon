@@ -202,7 +202,7 @@
 | 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
 |---|---|---|---|---|---|---|---|
 | 跨1 | 明顯 | 大多數路段幾乎沒有觀眾，只有起點、路口、補給站、加油團和終點前有人；界線多半是三角錐 | 市區幾乎全程兩側都是觀眾加鐵欄杆 | [C 13:40–44:00](https://www.youtube.com/watch?v=C45YezjcORI&t=820s)、[D 11:30–15:10](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=690s)、[D 46:50–57:20](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=2810s)、[E 40:00–57:10](https://www.youtube.com/watch?v=l8DRLmNKNYo&t=2400s) | `stages.ts` 各段的 `q.crowd(...)`、`q.fence(...)`；`site.ts` `crowd()`、`fence()` | 一般路段密度降到約 0.15–0.25、護欄改三角錐，集中到路口與終點。這也是遊戲氣氛的取捨，請使用者決定 | 未修 |
-| 跨2 | 明顯 | 全馬看到的補給站：信義路、中華路、中山北路、明水路、樂群一路、堤頂、環東（兩處）、港東街 | 9 站，位置是估的；第一站落在仁愛路 | [A 1:57](https://www.youtube.com/watch?v=kVUnZzGX390&t=117s)、[A 3:26](https://www.youtube.com/watch?v=kVUnZzGX390&t=206s)、[A 5:46](https://www.youtube.com/watch?v=kVUnZzGX390&t=346s)、[A 7:28](https://www.youtube.com/watch?v=kVUnZzGX390&t=448s)、[A 8:20](https://www.youtube.com/watch?v=kVUnZzGX390&t=500s)、[A 9:48](https://www.youtube.com/watch?v=kVUnZzGX390&t=588s)、[A 10:52](https://www.youtube.com/watch?v=kVUnZzGX390&t=652s)、[A 12:02](https://www.youtube.com/watch?v=kVUnZzGX390&t=722s)、[A 13:08](https://www.youtube.com/watch?v=kVUnZzGX390&t=788s) | `races.ts` 兩個 `aid` | 依影片重新填里程。左側站需要新支援：`AID` 目前只放右側（`course.ts`） | 未修 |
+| 跨2 | 明顯 | 全馬看到的補給站（里程為影片字幕）：信義路兩側 4K、中華路右 7K、中山北路右 12K、明水路左 15K、樂群一路左 17K、堤頂右 20K、環東左 22K 與 25K、港東街右 27K、塔悠路右 39K | 9 站，位置是估的；第一站落在仁愛路 | [A 1:57](https://www.youtube.com/watch?v=kVUnZzGX390&t=117s)、[A 3:26](https://www.youtube.com/watch?v=kVUnZzGX390&t=206s)、[A 5:46](https://www.youtube.com/watch?v=kVUnZzGX390&t=346s)、[A 7:28](https://www.youtube.com/watch?v=kVUnZzGX390&t=448s)、[A 8:20](https://www.youtube.com/watch?v=kVUnZzGX390&t=500s)、[A 9:48](https://www.youtube.com/watch?v=kVUnZzGX390&t=588s)、[A 10:52](https://www.youtube.com/watch?v=kVUnZzGX390&t=652s)、[A 12:02](https://www.youtube.com/watch?v=kVUnZzGX390&t=722s)、[A 13:08](https://www.youtube.com/watch?v=kVUnZzGX390&t=788s)、[A 17:47](https://www.youtube.com/watch?v=kVUnZzGX390&t=1067s) | `races.ts` 兩個 `aid` | 依影片重新填里程。左側站需要新支援：`AID` 目前只放右側（`course.ts`） | 未修 |
 | 跨3 | 明顯 | 樹種每條街不同 | 幾乎只有一種圓胖樹 | N | `trees.ts:64` `camphor()` | 採用分支的樹種（瘦高、傘狀、樹牆） | 已修 |
 | 跨4 | 明顯 | 路燈每條街不同：雙臂、藍底座、淺藍桿、柱狀 | 一種路燈 | N | `props.ts:65` `lamp()` | 採用分支的路燈 | 已修 |
 | 跨5 | 輕微 | 遠景大樓以中低樓、老公寓、頂樓加蓋為主，少數高樓 | 遠景多是相似的高塔 | [A 3:47–3:52](https://www.youtube.com/watch?v=kVUnZzGX390&t=227s)、[A 18:55](https://www.youtube.com/watch?v=kVUnZzGX390&t=1135s)、[D 59:00](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3540s) | `site.ts` `blocks()` | 降低高樓比例，多用鐵皮屋頂的老公寓 | 未修 |
@@ -226,7 +226,7 @@
 
 - 愛國西路與公園路口中央，地圖上另有一座南門（麗正門）。[A 2:44–2:50](https://www.youtube.com/watch?v=kVUnZzGX390&t=164s) 沒拍到，遊戲也沒有，不確定跑者看不看得到。
 - 自由廣場牌樓從中山南路跑過時看得到多少。地圖確認它在那一側，但 B、C 的取樣畫面都沒有拍到。
-- 河濱後段（1004 秒附近）與塔悠路（1068 秒附近）疑似還有補給站，沒有看清楚，所以沒列入跨2。
+- 河濱段（27K 到 39K）的補給站：影片取樣畫面裡沒有看到攤位，所以沒列入跨2。實際應該有，需要另找官方補給站表。
 - 黃拱橋橫撐的顏色：兩支影片一黃一橘，不確定今年是哪一種。
 - 路寬都是從畫面上的車道數和人估的，沒有實測數字。
 
