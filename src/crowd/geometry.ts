@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
+import { mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 
 /** Material slots, resolved to per-runner colours in the shader. */
 export const SLOT = { skin: 0, shirt: 1, shorts: 2, shoe: 3, hair: 4, white: 5, bib: 6, accent: 7, dark: 8, leg: 9, sleeve: 10 } as const
@@ -56,7 +56,7 @@ class Builder {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3))
     g.setAttribute('aInfo', new THREE.Float32BufferAttribute(this.info, 4))
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2))
-    return toCreasedNormals(g, crease)
+    return mergeVertices(toCreasedNormals(g, crease)) // corners shared by several triangles are then posed once, not once each
   }
 }
 

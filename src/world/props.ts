@@ -34,10 +34,10 @@ export function arch(s: number, title: string, sub: string, palette: number[], h
 const steel = new THREE.MeshStandardMaterial({ color: 0xb9bec4, metalness: 0.75, roughness: 0.36 })
 let barrierShape: THREE.BufferGeometry | null = null
 function barrierGeometry() {
-  const bar: THREE.BufferGeometry[] = [], rod = (len: number, rad: number) => new THREE.CylinderGeometry(rad, rad, len, 5)
+  const bar: THREE.BufferGeometry[] = [], rod = (len: number, rad: number, open = false) => new THREE.CylinderGeometry(rad, rad, len, 5, 1, open)
   for (const y of [0.22, 1.06]) bar.push(rod(2.3, 0.022).rotateX(Math.PI / 2).translate(0, y, 0))
   for (const z of [-1.15, 1.15]) { bar.push(rod(1.06, 0.022).translate(0, 0.55, z)); bar.push(rod(0.7, 0.018).rotateZ(Math.PI / 2).translate(0, 0.03, z * 0.8)) }
-  for (let i = -7; i <= 7; i++) bar.push(rod(0.84, 0.009).translate(0, 0.64, i * 0.143))
+  for (let i = -7; i <= 7; i++) bar.push(rod(0.84, 0.009, true).translate(0, 0.64, i * 0.143))
   return mergeGeometries(bar)
 }
 /** Crowd barriers at distance d(s) on both sides; return null to leave a gap. */

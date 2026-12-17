@@ -14,6 +14,7 @@ import { PeopleMesh, type Look } from './crowd/mesh'
 import { Crowd } from './crowd/sim'
 import { QUALITY, TOUCH } from './device'
 import { $, hms, Hud, mmss } from './hud'
+import { Resolution } from './resolution'
 import { rng } from './rng'
 import { touchKeys } from './touch'
 import { Confetti } from './world/props'
@@ -25,8 +26,8 @@ const FIELD = 1000, PLAYER_START = -24, COUNTDOWN = 7, SIP = 2 // SIP: stamina p
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view') as HTMLCanvasElement, antialias: false, powerPreference: 'high-performance', stencil: false })
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
-let dpr = Math.min(devicePixelRatio, QUALITY.pixels)
-renderer.setPixelRatio(dpr)
+const resolution = new Resolution(Math.min(devicePixelRatio, QUALITY.pixels), QUALITY.leastPixels, dpr => { renderer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight) })
+renderer.setPixelRatio(resolution.now)
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(55, 1, 0.25, 1600)
 const light = sky(scene, renderer), confetti = new Confetti(), people = new PeopleMesh(FIELD + 2000, QUALITY.people), rain = new Rain()
 scene.add(people.group, confetti.mesh, rain.group)
@@ -77,7 +78,7 @@ async function begin() {
   if (mode === 'countdown' || mode === 'race' || hurry) return
   sound.start(); void stayAwake(true) // both have to happen within the tap
   if (world.built < 1) { hurry = true; document.body.classList.add('loading'); await stocked; hurry = false; document.body.classList.remove('loading') }
-  reset(); mode = late() ? 'race' : 'countdown'; $('title').hidden = $('result').hidden = true; document.body.classList.remove('menu'); hud.show(true); hud.clearPop(); hud.count('')
+  reset(); resolution.restart(); mode = late() ? 'race' : 'countdown'; $('title').hidden = $('result').hidden = true; document.body.classList.remove('menu'); hud.show(true); hud.clearPop(); hud.count('')
   if (late()) { hud.pop(`${from.name}　${from.note}`, 3.5); sound.beep(true) }
 }
 function menu() { reset(); mode = 'title'; $('result').hidden = true; $('title').hidden = false; document.body.classList.add('menu'); hud.show(false); hud.clearPop(); $('start').focus() }
@@ -244,13 +245,6 @@ function fillPeople() {
   people.end()
 }
 
-// Lower the resolution if the machine cannot keep up
-let slow = 0, frames = 0, acc = 0
-function adapt(ms: number) {
-  acc += ms; if (++frames < 50) return
-  const avg = acc / frames; frames = acc = 0; slow = avg > 18.5 ? slow + 1 : 0
-  if (slow >= 2 && dpr > 1) { dpr = Math.max(1, dpr * 0.88); renderer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight); slow = 0 }
-}
 const rest = (ms = 0) => new Promise(r => setTimeout(r, ms)) // lets the page paint between steps
 /** The loading runner covers the race's distance. */
 const progress = (at: number) => { document.querySelector<HTMLElement>('.lane')!.style.setProperty('--at', String(at)); $('loaderKm').textContent = (at * RACE.km).toFixed(1); return rest() }
@@ -288,8 +282,8 @@ async function stock(w: World) {
 let last = 0
 function frame(now: number) {
   const ms = now - last; last = now; if (document.hidden) return
-  if (!paused) { const dt = Math.min(0.1, ms / 1000); for (let left = dt; left > 0; left -= 1 / 40) update(Math.min(left, 1 / 40)); stageView(dt); if (world.built === 1) adapt(Math.min(ms, 100)) }
+  if (!paused) { const dt = Math.min(0.1, ms / 1000); for (let left = dt; left > 0; left -= 1 / 40) update(Math.min(left, 1 / 40)); stageView(dt); if (world.built === 1) resolution.frame(Math.min(ms, 100)) }
   composer.render()
 }
 await prepare(RACES[0])
-if (import.meta.env.DEV) Object.assign(window, { game: { light, course: await import('./course'), get crowd() { return crowd }, get mode() { return mode }, get body() { return body }, get dpr() { return dpr }, get clock() { return raceClock }, renderer, camera, keys, begin, scene, get world() { return world }, get eggs() { return eggs }, race: (i: number) => prepare(RACES[i]), startAt: (i: number) => { choose(STAGES[i]); begin() }, stop: () => renderer.setAnimationLoop(null), draw: () => composer.render(), advance: (t: number) => { for (let q = 0; q < t; q += 1 / 40) { update(1 / 40); stageView(1 / 40) } composer.render() } } })
+if (import.meta.env.DEV) Object.assign(window, { game: { light, course: await import('./course'), get crowd() { return crowd }, get mode() { return mode }, get body() { return body }, get dpr() { return resolution.now }, get clock() { return raceClock }, renderer, camera, keys, begin, scene, get world() { return world }, get eggs() { return eggs }, race: (i: number) => prepare(RACES[i]), startAt: (i: number) => { choose(STAGES[i]); begin() }, stop: () => renderer.setAnimationLoop(null), draw: () => composer.render(), advance: (t: number) => { for (let q = 0; q < t; q += 1 / 40) { update(1 / 40); stageView(1 / 40) } composer.render() } } })

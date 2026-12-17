@@ -3,6 +3,7 @@ import { QUALITY } from '../device'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { clearance, place, RING_S, ringCentre } from '../course'
 import { rng, type Rng } from '../rng'
+import { castAs } from '../shade'
 import { inMedian } from './road'
 
 const wind = { uTime: { value: 0 } }
@@ -26,6 +27,9 @@ function foliageMaterial() {
   return { m, d }
 }
 
+/** Corners share their points wherever they can, so that swaying a tree costs less; shapes that cannot are listed corner by corner. */
+const inOrder = (g: THREE.BufferGeometry) => g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i))
+
 const tmp = new THREE.Color()
 function paint(g: THREE.BufferGeometry, f: (x: number, y: number, z: number) => number) {
   const p = g.attributes.position, c = new Float32Array(p.count * 3)
@@ -33,14 +37,14 @@ function paint(g: THREE.BufferGeometry, f: (x: number, y: number, z: number) => 
   g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g
 }
 const tube = (a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, seg = 7) => {
-  const d = b.clone().sub(a), g = new THREE.CylinderGeometry(r1, r0, d.length(), seg, 1).toNonIndexed()
+  const d = b.clone().sub(a), g = new THREE.CylinderGeometry(r1, r0, d.length(), seg, 1)
   g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)))
   return g
 }
 
 /** A cloud of small leaves shaded as if it were a ball. */
 function leafBall(r: Rng, centre: THREE.Vector3, rad: THREE.Vector3, count: number, size: number, shades: number[], mid: THREE.Vector3) {
-  const pos: number[] = [], nor: number[] = [], col: number[] = []
+  const pos: number[] = [], nor: number[] = [], col: number[] = [], index: number[] = []
   const n = new THREE.Vector3(), u = new THREE.Vector3(), v = new THREE.Vector3(), p = new THREE.Vector3(), q = new THREE.Vector3()
   for (let i = 0; i < count; i++) {
     const y = 1 - (2 * (i + 0.5)) / count, a = i * 2.39996 + r.range(-0.3, 0.3), k = Math.sqrt(1 - y * y)
@@ -52,10 +56,11 @@ function leafBall(r: Rng, centre: THREE.Vector3, rad: THREE.Vector3, count: numb
     const s = size * r.range(0.7, 1.3)
     const A = p.clone().addScaledVector(u, -s), B = p.clone().addScaledVector(v, -s * 0.55), C = p.clone().addScaledVector(u, s), D = p.clone().addScaledVector(v, s * 0.55)
     tmp.set(r.pick(shades)).multiplyScalar(0.72 + 0.34 * (n.y * 0.5 + 0.5) + r.range(-0.06, 0.06))
-    for (const w of [A, B, C, A, C, D]) { pos.push(w.x, w.y, w.z); nor.push(round.x, round.y, round.z); col.push(tmp.r, tmp.g, tmp.b) }
+    for (const k of [0, 1, 2, 0, 2, 3]) index.push(i * 4 + k)
+    for (const w of [A, B, C, D]) { pos.push(w.x, w.y, w.z); nor.push(round.x, round.y, round.z); col.push(tmp.r, tmp.g, tmp.b) }
   }
   const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(index)
   return g
 }
 
@@ -65,7 +70,7 @@ function camphor(seed: number, near: boolean) {
   const r = rng(seed), leaf = rng(seed + 50), parts: THREE.BufferGeometry[] = [], wood: THREE.BufferGeometry[] = [], V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), mid = V(0, 7.6, 0)
   const shades = [0x41563a, 0x4b6140, 0x384b32, 0x5a6f48, 0x31432d, 0x66774e], sides = near ? 7 : 4
   const clump = (c: THREE.Vector3, x: number, y: number) => {
-    const rad = V(x, y, x * r.range(0.85, 1.15)), core = new THREE.IcosahedronGeometry(1, near ? 1 : 0).toNonIndexed(); core.deleteAttribute('uv'); core.scale(rad.x * 0.74, rad.y * 0.7, rad.z * 0.74).translate(c.x, c.y, c.z)
+    const rad = V(x, y, x * r.range(0.85, 1.15)), core = new THREE.IcosahedronGeometry(1, near ? 1 : 0); core.deleteAttribute('uv'); inOrder(core).scale(rad.x * 0.74, rad.y * 0.7, rad.z * 0.74).translate(c.x, c.y, c.z)
     parts.push(paint(core, () => 0x293a22), leafBall(leaf, c, rad, near ? 120 : 26, near ? 0.25 : 0.56, shades, mid))
   }
   const fork = V(r.range(-0.15, 0.15), r.range(1.5, 2.6), r.range(-0.15, 0.15)), stems = 3; wood.push(tube(V(0, 0, 0), V(0, 0.5, 0), 0.42, 0.28, sides), tube(V(0, 0.5, 0), fork, 0.28, 0.23, sides))
@@ -83,8 +88,8 @@ function camphor(seed: number, near: boolean) {
 function palm(seed: number, near: boolean) {
   const r = rng(seed), parts: THREE.BufferGeometry[] = [], H = 13.4
   const prof = [[0, 0.42], [0.4, 0.31], [3, 0.27], [7, 0.29], [10.5, 0.23], [H, 0.17]]
-  const trunk = new THREE.LatheGeometry(prof.map(([y, x]) => new THREE.Vector2(x, y)), near ? 10 : 5).toNonIndexed()
-  const shaft = new THREE.LatheGeometry([[H, 0.2], [H + 0.5, 0.21], [H + 1.35, 0.1]].map(([y, x]) => new THREE.Vector2(x, y)), near ? 10 : 5).toNonIndexed()
+  const trunk = new THREE.LatheGeometry(prof.map(([y, x]) => new THREE.Vector2(x, y)), near ? 10 : 5)
+  const shaft = new THREE.LatheGeometry([[H, 0.2], [H + 0.5, 0.21], [H + 1.35, 0.1]].map(([y, x]) => new THREE.Vector2(x, y)), near ? 10 : 5)
   for (const [g, c] of [[trunk, 0x7d766d], [shaft, 0x5f7d40]] as const) { g.deleteAttribute('uv'); parts.push(paint(g, (_x, y) => y < H - 0.1 && Math.floor(y * 2.4) % 2 ? 0x6f685f : c)) }
   const pos: number[] = [], nor: number[] = [], col: number[] = []
   for (let f = 0; f < 15; f++) {
@@ -102,18 +107,18 @@ function palm(seed: number, near: boolean) {
   }
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
-  parts.push(g)
+  parts.push(inOrder(g))
   return mergeGeometries(parts)
 }
 /** Clipped hedge, 2.4 m long along Z. */
 function hedge(near: boolean) {
   const r = rng(78), c = new THREE.Vector3(0, 0.45, 0), rad = new THREE.Vector3(0.48, 0.5, 1.3)
-  const core = new THREE.BoxGeometry(0.72, 0.78, 2.45).toNonIndexed(); core.deleteAttribute('uv'); core.translate(0, 0.4, 0)
+  const core = new THREE.BoxGeometry(0.72, 0.78, 2.45); core.deleteAttribute('uv'); core.translate(0, 0.4, 0)
   return mergeGeometries([paint(core, () => 0x26391f), leafBall(r, c, rad, near ? 230 : 50, near ? 0.11 : 0.22, [0x3f6030, 0x35532a, 0x4d7038, 0x5b7d3f], new THREE.Vector3(0, -0.4, 0))])
 }
 function shrub(near: boolean, shades = [0x44672f, 0x3a5a2a, 0x567a3a, 0x64863f]) {
   const r = rng(77), c = new THREE.Vector3(0, 0.3, 0), rad = new THREE.Vector3(0.75, 0.5, 0.75)
-  const core = new THREE.IcosahedronGeometry(1, near ? 1 : 0).toNonIndexed(); core.deleteAttribute('uv'); core.scale(0.6, 0.4, 0.6).translate(0, 0.28, 0)
+  const core = new THREE.IcosahedronGeometry(1, near ? 1 : 0); core.deleteAttribute('uv'); inOrder(core).scale(0.6, 0.4, 0.6).translate(0, 0.28, 0)
   return mergeGeometries([paint(core, () => 0x26391f), leafBall(r, c, rad, near ? 130 : 34, near ? 0.12 : 0.22, shades, new THREE.Vector3(0, 0, 0))])
 }
 
@@ -140,7 +145,7 @@ export class Grove {
         const spots = c.map(p => M.clone().compose(new THREE.Vector3(p.x, p.y, p.z).sub(mid), Q.setFromAxisAngle(up, p.turn ?? r.range(0, 6.28)), new THREE.Vector3(p.k, p.k * r.range(0.94, 1.08), p.k)))
         shapes![kind][i].forEach((shape, far) => {
           const mesh = new THREE.InstancedMesh(shape, shapes!.m, c.length); mesh.customDepthMaterial = shapes!.d; mesh.castShadow = kind === 'camphor' || kind === 'palm'; mesh.receiveShadow = true
-          spots.forEach((s, j) => mesh.setMatrixAt(j, s)); mesh.computeBoundingSphere(); lod.addLevel(mesh, far * QUALITY.trees)
+          spots.forEach((s, j) => mesh.setMatrixAt(j, s)); mesh.computeBoundingSphere(); if (!far && mesh.castShadow && QUALITY.simpleShadows) castAs(mesh, shapes![kind][i][1]).boundingSphere = mesh.boundingSphere; lod.addLevel(mesh, far * QUALITY.trees)
         })
         group.add(lod)
       }

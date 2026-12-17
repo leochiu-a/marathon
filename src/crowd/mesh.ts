@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { QUALITY } from '../device'
+import { castAs } from '../shade'
 import { JOINT as J, runnerGeometry } from './geometry'
 
 export interface Look {
@@ -139,13 +141,13 @@ const clip = new THREE.Matrix4()
 /** Draws any number of posed people in view, with three levels of detail. Refilled every frame. */
 export class PeopleMesh {
   readonly group = new THREE.Group()
-  private lods: { mesh: THREE.InstancedMesh; attrs: THREE.InstancedBufferAttribute[]; n: number }[]
+  private lods: { mesh: THREE.InstancedMesh; shade?: THREE.InstancedMesh; attrs: THREE.InstancedBufferAttribute[]; n: number }[]
   private view = new THREE.Frustum(); private eye = new THREE.Vector3(); private ball = new THREE.Sphere(new THREE.Vector3(), 5) // wide enough to keep the shadow of someone just out of the picture
   constructor(private capacity: number, private reach: number[]) {
     uniforms.uDigits.value ??= digitAtlas()
-    const mat = material(), depth = depthMaterial()
+    const mat = material(), depth = depthMaterial(), figure = runnerGeometry('far')
     this.lods = (['high', 'low', 'far'] as const).map(detail => {
-      const geo = runnerGeometry(detail)
+      const geo = detail === 'far' ? figure : runnerGeometry(detail)
       const attrs = ['iPose', 'iMisc', 'iColA', 'iColB'].map(name => {
         const a = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); a.setUsage(THREE.DynamicDrawUsage)
         geo.setAttribute(name, a); return a
@@ -154,7 +156,9 @@ export class PeopleMesh {
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false
       mesh.castShadow = detail !== 'far'; mesh.receiveShadow = true; mesh.customDepthMaterial = depth
       this.group.add(mesh)
-      return { mesh, attrs, n: 0 }
+      let shade: THREE.InstancedMesh | undefined
+      if (QUALITY.simpleShadows && mesh.castShadow) { const g = figure.clone(); for (const k of ['iPose', 'iMisc']) g.setAttribute(k, geo.getAttribute(k)); shade = castAs(mesh, g) }
+      return { mesh, shade, attrs, n: 0 }
     })
   }
   static tick(time: number) { uniforms.uTime.value = time }
@@ -175,7 +179,7 @@ export class PeopleMesh {
   }
   end() {
     for (const l of this.lods) {
-      l.mesh.count = l.n; l.mesh.visible = l.n > 0
+      l.mesh.count = l.n; l.mesh.visible = l.n > 0; if (l.shade) l.shade.count = l.n
       for (const a of [l.mesh.instanceMatrix, ...l.attrs]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * a.itemSize); a.needsUpdate = true }
     }
   }

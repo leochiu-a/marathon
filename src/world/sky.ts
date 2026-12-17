@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { QUALITY } from '../device'
 import type { Weather } from '../weather'
 import { worn } from './east'
+import { SHADE } from '../shade'
 import { asphalt, soak } from './road'
 
 const DAWN = { sun: new THREE.Vector3(0.8, 0.4, 0.5).normalize(), haze: new THREE.Color(0.74, 0.75, 0.82), light: new THREE.Color(0xffdcc0), above: new THREE.Color(0xc3cde2), below: new THREE.Color(0x77757a) }
@@ -51,7 +52,7 @@ export function sky(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
 
   const sun = new THREE.DirectionalLight(0xffdcc0, 2.6)
   sun.castShadow = true; sun.shadow.mapSize.set(QUALITY.shadowMap, QUALITY.shadowMap); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; sun.shadow.radius = 3
-  const c = sun.shadow.camera, R = 44; c.left = -R; c.right = R; c.top = R; c.bottom = -R; c.near = 1; c.far = 240
+  const c = sun.shadow.camera, R = 44; c.left = -R; c.right = R; c.top = R; c.bottom = -R; c.near = 1; c.far = 240; c.layers.enable(SHADE)
   const fill = new THREE.HemisphereLight(DAWN.above, DAWN.below, 1.15), fog = scene.fog as THREE.Fog
   scene.add(sun, sun.target, fill)
   let day = 0, lit = 0, weather: Weather | undefined
