@@ -51,4 +51,8 @@ pnpm build       # 輸出單一檔案 dist/index.html
 - `src/world/`：街景
 - `src/main.ts`：遊戲流程
 
-小地圖的路線資料來自 © OpenStreetMap contributors（ODbL）。
+## 授權
+
+程式碼以 [MIT](LICENSE) 授權釋出。
+
+小地圖的路線資料來自 © OpenStreetMap contributors（ODbL），不在 MIT 範圍內。
