@@ -17,6 +17,7 @@ import { $, hms, Hud, mmss } from './hud'
 import { rng } from './rng'
 import { touchKeys } from './touch'
 import { Confetti } from './world/props'
+import type { Site } from './world/site'
 import { sky } from './world/sky'
 import { tickWind } from './world/trees'
 import { scrap, World } from './world/world'
@@ -24,6 +25,7 @@ import { scrap, World } from './world/world'
 const FIELD = 1000, PLAYER_START = -24, COUNTDOWN = 7, SIP = 2 // SIP: stamina per cup
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view') as HTMLCanvasElement, antialias: false, powerPreference: 'high-performance', stencil: false })
+renderer.domElement.addEventListener('webglcontextlost', () => location.reload()) // the scenery is only on the graphics card, so it has to be built again
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
 let dpr = Math.min(devicePixelRatio, QUALITY.pixels)
 renderer.setPixelRatio(dpr)
@@ -267,20 +269,24 @@ async function prepare(race: typeof RACE) {
   if (world) { scrap(world.group); scrap(eggs.group) }
   world = new World(); eggs = new Eggs(sound, (text, seconds) => hud.pop(text, seconds)); scene.add(world.group, eggs.group)
   let at = 0; await progress(at)
-  while (!world.readyAt(PLAYER_START)) { world.buildNext(); await progress(at += (1 - at) / 2) }
+  const first: Site[] = []
+  while (!world.readyAt(PLAYER_START)) { first.push(world.buildNext()); await progress(at += (1 - at) / 2) }
   setWeather(weather); choose(STAGES[0]); update(0.001); stageView(0.001); composer.render(); await progress(1)
   for (const b of document.querySelectorAll<HTMLButtonElement>('#races button, #weathers button')) b.disabled = false
-  hurry = false; stocked = stock(world); go.disabled = false; go.focus(); document.body.classList.remove('loading'); last = performance.now(); renderer.setAnimationLoop(frame); sound.load()
+  hurry = false; stocked = stock(world, first); go.disabled = false; go.focus(); document.body.classList.remove('loading'); last = performance.now(); renderer.setAnimationLoop(frame); sound.load()
+}
+/** Draws the whole of a stage once, unseen, so that the graphics card holds all of it before the race gets there and the page can let go of its own copy. */
+function ready(site: Site) {
+  const a = place(site.from + 1, 0), b = place(site.from + 30, 0), all = (culled: boolean) => site.group.traverse(o => { o.frustumCulled = culled }); scout.position.set(a.x, a.y + 2.4, a.z); scout.lookAt(b.x, b.y + 1.4, b.z)
+  site.group.visible = true; all(false); renderer.setRenderTarget(peek); renderer.render(scene, scout); renderer.setRenderTarget(null); all(true); site.group.visible = false
 }
 /** Builds the rest of the course behind the title page, opening each starting point as it becomes ready. */
-async function stock(w: World) {
+async function stock(w: World, first: Site[]) {
   const open = () => { for (const q of STAGES) if (w.readyAt(q.from + 4)) $('stages').querySelector<HTMLButtonElement>(`[data-id=${q.id}]`)!.disabled = false }
+  for (const q of first) { await (hurry ? progress(w.built) : rest(120)); if (w !== world) return; ready(q) }
   for (open(); w.built < 1; open()) {
     await (hurry ? progress(w.built) : rest(120)); if (w !== world) return // another race was chosen
-    const site = w.buildNext()
-    // Draw it once, unseen, so that its shaders and textures are ready before the race reaches it
-    const a = place(site.from + 1, 0), b = place(site.from + 30, 0); scout.position.set(a.x, a.y + 2.4, a.z); scout.lookAt(b.x, b.y + 1.4, b.z)
-    site.group.visible = true; renderer.setRenderTarget(peek); renderer.render(scene, scout); renderer.setRenderTarget(null); site.group.visible = false
+    ready(w.buildNext())
   }
 }
 let last = 0
