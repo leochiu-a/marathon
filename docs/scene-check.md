@@ -41,3 +41,17 @@
 | 仁8 | 輕微 | 三、四段雙白線偏右，不在正中央 | 在正中央 | [A 0:12–1:06](https://www.youtube.com/watch?v=kVUnZzGX390&t=12s)、[E 45:00](https://www.youtube.com/watch?v=l8DRLmNKNYo&t=2700s) | 同上 | 往右移約 1 m | 未修 |
 | 仁9 | 輕微 | 圓環中間是低草坪、修剪矮籬和少數樹 | 樹偏多偏高，擋住對面大樓 | [A 0:28–0:34](https://www.youtube.com/watch?v=kVUnZzGX390&t=28s) | `trees.ts:153` `renaiTrees()` | 減少島上的樹 | 部分 |
 | 仁10 | 輕微 | 建國高架是青綠鋼梁，上面有粉褐與白色隔音牆；新生高架有玻璃隔音牆和成排藍色指標 | 兩座都是素色板，沒有隔音牆和標誌 | [A 0:38](https://www.youtube.com/watch?v=kVUnZzGX390&t=38s)、[A 0:54](https://www.youtube.com/watch?v=kVUnZzGX390&t=54s) | `stages.ts:33` `overpass()`、`stages.ts:45` | `overpass()` 加可選的隔音牆，橋上掛藍牌 | 未修 |
+
+### 二、中正紀念堂（s 604–974）
+
+做得像的：愛國東路口掛布條的學校與種椰子的學校、杭州南路右側遊覽車、藍瓦白牆、白色角亭。
+
+| 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
+|---|---|---|---|---|---|---|---|
+| 紀1 | 錯誤 | 音樂廳在園區西端，一進信義路就在右手邊；紀念堂本體在東端。杭州南路右側看到的是公園樹和圍牆 | 左右顛倒：橘頂紅柱的音樂廳在東端，緊貼杭州南路；紀念堂本體反而偏西 | M2、[A 1:57](https://www.youtube.com/watch?v=kVUnZzGX390&t=117s)、[A 2:20–2:27](https://www.youtube.com/watch?v=kVUnZzGX390&t=140s) | `stages.ts:116` `memorial()`（音樂廳 `c.x + 33`）、`stages.ts:110`（本體 `c.x - 4`） | 兩者東西對調。音樂廳移到信義路起點右側，本體移到靠杭州南路、退到樹後 | 未修 |
+| 紀2 | 錯誤 | 「自由廣場」牌樓在園區西側，面向中山南路。全馬不會經過；信義路右側是樹和圍牆 | 五拱牌樓立在信義路右側，變成大片白牆（s≈750） | M2、[A 1:56–2:12](https://www.youtube.com/watch?v=kVUnZzGX390&t=116s)（整段都沒出現） | `stages.ts:99-107` | 全馬移除。半馬見半紀2 | 未修 |
+| 紀3 | 錯誤 | 戲劇院靠近愛國東路西端，右側看得到橘色屋頂 | 沒有戲劇院，右側只有角亭 | M2、[A 2:34–2:38](https://www.youtube.com/watch?v=kVUnZzGX390&t=154s)、[B 4:10](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=250s) | `stages.ts:115` 附近 | 音樂廳的造型再放一次在西南角 | 未修 |
+| 紀4 | 明顯 | 信義路左側是連續的圓形深色行道樹和綠籬 | 長排玻璃候車亭，後面店面外露 | [A 1:56–2:12](https://www.youtube.com/watch?v=kVUnZzGX390&t=116s) | `stages.ts:120` `q.stop(...)`、`stages.ts:80` | 縮短候車亭，左側樹加密 | 部分（樹已加密，候車亭還在） |
+| 紀5 | 明顯 | 信義路右側是低矮綠籬，加上間隔很大、樹幹傾斜的老樹 | 等距小圓樹，外緣鋪磚 | [A 1:57–2:12](https://www.youtube.com/watch?v=kVUnZzGX390&t=117s)、N | `stages.ts:122`、`stages.ts:96` | 右側改為稀疏大樹加連續綠籬 | 部分 |
+| 紀6 | 明顯 | 愛國東路右側只有一排修剪過的圓灌木，後面是白牆和開闊天空 | 牆後整排大樹遮住天空 | [A 2:32–2:41](https://www.youtube.com/watch?v=kVUnZzGX390&t=152s)、[B 3:54–4:06](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=234s) | `stages.ts:97` 的 `wood(a0, a1, …)` | 拿掉大部分牆後的樹 | 已修 |
+| 紀7 | 輕微 | 愛國東路尾端的中山南路口非常寬，右前方是紅白花圃和白亭 | 路口偏窄，直接接進樹林 | [A 2:43–2:48](https://www.youtube.com/watch?v=kVUnZzGX390&t=163s)、[E 53:30](https://www.youtube.com/watch?v=l8DRLmNKNYo&t=3210s) | `races.ts` `full()` 裡 `mark('palace')` 前後、`stages.ts:167` | 接縫處加一片路口鋪面，樹往後退 | 未修 |
