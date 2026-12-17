@@ -156,3 +156,11 @@
 | 半紀4 | 明顯 | 中山南路兩側是高大椰子樹，右側還有紅花圃和低白牆 | 左側密集樟樹，右側樟樹和公車 | [B 4:24–4:42](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=264s)、[C 29:20–32:30](https://www.youtube.com/watch?v=C45YezjcORI&t=1760s) | `stages.ts:122`、`west.ts:192` | `M.south` 以北改種椰子 | 未修 |
 | 半紀5 | 輕微 | 補給站一轉進中山南路就到，約 6 km，在右側 | 設在 6.75 km，位置往後約 20 m | [B 4:24–4:30](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=264s) | `races.ts:119` 的 `aid` | 往前移一點即可 | 未修 |
 | 半紀6 | 輕微 | 戲劇院在愛國東路尾端右側，屋簷很大，離路很近 | 沒有 | [B 4:10](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=250s) | 同紀3 | 同紀3，半馬效果更明顯 | 未修 |
+
+### 十、中山北路（半馬，s 1277–1612）
+
+場景和全馬共用，北1 到北5 全部適用。只有一點不同：
+
+| 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
+|---|---|---|---|---|---|---|---|
+| 半北1 | 明顯 | 半馬走順向車道：右邊貼分隔島，左邊是三角錐和空車道，和全馬左右相反 | 和全馬完全一樣 | [B 5:00–7:50](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=300s)、[C 35:20–44:00](https://www.youtube.com/watch?v=C45YezjcORI&t=2120s) | `stages.ts:224` `zhongshan()` | 北1 加空車道時，依 `half` 換邊 | 未修 |
