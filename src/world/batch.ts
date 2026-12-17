@@ -45,3 +45,9 @@ export function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingCon
   if (srgb) t.colorSpace = THREE.SRGBColorSpace
   return t
 }
+
+/** A level sheet, textured every uv metres. */
+export const flat = (w: number, d: number, uv = 8) => { const g = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), t = g.attributes.uv; for (let i = 0; i < 4; i++) t.setXY(i, t.getX(i) * w / uv, t.getY(i) * d / uv); return g }
+/** Beam between two points. */
+export const beam = (b: Batch, mat: THREE.Material, p: THREE.Vector3, q: THREE.Vector3, r: number, color: number) => { const d = q.clone().sub(p); b.add(mat, new THREE.CylinderGeometry(r, r, d.length(), 7), new THREE.Matrix4().compose(p.clone().add(q).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)), color) }
+export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)

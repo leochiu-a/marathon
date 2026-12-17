@@ -1,17 +1,19 @@
 import * as THREE from 'three'
-import { clearance, FINISH_S, MARK as M, place, RACE, STAGES, TRACK } from '../course'
-import { at, Batch, canvasTexture, glow, metal, solid } from './batch'
+import { clearance, halfAt, MARK as M, place, RACE, STAGES } from '../course'
+import { at, Batch, beam, canvasTexture, flat, glow, metal, solid, V } from './batch'
 import { building, CELL, facades, roof, scaffold, TILE } from './kit'
 import { bleach, creeper, deck, louvre, NEIHU, ovalTower, ramp, riverBridge, sunned, TIDING, towers as offices, wall, wallStair, worn } from './east'
 import { macarthur } from './macarthur'
 import { eastGate, presidentialOffice } from './monuments'
-import { arch, board, car, CARS, FONT, renaiProps, signals, tent } from './props'
+import { board, car, CARS, FONT, renaiProps, signals, tent } from './props'
 import { asphalt, CROSSINGS, grass, inMedian, paint, paving, renaiRoad, ribbon, ringGap } from './road'
 import { renaiCity } from './renai'
 import { rng } from '../rng'
 import { shopfronts } from './shopfronts'
 import { band, Site } from './site'
 import { bus, mailboxes, metro } from './street'
+import { finishLine, hoardings } from './finish'
+import { stadium } from './stadium'
 import { CHONGQING, MINGSHUI, NANJING, TAYOU, TAYOU_END, ZHONGHUA, ZHONGSHAN, ZHONGXIAO } from './streets'
 import { renaiTrees } from './trees'
 import { AIGUO, AIGUO_WEST, bannerSchool, clippedBushes, coaches, eastGateCorner, finnedHall, HANGZHOU, hoarding, house, palmSchool, pavilion, sunshades, tower, XINYI, ZHONGSHAN_SOUTH } from './west'
@@ -25,10 +27,6 @@ const water = new THREE.MeshStandardMaterial({ color: 0x5f93a0, roughness: 0.12,
   water.normalMap = n; water.normalScale.set(0.3, 0.3)
 }
 const glass = new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.12, metalness: 0.5 })
-const flat = (w: number, d: number, uv = 8) => { const g = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), t = g.attributes.uv; for (let i = 0; i < 4; i++) t.setXY(i, t.getX(i) * w / uv, t.getY(i) * d / uv); return g }
-/** Beam between two points. */
-const beam = (b: Batch, mat: THREE.Material, p: THREE.Vector3, q: THREE.Vector3, r: number, color: number) => { const d = q.clone().sub(p); b.add(mat, new THREE.CylinderGeometry(r, r, d.length(), 7), new THREE.Matrix4().compose(p.clone().add(q).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1)), color) }
-const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
 const span = (id: string) => STAGES.find(q => q.id === id)!
 
 /** An elevated road passing over the course at s. */
@@ -499,10 +497,10 @@ function jingmao(q: Site) {
 }
 
 /** Taipei Arena. */
-function arena(q: Site, x: number, z: number) {
+function arena(q: Site, x: number, z: number, scale = 1) {
   const p = { x, z }
-  const b = q.still, m = at(p.x, 0, p.z); q.reserve(p.x, p.z, 21, 23); b.add(glass, new THREE.CylinderGeometry(21, 21, 15, 48, 1).translate(0, 7.5, 0), m, 0x56676f); for (let i = 0; i < 36; i++) { const a = (i / 36) * 6.2832; b.box(metal, m, 0.35, 15, 0.35, Math.cos(a) * 21.3, 7.5, Math.sin(a) * 21.3, 0xf0f2f2) } b.add(metal, new THREE.SphereGeometry(25, 40, 10, 0, 6.2832, 0, 0.98).translate(0, 1.4, 0), m, 0xd5dde0)
-  const s = new THREE.Mesh(new THREE.PlaneGeometry(15, 2.6), board(800, 140, '#c8352b', g => { g.fillStyle = '#fff'; g.font = `900 88px ${FONT}`; g.fillText('臺北小巨蛋', 400, 74) })); s.position.set(p.x, 11, p.z - 22); s.rotation.y = Math.PI; q.group.add(s)
+  const b = q.still, m = at(p.x, 0, p.z, 0, scale); q.reserve(p.x, p.z, 21 * scale, 23 * scale); b.add(glass, new THREE.CylinderGeometry(21, 21, 15, 48, 1).translate(0, 7.5, 0), m, 0x56676f); for (let i = 0; i < 36; i++) { const a = (i / 36) * 6.2832; b.box(metal, m, 0.35, 15, 0.35, Math.cos(a) * 21.3, 7.5, Math.sin(a) * 21.3, 0xf0f2f2) } b.add(metal, new THREE.SphereGeometry(25, 40, 10, 0, 6.2832, 0, 0.98).translate(0, 1.4, 0), m, 0xd5dde0)
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(15, 2.6), board(800, 140, '#c8352b', g => { g.fillStyle = '#fff'; g.font = `900 88px ${FONT}`; g.fillText('臺北小巨蛋', 400, 74) })); s.position.set(p.x, 11 * scale, p.z - 22 * scale); s.scale.setScalar(scale); s.rotation.y = Math.PI; q.group.add(s)
 }
 
 /** Where the river turns south beside 堤頂大道 on the half course. */
@@ -525,33 +523,39 @@ function tiding() {
   q.blocks({ from: M.lequn, to: M.nanjing, tall: 1.15, only: (x, z) => x > -262 && (z < top - 34 || x > BEND.east + 4) }); return q.finish()
 }
 
+/** 南京東路 carries on west between its houses beyond s, starting `gap` metres on. */
+function onward(q: Site, s: number, gap: number, sides: number[]) {
+  const f = place(s, 0), x = (u: number) => f.x - u
+  for (const k of sides) {
+    q.still.add(paving, flat(130, 6, 2.4), at(x(gap + 64), 0.1, f.z - k * 11))
+    for (let u = gap, i = 0; u < gap + 126; i++) { const w = q.r.range(12, 18), m = at(x(u + w / 2), 0, f.z - k * 14.2, -k * Math.PI / 2); building(q.still, m, w - 0.2, 13, Math.round(q.r.range(7, 12)), [0, 3, 1, 4][(i + (k > 0 ? 2 : 0)) % 4], 0.6, true); q.reserve(x(u + w / 2), f.z - k * 21, w / 2, 7); u += w }
+    for (let u = gap + 6; u < gap + 120; u += 15) q.grove.add('camphor', { x: x(u), z: f.z - k * 10 }, q.r.range(0.65, 0.85), 0.1)
+  }
+}
+
 /** 南京東路: the half marathon finishes on the street, short of 健康路口. */
 function nanjing() {
   const g = span('finish'), q = new Site(g.from, M.finish + 60, 101), b = q.still, gaps = [M.nanjing + 92], end = M.finish + 78, road = place(M.finish, 0)
-  q.street(g.from, end, { gaps }); q.cross(gaps[0], 170); q.stub(end - 1, 150); q.cross(end + 10, 170)
-  { // 南京東路 carries on west past the finish between its houses
-    const f = place(end, 0), x = (u: number) => f.x - u; for (const k of [-1, 1]) { b.add(paving, flat(130, 6, 2.4), at(x(84), 0.1, f.z + k * 11)); for (let u = 20, i = 0; u < 146; i++) { const w = q.r.range(12, 18), m = at(x(u + w / 2), 0, f.z - k * 14.2, -k * Math.PI / 2); building(b, m, w - 0.2, 13, Math.round(q.r.range(7, 13)), [0, 3, 1, 4][(i + (k > 0 ? 2 : 0)) % 4], 0.7, true); q.reserve(x(u + w / 2), f.z - k * 21, w / 2, 7); u += w } for (let u = 26; u < 140; u += 15) q.grove.add('camphor', { x: x(u), z: f.z + k * 10 }, q.r.range(0.65, 0.85), 0.1) }
-  }
+  q.kerb = 9.8; q.street(g.from, end, { gaps, half: q.kerb, lanes: [-3.3, 3.3] }); q.cross(gaps[0], 170); q.stub(end - 1, 150, q.kerb); q.cross(end + 10, 170)
+  onward(q, end, 20, [-1, 1])
   arena(q, road.x - 170, road.z + 62); bleach(b, g.from, end, 7.4); overpass(q, g.from + 12, { w: 12, color: 0xb0ada4 }) // the curved ramps off the bridge
-  shopfronts(q, NANJING.left, NANJING.right, g.from + 24, { to: end, d: 14.2, depth: 14, gaps, check: true })
+  shopfronts(q, NANJING.left, NANJING.right, g.from + 24, { to: end, d: 16.4, depth: 14, gaps, check: true })
   for (const k of [-1, 1]) q.row(g.from - 34, g.from + 22, k, 22, { mix: 0.8, tall: [8, 13], talls: [0, 3, 1], shops: false })
-  for (const k of [-1, 1]) q.row(g.from + 24, end, k, 14.2, { mix: 0.75, tall: [9, 15], talls: [0, 0, 3, 1, 2], busy: 0.85, gaps })
-  for (const k of [-1, 1]) q.scooters(g.from + 12, M.finish - 80, k, 12.2, gaps)
-  q.trees('camphor', g.from + 6, M.finish - 24, 10.4, 13, [0.7, 0.9], [-1, 1], gaps); q.lamps(g.from + 10, end, 9, 27)
-  q.fence(g.from + 2, M.finish + 46, 0.75, s => gaps.some(c => Math.abs(c - s) < 1)); q.crowd(g.from + 6, M.finish - 70, 0.85); q.crowd(M.finish - 70, M.finish + 24, 1)
-  signals(q.casting, q.group, gaps[0] + 7, 8.3, '南京東路五段', 'Sec. 5, Nanjing E. Rd.'); signals(q.casting, q.group, end + 2, 8.3, '健康路', 'Jiankang Rd.')
-  // Finish: chequered line, timing mats, arch, feather flags and the tents behind it
-  for (const x of [-0.35, 0.35]) for (let i = 0; i < 12; i++) { const p = place(FINISH_S + x, -6.2 + i * 1.127); b.box(paint, at(p.x, 0.02, p.z, p.heading), 1.127, 0.02, 0.7, 0, 0, 0, (i + (x > 0 ? 1 : 0)) % 2 ? 0x1a1a1a : 0xffffff) }
-  for (const s of [-2, 1.2]) b.add(solid, ribbon(FINISH_S + s, FINISH_S + s + 0.6, -6.8, 6.8, 0.024), null, 0x1f6f8f)
-  q.group.add(arch(FINISH_S, '終點　FINISH', `${RACE.km} 公里`, [0xe8573a, 0xf2b134, 0x1f9aa0, 0xf5f1e6, 0x2b6cb0]))
-  for (let s = M.finish - 64, i = 0; s < M.finish - 6; s += 9, i++) for (const k of [-1, 1]) { const p = place(s, k * 9.3), m = at(p.x, 0.17, p.z, p.heading); q.casting.add(metal, new THREE.CylinderGeometry(0.04, 0.05, 5.4, 8).translate(0, 2.7, 0), m, 0xdadada); q.casting.box(solid, m, 0.04, 3.6, 0.95, 0, 3.4, 0.5, [0x1f9aa0, 0xe8573a, 0xf2b134][i % 3]) }
-  for (let i = 0; i < 5; i++) for (const k of [-1, 1]) tent(q.casting, place(M.finish + 16 + i * 8, k * 10.9), k, [0xfaf6ee, 0xe8573a, 0xfaf6ee, 0x1f9aa0][i % 4])
+  for (const k of [-1, 1]) q.row(g.from + 24, end, k, 16.4, { mix: 0.6, tall: [8, 12], talls: [0, 0, 3, 1, 2], busy: 0.5, gaps })
+  for (const k of [-1, 1]) q.scooters(g.from + 12, M.finish - 80, k, 14.4, gaps)
+  q.trees('camphor', g.from + 6, M.finish - 24, 12.4, 13, [0.7, 0.9], [-1, 1], gaps); q.lamps(g.from + 10, end, 11, 27)
+  q.fence(g.from + 2, M.finish - 62, 0.75, s => gaps.some(c => Math.abs(c - s) < 1)); q.crowd(g.from + 6, M.finish - 70, 0.85); q.crowd(M.finish - 70, M.finish + 24, 1)
+  signals(q.casting, q.group, gaps[0] + 7, 10.3, '南京東路五段', 'Sec. 5, Nanjing E. Rd.'); signals(q.casting, q.group, end + 2, 10.3, '健康路', 'Jiankang Rd.')
+  // The last stretch: cloth on both sides right up to the gantry, marquees behind it
+  for (const k of [-1, 1]) hoardings(q.casting, M.finish - 62, M.finish + 24, k, halfAt(M.finish) + 0.5)
+  finishLine(q.group, q.casting, halfAt(M.finish), 0.06)
+  for (let i = 0; i < 5; i++) for (const k of [-1, 1]) tent(q.casting, place(M.finish + 16 + i * 8, k * 12.9), k, 0xf6f6f3)
   q.blocks({ from: g.from - 30, to: end, tall: 1.1, only: (x, z) => x < BEND.west - 14 && z > -138 + shift().z }); return q.finish()
 }
 
 function finale() {
   const g = span('finish'), q = new Site(g.from, M.finish, 89), b = q.still, r = q.r, gaps = [M.nanjing + 62]
-  q.street(g.from - 2, M.stadium - 8, { gaps }); q.cross(gaps[0], 120)
+  q.street(g.from - 2, M.stadium - 8, { gaps }); q.cross(gaps[0], 100)
   overpass(q, M.tayou + 14, { w: 12 }); overpass(q, M.nanjing - 34, { color: 0x8fb8b4, girder: true, w: 11 }); overpass(q, M.nanjing + 30, { w: 12, y: 11.4 }); bleach(b, g.from, M.stadium - 8, 7.4)
   // Old shophouses stand across the end of 塔悠路; round the corner a ramp comes down beside the road
   for (const [u, floors, style, tint] of [[-22, 5, 0, 0xd2ccc0], [-13, 6, 0, 0xc2bdb4], [-4, 5, 3, 0xd8d2c4]]) house(q, M.nanjing + u - 7.5, -1, 15, 15, 12, floors, style, tint, true)
@@ -562,10 +566,9 @@ function finale() {
     for (const d of [-11.4, -20]) b.add(two, band(a, e, d, y - 0.8, d, y + 1.3, 4, 2, true), null, 0x9cc2be); for (const d of [-13.4, -15.7, -18]) b.add(two, band(a, e, d, y - 1.2, d, y, 4, 2, true), null, 0x86aca8)
     for (let s = a + 4; s < e; s += 15) { const p = place(s, -15.7), m = at(p.x, 0, p.z, p.heading); q.casting.box(solid, m, 2.2, y - 1.8, 2.2, 0, (y - 1.8) / 2, 0, 0xcfcdc5); q.casting.box(solid, m, 8, 1, 2.4, 0, y - 1.7, 0, 0xcfcdc5); q.reserve(p.x, p.z, 8, 8) }
   }
-  // Stadium site
-  const top = place(M.track, 0), bend = place(M.bend, 0), cx = bend.x + TRACK.radius, z1 = bend.z, z0 = bend.z - TRACK.straight, cz = (z0 + z1) / 2, R = TRACK.radius
-  q.reserve(cx, cz, 62, 76)
-  arena(q, -330, -146); shopfronts(q, NANJING.left, [], M.nanjing + 1, { to: M.stadium - 6, d: 14.2, depth: 12, gaps, check: true }); shopfronts(q, [], NANJING.right, M.nanjing + 56, { to: M.stadium - 6, d: 14.2, depth: 12, gaps, check: true })
+  q.stub(M.stadium - 25, 150); onward(q, M.stadium - 25, 28, [1])
+  stadium(q); const lane = place(M.stadium, 0); arena(q, lane.x - 47, lane.z + 36, 1.35)
+  shopfronts(q, NANJING.left, [], M.nanjing + 1, { to: M.stadium - 70, d: 14.2, depth: 12, gaps, check: true }); shopfronts(q, [], NANJING.right, M.nanjing + 56, { to: M.stadium - 6, d: 14.2, depth: 12, gaps, check: true })
   // 塔悠路: shaded on both sides. Parked cars and low houses on the left; on the right a planted strip with palms keeps the houses well back
   shopfronts(q, TAYOU.left, [], g.from + 24, { to: M.nanjing - 30, d: 15.2, depth: 11, check: true }); shopfronts(q, [], TAYOU.right, g.from + 24, { to: M.nanjing - 60, d: 24, depth: 11, check: true }); shopfronts(q, [], TAYOU_END, M.nanjing - 58, { to: M.nanjing - 20, d: 14.4, depth: 10 }); q.bed(g.from + 14, M.nanjing - 62, 1)
   for (let s = g.from + 22; s < M.nanjing - 64; s += 5.8) { const p = place(s, -8.9); car(q.casting, at(p.x, p.y + 0.1, p.z, p.heading + Math.PI), r.pick(CARS.slice(2))) }
@@ -575,41 +578,10 @@ function finale() {
   q.row(g.from + 14, M.nanjing - 6, 1, 24, { mix: 0.4, busy: 0.4 }); q.row(M.nanjing + 2, M.nanjing + 56, 1, 24, { mix: 1, tall: [10, 14], talls: [0, 3, 1] }); q.row(M.nanjing + 56, M.stadium + 12, 1, 14.2, { mix: 0.75, tall: [9, 15], talls: [0, 0, 3, 1, 2], busy: 0.85, gaps }); q.row(M.nanjing + 2, M.stadium - 20, -1, 14.2, { mix: 0.6, busy: 0.85, depth: [8, 12], gaps })
   q.scooters(M.nanjing + 48, M.stadium - 14, 1, 12.2, gaps)
   q.trees('camphor', g.from + 10, M.nanjing - 62, 10.7, 5.4, [1, 1.25]); q.trees('camphor', M.nanjing + 4, M.nanjing + 50, 10.4, 16, [0.6, 0.8], [-1]); q.trees('camphor', M.nanjing + 50, M.stadium - 26, 10.4, 13, [0.7, 0.9], [1], gaps);
-  for (const d of [-13, -19]) for (let s = M.nanjing + 72; s < M.stadium - 22; s += 8.4) if (d < -13 || s > M.nanjing + 116) q.grove.add('camphor', place(s + d, d), r.range(0.95, 1.25)) // the stadium's old trees
+  for (const d of [-13, -19]) for (let s = M.nanjing + 72; s < M.stadium - 22; s += 8.4) if (d < -13) q.grove.add('camphor', place(s + d, d), r.range(0.95, 1.25)) // the stadium's old trees
   for (let i = 0; i < 5; i++) tent(q.casting, place(M.nanjing + 76 + i * 8, -11.4), -1, 0xf4f4f1) // white tents on the forecourt
   q.lamps(g.from + 8, M.stadium - 14, 9, 27)
-  q.fence(g.from + 4, M.stadium + 36, 0.75, s => gaps.some(c => Math.abs(c - s) < 1)); q.crowd(g.from + 4, M.stadium - 8, 0.95); signals(q.casting, q.group, gaps[0] + 7, 8.3, '南京東路四段', 'Sec. 4, Nanjing E. Rd.')
-  // Way in: forecourt and a tunnel under the north stand
-  b.add(paving, flat(24, 60, 3), at(top.x, 0.05, top.z - 22)); b.add(asphalt, ribbon(M.stadium - 8, M.track + 2, -5.4, 5.4, 0.07), null)
-  for (const k of [-1, 1]) for (let s = M.stadium - 4; s < M.track - 2; s += 3) { const p = place(s, k * 6.3), m = at(p.x, p.y, p.z, p.heading); q.casting.box(solid, m, 0.1, 1.9, 2.9, 0, 1.05, 0, 0xf3f4f4); q.casting.box(solid, m, 0.14, 0.4, 2.9, 0, 0.35, 0, Math.round(s / 3) % 3 ? 0x1f4f9a : 0x1f9aa0) } // white hoardings along the way in
-  // Track: eight lanes round a grass field
-  const lap = (half0: number, half1: number, y: number, mat: THREE.Material, color: number) => {
-    const shape = (rad: number) => { const s = new THREE.Shape(); s.absarc(0, TRACK.straight / 2, rad, 0, Math.PI, false); s.absarc(0, -TRACK.straight / 2, rad, Math.PI, Math.PI * 2, false); s.closePath(); return s }
-    const s = shape(half1); if (half0 > 0) s.holes.push(shape(half0) as unknown as THREE.Path); const t = new THREE.ShapeGeometry(s, 40).rotateX(-Math.PI / 2); const u = t.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / 8, u.getY(i) / 8); b.add(mat, t, at(cx, y, cz), color)
-  }
-  lap(0, R + 21, 0.006, paving, 0xe4ddd4); lap(R - 5.2, R + 5.2, 0.09, asphalt, 0xd9603f); lap(0, R - 5.2, 0.095, grass, 0xffffff); for (let i = 0; i <= 8; i++) lap(R - 5 + i * 1.25 - 0.03, R - 5 + i * 1.25 + 0.03, 0.1, paint, 0xffffff)
-  for (let i = -3; i < 4; i++) b.add(grass, flat(R * 2 - 12, TRACK.straight / 14), at(cx, 0.1, cz + i * TRACK.straight / 7), 0xd2e6b4)
-  for (const x of [-0.35, 0.35]) for (let i = 0; i < 9; i++) { const p = place(FINISH_S + x, -4.5 + i * 1.125); b.box(paint, at(p.x, 0.11, p.z, p.heading), 0.56, 0.02, 0.35, 0, 0, 0, (i + (x > 0 ? 1 : 0)) % 2 ? 0x1a1a1a : 0xffffff) }
-  // Stands: west with the big roof, east open, north over the tunnel
-  const seats = [0x2f7fb8, 0x3f9ac8, 0xf2b134, 0x2f7fb8]
-  const stand = (x: number, z: number, heading: number, len: number, rows: number, people: number, gap?: [number, number]) => {
-    const m = at(x, 0, z, heading) // seats rise away from local +Z
-    for (let i = 0; i < rows; i++) for (const [a, e] of gap ? [[-len / 2, gap[0]], [gap[1], len / 2]] : [[-len / 2, len / 2]]) { b.box(solid, m, e - a, 0.5 + i * 0.48, 0.95, (a + e) / 2, (0.5 + i * 0.48) / 2 + 1.2, -i * 0.95, 0xcfc9bf); b.box(solid, m, e - a - 0.6, 0.34, 0.4, (a + e) / 2, 1.9 + i * 0.48, -i * 0.95 - 0.2, seats[i % 4]) }
-    for (const [a, e] of gap ? [[-len / 2, gap[0]], [gap[1], len / 2]] : [[-len / 2, len / 2]]) { b.box(solid, m, e - a, 1.2, 0.3, (a + e) / 2, 0.6, 0.6, 0xe9e3d8); b.box(facades[3], m, e - a, rows * 0.48 + 4, 1, (a + e) / 2, rows * 0.24 + 2, -rows * 0.95 - 0.6, 0xe6ddd0, TILE) }
-    for (let n = 0; n < people; n++) { const i = Math.floor(r.range(0, rows)), u = r.range(-len / 2 + 0.6, len / 2 - 0.6); if (gap && u > gap[0] - 0.5 && u < gap[1] + 0.5) continue; const p = V(u, 1.7 + i * 0.48, -i * 0.95 + 0.15).applyMatrix4(m); q.fans.push({ s: FINISH_S - 20, d: 99, x: p.x, y: p.y, z: p.z, heading: heading + r.range(-0.3, 0.3), keen: r.next() * 0.8 }) }
-  }
-  stand(cx - R - 9, cz + 8, Math.PI / 2, 92, 12, 190); stand(cx + R + 9, cz, -Math.PI / 2, 100, 12, 260); stand(cx, z1 + R + 9, Math.PI, 56, 9, 110)
-  { // Roof over the west stand
-    const m = at(cx - R - 15, 0, cz + 8, Math.PI / 2); const w = new THREE.CylinderGeometry(40, 40, 94, 30, 1, true, Math.PI - 0.24, 0.42).rotateZ(Math.PI / 2).translate(0, -25.5, 0); q.casting.add(two, w, m, 0xf2f1ec); for (let i = 0; i < 10; i++) beam(q.casting, metal, V(-43 + i * 9.5, 0, -9).applyMatrix4(m), V(-43 + i * 9.5, 13.6, 2).applyMatrix4(m), 0.24, 0xdfe3e4)
-  }
-  for (const [x, z] of [[-R - 24, z0 - 18], [-R - 24, z1 + 24], [R + 24, z0 - 6], [R + 24, z1 + 24]]) { const m = at(cx + x, 0, z, x < 0 ? Math.PI / 2 : -Math.PI / 2); q.casting.add(metal, new THREE.CylinderGeometry(0.4, 0.7, 30, 10).translate(0, 15, 0), m, 0xd8dcdd); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) q.casting.add(glow, new THREE.BoxGeometry(1.1, 1, 0.2).translate(-2 + i * 1.35, 29 + j * 1.2, 0.3), m, 0xfffbe8) }
-  { // Gateway the runners pass under
-    const m = at(top.x, 0, top.z - 6, 0); for (const x of [-8, 8]) q.casting.box(solid, m, 3.4, 9, 11, x, 4.5, 0, 0xe6ddd0); q.casting.box(solid, m, 19.4, 2.6, 11, 0, 8.2, 0, 0xf1ebe0); const s = new THREE.Mesh(new THREE.PlaneGeometry(13, 1.8), board(1024, 142, '#b5402f', g => { g.fillStyle = '#fff'; g.font = `900 92px ${FONT}`; g.fillText('臺北田徑場', 512, 74) })); s.position.set(top.x, 8.2, top.z - 11.6); s.rotation.y = Math.PI; q.group.add(s)
-  }
-  for (const k of [-1, 1]) for (let s = M.track + 4; s < FINISH_S + 24; s += 3.4) { const d = k > 0 ? 5.6 : -5.6, p = place(s, d); if (s < M.bend - 2 || s > M.home) q.casting.box(solid, at(p.x, 0.08, p.z, p.heading), 0.08, 0.85, 3.3, 0, 0.45, 0, [0x0e7c86, 0xe8573a, 0xf2b134, 0x1f3f78][Math.floor(s / 3.4) % 4]) }
-  q.crowd(M.home, FINISH_S + 22, 0.7, [-1, 1], 1.5)
-  q.group.add(arch(FINISH_S, '終點　FINISH', `${RACE.km} 公里`, [0xe8573a, 0xf2b134, 0x1f9aa0, 0xf5f1e6, 0x2b6cb0], 5.4))
-  for (let i = 0; i < 70; i++) { const a = r.range(0, 6.283), x = cx + Math.cos(a) * r.range(58, 64), z = cz + Math.sin(a) * r.range(80, 88); if (clearance(x, z, M.nanjing, M.track) > 12) q.grove.add('camphor', { x, z }, r.range(0.9, 1.3)) }
+  q.fence(g.from + 4, M.stadium - 20, 0.75, s => gaps.some(c => Math.abs(c - s) < 1)); q.crowd(g.from + 4, M.stadium - 8, 0.95); signals(q.casting, q.group, gaps[0] + 7, 8.3, '南京東路四段', 'Sec. 4, Nanjing E. Rd.')
   q.blocks({ from: M.floodgate - 20, to: M.finish, tall: 1.1, only: (x, z) => x < -262 || z > -250 })
   return q.finish()
 }

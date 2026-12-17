@@ -4,7 +4,7 @@
  */
 const deg = Math.PI / 180, RIGHT = 90, LEFT = -90
 export const BEFORE = 240 // straight road behind the start line
-export const RING_RADIUS = 31, UTURN = 9, TRACK = { radius: 26, straight: 68 }, VIADUCT_Y = 11
+export const RING_RADIUS = 31, UTURN = 9, TRACK = { radius: 26, straight: 84 }, VIADUCT_Y = 11
 
 export type Piece = { len: number; turn: number } // turn in radians, positive = right
 export type Keys = [s: number, value: number][]
@@ -66,7 +66,7 @@ function full(): Race {
   mark('river'); line(85); arc(90, 20); line(50); arc(90, -40); mark('guanshan'); line(60); arc(90, 20); line(80); arc(18, RIGHT); line(46); mark('uturn2'); arc(UTURN, -180); line(24); arc(12, RIGHT); mark('floodgate'); line(16); arc(14, LEFT)
   // 塔悠路, 南京東路, 臺北田徑場
   mark('tayou'); line(95); arc(16, RIGHT); mark('nanjing'); line(125); arc(16, LEFT)
-  mark('stadium'); line(46); mark('track'); line(52); mark('bend'); arc(TRACK.radius, -180); mark('home'); line(40); mark('finish'); line(26); arc(TRACK.radius, -80) // finishers carry on round the bend
+  mark('stadium'); line(62); arc(10, LEFT); mark('gate'); line(18); mark('track'); arc(12, RIGHT); mark('home'); line(60); mark('finish'); line(24); arc(TRACK.radius, LEFT) // finishers carry on round the bend
   const turn = m.dazhi - 22 * RIGHT * deg
   const stages = [
     stage('renai', '仁愛路', 0, m.memorial, 0, 4.5, 1000, '椰林大道，人潮最擠'),
@@ -88,7 +88,7 @@ function full(): Race {
       chant: { s: m.zhonghua + 40, d: 8.6, half: 3.5 }, prince: { s: m.zhongshan + 100, d: -8.9, half: 3.5 }, auntie: { s: sOn(stages, 12.15), d: 7.35, half: 3 },
       troupe: { s: sOn(stages, 15.35), d: -7.45, half: 13 }, tongue: { s: m.dazhi + 176, d: -7.35, half: 3.5 }, granny: { s: sOn(stages, 35) + 9, d: 5.6, half: 3 },
     },
-    search: [m.xinyi + 10, m.lequn - 40, m.guanshan, m.nanjing + 12], convoy: m.viaduct + 30, cover: [],
+    search: [m.xinyi + 10, m.lequn - 40, m.guanshan, m.nanjing + 12], convoy: m.viaduct + 30, cover: [[m.gate, m.track]],
     streets: [...openingStreets(m), [m.aiguo - 12, '愛國東路'], [m.palace, '愛國西路'], [m.zhonghua - 12, '中華路'], [m.zhongxiao - 12, '忠孝西路・北門'], [m.chongqing - 12, '重慶南路'], [m.kaidao - 12, '凱達格蘭大道'], [m.zhongshan - 10, '中山北路'], ...northStreets(m),
       [m.viaduct - 30, '堤頂大道'], [m.viaduct + 10, '環東高架'], [m.nangang, '經貿一路'], [m.uturn - 4, '全馬折返點'], [m.back + 6, '經貿一路'], [m.river, '南湖左岸河濱'], [m.river + 105, '成美左岸河濱'], [m.guanshan, '觀山河濱'], [m.guanshan + 175, '迎風河濱'], [m.floodgate, '塔悠疏散門'], [m.tayou, '塔悠路'], [m.nanjing - 10, '南京東路'], [m.stadium, '臺北田徑場']],
   }
@@ -115,7 +115,7 @@ function half(): Race {
     id: 'half', name: '半馬', label: '21K', km: 21.0975, start: '清晨 7:00', blurb: '跑完 21.0975 公里，衝過南京東路的終點。', finish: '南京東路四段', steady: 320, day: [[1, 0], [13, 1]],
     pieces: pen.pieces, marks: m, stages,
     height: [[m.bridge - 25, 0], [m.bridge + 38, 6], [m.bridge + 62, 6], [m.dazhi + 20, 0], [m.maishuai - 4, 0], [m.maishuai + 55, 6.5], [m.nanjing - 62, 6.5], [m.nanjing - 4, 0]],
-    width: [[m.memorial + 20, 7], [m.memorial + 60, 6.6], [m.uturn - 24, 6.6], [m.uturn - 4, 5.2], [m.back + 4, 5.2], [m.back + 24, 6.6], [m.zhongshan, 6.6], [m.dazhi, 6.2], [m.tiding, 6.2], [m.maishuai, 6.2], [m.maishuai + 24, 5.3], [m.nanjing - 24, 5.3], [m.nanjing, 6.4]],
+    width: [[m.memorial + 20, 7], [m.memorial + 60, 6.6], [m.uturn - 24, 6.6], [m.uturn - 4, 5.2], [m.back + 4, 5.2], [m.back + 24, 6.6], [m.zhongshan, 6.6], [m.dazhi, 6.2], [m.tiding, 6.2], [m.maishuai, 6.2], [m.maishuai + 24, 5.3], [m.nanjing - 24, 5.3], [m.nanjing, 6.4], [m.nanjing + 110, 6.4], [m.finish - 60, 8]],
     aid: [3.05, 6.75, 8.6, 13.2, 17.75],
     eggs: {
       chant: { s: m.aiguo + 44, d: -8.6, half: 3.5 }, prince: { s: m.zhongshan + 100, d: -8.9, half: 3.5 }, auntie: NOWHERE,

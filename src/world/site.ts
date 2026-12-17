@@ -24,6 +24,7 @@ export function band(s0: number, s1: number, d0: number, y0: number, d1: number,
 export class Site {
   readonly group = new THREE.Group(); readonly still = new Batch(); readonly casting = new Batch(); readonly clutter = new Clutter()
   readonly grove: Grove; readonly r: Rng; readonly fans: FanSpot[] = []; readonly moving: ((t: number) => void)[] = []
+  /** where the pavement starts, for the people standing beside the road */ kerb = 7.8
   private taken: Rect[] = []; private row_: Rect[] = []
   private beds: [number, number, number][] = []; private stops: [number, number, number][] = []
   constructor(readonly from: number, readonly to: number, seed: number) { this.r = rng(seed); this.grove = new Grove(rng(seed + 1)) }
@@ -149,7 +150,7 @@ export class Site {
       const wave = 0.5 + 0.5 * Math.sin(s * 0.13 + k * 2) * Math.sin(s * 0.041 + 1)
       if (taken(s, k * (halfAt(s) + out)) || this.blocked(s, k)) continue
       if (!r.chance(density * (0.35 + wave)) || (k > 0 && AID.some(a => s > a.from - 2 && s < a.to + 2))) continue
-      const d = halfAt(s) + out + r.range(0, 0.4); this.fan(s, k * d, d > 7.8 ? 0.17 : 0, r.next()); if (r.chance(density * 0.55)) this.fan(s + 0.3, k * (d + 0.85), d + 0.85 > 7.8 ? 0.17 : 0, r.next())
+      const d = halfAt(s) + out + r.range(0, 0.4); this.fan(s, k * d, d > this.kerb ? 0.17 : 0, r.next()); if (r.chance(density * 0.55)) this.fan(s + 0.3, k * (d + 0.85), d + 0.85 > this.kerb ? 0.17 : 0, r.next())
     }
   }
   finish() {
