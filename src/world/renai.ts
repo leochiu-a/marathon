@@ -1,22 +1,30 @@
 import * as THREE from 'three'
-import { clearance, place, ringCentre } from '../course'
+import { clearance, place, RING_S, ringCentre } from '../course'
 import { rng } from '../rng'
 import { at, Batch, canvasTexture, solid } from './batch'
 import { building, CELL, facades, roof, STYLES, TILE } from './kit'
-import { CROSSINGS, ringGap } from './road'
+import { CROSSINGS, grass, ribbon, ringGap } from './road'
 
 /** Buildings and landmarks along 仁愛路. */
 export function renaiCity() {
   const r = rng(8), b = new Batch()
+  // Blocks that stand out in the course video: brick towers by the start, the white stepped offices before the roundabout, blue glass near 建國
+  const known: [number, number, number, number, number, number, number][] = [[14, -1, 22, 17, 1, 0xffb08c, 0], [38, -1, 18, 13, 1, 0xf0a07c, 0], [14, 1, 24, 15, 1, 0xffb490, 0], [42, 1, 14, 10, 1, 0xe9b49c, 0], [152, -1, 24, 15, 3, 0xffffff, 1], [364, 1, 18, 19, 2, 0xa8cdf0, 0], [364, -1, 20, 12, 3, 0xe9ecec, 2], [458, 1, 22, 13, 1, 0xe8a98c, 0], [500, -1, 22, 11, 3, 0xffffff, 1]]
+  for (const [s, k, w, floors, style, tint, extra] of known) {
+    const p = place(s + w / 2, k * 25.2), m = at(p.x, 0, p.z, p.heading + (k > 0 ? 0 : Math.PI)), h = 4.4 + floors * CELL; building(b, m, w - 0.4, 18, floors, style, 0.2, true, tint)
+    if (extra === 1) for (let f = 1; f < floors; f++) b.box(solid, m, 1.3, 0.9, w - 0.6, 0.5, 4.4 + f * CELL, 0, 0xf2f2ee) // deep white sunshades on every floor
+    if (extra === 2) b.box(solid, m, 0.5, h - 8, 5, 0.3, h / 2 + 2, 0, 0x2a6fb8)
+  }
   // Street walls
   for (const k of [-1, 1]) for (let s = 14; s < 575;) {
     const w = r.range(12, 25), c = s + w / 2
-    const blocked = CROSSINGS.some(q => q > s - 8 && q < s + w + 8) || ringGap(s - 12) || ringGap(s + w + 12) || (k > 0 && s + w > 84 && s < 176)
+    const blocked = CROSSINGS.some(q => q > s - 8 && q < s + w + 8) || ringGap(s - 12) || ringGap(s + w + 12) || (k > 0 && s + w > 84 && s < 176) || known.some(q => q[1] === k && s < q[0] + q[2] && s + w > q[0])
     if (blocked) { s += 3; continue }
     const p = place(c, k * 25.2), tall = r.next()
     building(b, at(p.x, 0, p.z, p.heading + (k > 0 ? 0 : Math.PI)), w - 0.4, r.range(15, 20), tall < 0.55 ? Math.round(r.range(5, 8)) : Math.round(r.range(9, 15)), tall < 0.6 ? r.pick([0, 1, 4]) : r.pick([2, 3, 4, 4]), 0.25)
     s += w
   }
+  for (const [a, z] of [[-40, -9], [9, 40]]) b.add(grass, ribbon(RING_S + a, RING_S + z, 10, 17.5, 0.1), null) // planted islands on its outer side
   // Around the roundabout
   for (let a = 0; a < 360; a += 17) {
     if ([0, 90, 180, 270, 360].some(q => Math.abs(q - a) < 24)) continue

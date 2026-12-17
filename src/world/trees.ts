@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { place, ringCentre } from '../course'
+import { clearance, place, RING_S, ringCentre } from '../course'
 import { rng, type Rng } from '../rng'
 import { inMedian } from './road'
 
@@ -144,13 +144,14 @@ export function renaiTrees() {
     if (!inMedian(s - 2) || !inMedian(s + 2)) continue
     for (const k of [-1, 1]) {
       // Royal palms line both sides at either end; between them camphors take over the right-hand strip.
-      const shade = k > 0 && s > 200 && s < 440
-      g.add(shade ? 'camphor' : 'palm', place(s + r.range(-0.4, 0.4), k * 11.3), shade ? r.range(0.95, 1.12) : r.range(0.94, 1.1))
+      const shade = k > 0 && s > 70 && s < 372
+      g.add(shade ? 'camphor' : 'palm', place(s + r.range(-0.4, 0.4), k * 11.3), shade ? r.range(1.12, 1.32) : r.range(0.94, 1.1)); if (!shade) g.add('palm', place(s + 3.1, k * (11.3 + r.range(-0.15, 0.15))), r.range(0.9, 1.08))
       g.add('camphor', place(s + 3, k * 20.4), r.range(1, 1.25))
     }
   }
   for (let s = 10; s < 588; s += 2.35) for (const k of [-1, 1]) if (inMedian(s - 1) && inMedian(s + 1)) { const p = place(s, k * 10.15); g.add('hedge', p, r.range(0.95, 1.1), 0.14, p.heading) }
   for (let s = -150; s < 4; s += 12) for (const k of [-1, 1]) for (const d of [15, 27]) g.add('camphor', place(s + d * 0.2, k * d), r.range(0.85, 1.15))
+  for (let s = -37; s < 40; s += 6.4) if (Math.abs(s) > 10) { const p = place(RING_S + s, 14); if (clearance(p.x, p.z, 0, 590) > 12) g.add('camphor', p, r.range(0.95, 1.2), 0.1) }
   for (let i = 0; i < 13; i++) { const a = (i / 13) * 6.283, q = i % 2 ? 12 : 16.5; g.add('camphor', { x: ringCentre.x + Math.cos(a) * q, z: ringCentre.z + Math.sin(a) * q }, r.range(0.75, 1)) }
   for (let i = 0; i < 60; i++) { const a = (i / 60) * 6.283; g.add('shrub', { x: ringCentre.x + Math.cos(a) * 20.4, z: ringCentre.z + Math.sin(a) * 20.4 }, 1, 0.18) }
   return g.build()

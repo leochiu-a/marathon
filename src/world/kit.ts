@@ -122,8 +122,8 @@ export function scaffold(b: Batch, m: THREE.Matrix4, w: number, h: number, d: nu
 const SHEET = [0x4f7f68, 0x5f86a0, 0xa9b0b0, 0x9a5a48, 0xb9bcb8]
 
 /** Street building. Local +X faces the road, Z runs along it. busy: 0..1, how thick the signs hang. */
-export function building(b: Batch, m: THREE.Matrix4, w: number, depth: number, floors: number, style: number, busy = 0.45, shops = true) {
-  const st = STYLES[style], mat = facades[style], tint = r.pick(st.tints), h = floors * CELL, G = 4.4, old = (st.cage ?? 0) > 0
+export function building(b: Batch, m: THREE.Matrix4, w: number, depth: number, floors: number, style: number, busy = 0.45, shops = true, tint = r.pick(STYLES[style].tints)) {
+  const st = STYLES[style], mat = facades[style], h = floors * CELL, G = 4.4, old = (st.cage ?? 0) > 0
   b.box(mat, m, depth, h, w, -depth / 2, G + h / 2, 0, tint, TILE)
   if (!shops) { b.box(mat, m, depth - 0.2, G, w - 0.2, -depth / 2, G / 2, 0, new THREE.Color(tint).multiplyScalar(0.75).getHex(), TILE); b.box(solid, m, 2.2, 0.25, 4, 0.9, 3.3, 0, 0x8d8a83) }
   else {

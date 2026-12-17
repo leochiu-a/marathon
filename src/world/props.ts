@@ -146,7 +146,7 @@ export function renaiProps() {
   const median = (s: number) => s > 0 && inMedian(s)
   barriers(group, -150, 600, s => (s > 96 && s < 500 && Math.sin(s * 0.052) < 0.55) || CROSSINGS.some(c => Math.abs(c - s) < 1) ? null : { d: median(s) ? 7.46 : 7.1, y: median(s) ? 0.16 : 0 })
   for (const k of [-1, 1]) for (let s = -90; s < 595; s += 2.42 * 3) if (!CROSSINGS.some(c => Math.abs(c - s) < 10) && r.chance(0.65) && (s < 96 || s > 500 || Math.sin(s * 0.052) > 0.62)) slogan(b, s, k, median(s) ? 7.4 : 7.04, median(s) ? 0.8 : 0.64)
-  for (let s = -140; s < 590; s += 26) for (const k of [-1, 1]) if (!ringGap(s) && !CROSSINGS.some(c => Math.abs(c - s) < 9)) lamp(b, s + 6, k, 9.5, s < 200 || s > 430 ? 'flag' : null)
+  for (let s = -140; s < 590; s += 26) for (const k of [-1, 1]) if (!ringGap(s) && !CROSSINGS.some(c => Math.abs(c - s) < 9)) lamp(b, s + 6, k, 9.5, s < 60 || s > 380 ? 'flag' : null)
   for (const c of CROSSINGS) signals(b, group, c + 7.6, 8.4, c < 240 ? '仁愛路四段' : '仁愛路三段', `Sec. ${c < 240 ? 4 : 3}, Ren'ai Rd.`)
   // Marquees on the plaza
   for (let i = 0; i < 9; i++) for (const k of [-1, 1]) {

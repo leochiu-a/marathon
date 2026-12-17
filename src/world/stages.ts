@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { clearance, FINISH_S, MARK as M, place, RACE, STAGES, TRACK } from '../course'
 import { at, Batch, canvasTexture, glow, metal, solid } from './batch'
+import { bookstreet } from './bookstreet'
 import { building, facades, roof, scaffold, TILE } from './kit'
 import { eastGate, presidentialOffice } from './monuments'
 import { arch, board, car, CARS, FONT, renaiProps, signals, tent } from './props'
@@ -143,7 +144,7 @@ function kaidao() {
   const g = { from: M.chongqing, to: M.zhongshan }, q = new Site(g.from, g.to, 69), b = q.still
   q.street(g.from - 2, g.to + 2); q.stub(M.kaidao - 25, 50); q.reserve(-664, 99, 15, 42)
   const e = place(M.kaidao + 64, 0); eastGate(b, at(e.x + 72, 0, e.z, Math.PI / 2)); q.reserve(e.x + 72, e.z, 26, 26)
-  for (const k of [-1, 1]) q.row(M.chongqing - 4, M.kaidao - 12, k, 13.6, { busy: 1, styles: [0, 0, 1, 3], floors: [5, 8], tall: [8, 12], talls: [0, 3, 1, 4], w: [6, 10], depth: [7, 9] }) // a canyon of bookshop signs
+  bookstreet(q); for (const k of [-1, 1]) q.row(M.chongqing - 4, M.kaidao - 12, k, 13.6, { busy: 1, styles: [0, 0, 1, 3], floors: [5, 8], tall: [8, 12], talls: [0, 3, 1, 4], w: [6, 10], depth: [7, 9] }) // a canyon of bookshop signs
   for (const k of [-1, 1]) q.scooters(g.from + 10, M.kaidao - 14, k, 11.6)
   for (const k of [-1, 1]) q.bed(M.kaidao + 12, M.zhongshan - 14, k)
   { // The wide ceremonial end: dark trees, white marquees, a grey pylon, and office towers beyond the gate
