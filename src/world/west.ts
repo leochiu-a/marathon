@@ -189,6 +189,6 @@ export function eastGateCorner(q: Site) {
   for (let x = x0 + 4; x > x0 - 30; x -= 6) for (const z of [-25, -32, -39]) tree(x, z, 1.3)
   for (let i = 0; i < 6; i++) { const p = place(M.memorial - 12 + i * 3.4, -14.8); q.grove.add('shrub', p, r.range(2.1, 2.5), 0.5) } // clipped bushes under the theatre wall
   q.bed(M.memorial + 34, M.xinyi - 24, -1); banners(b, M.memorial + 2, M.memorial + 40, 9.2)
-  if (half) for (let s = M.south + 36; s < M.zhongshan - 12; s += 6) for (const d of [-13, -20, 14]) q.grove.add('camphor', place(s, d), r.range(1.05, 1.35)) // the way back is shaded too
+  if (half) for (let s = M.south + 36; s < M.zhongshan - 12; s += 6) for (const d of [-13, -20]) q.grove.add('camphor', place(s, d), r.range(1.05, 1.35)) // the way back is shaded too
   else { q.bed(M.memorial + 46, M.xinyi - 24, 1); for (let s = M.memorial + 47; s < M.xinyi - 24; s += 1.5) q.grove.add('flower', place(s, 9), r.range(0.7, 0.95), 0.12) }
 }
