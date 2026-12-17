@@ -96,3 +96,17 @@
 | 直2 | 明顯 | 堤頂大道很長、很寬，平頂傘狀樹、紅花，沿途好幾座跨越橋 | 只剩約 30 m，一晃就上高架 | [A 8:56–9:54](https://www.youtube.com/watch?v=kVUnZzGX390&t=536s)、[E 1:30:00–1:35:00](https://www.youtube.com/watch?v=l8DRLmNKNYo&t=5400s) | `races.ts:48` `north()` 最後的 `line(95)`、`races.ts:64` | 全馬在 `viaduct` 前加 60–80 m，放傘狀樹和一座跨越橋 | 未修（只換了樹） |
 | 直3 | 明顯 | 樂群一路盡頭是深灰藍格子大樓和扭轉的深色玻璃塔 | 全馬這裡同時擠進黃藍條紋大樓和淺藍方塊 | [A 8:50–9:06](https://www.youtube.com/watch?v=kVUnZzGX390&t=530s) | `stages.ts:292-296` `dazhi()`、`east.ts:157` `NEIHU` | 先只留深色塔；黃色環狀大樓移到高架前（[A 9:48–9:56](https://www.youtube.com/watch?v=kVUnZzGX390&t=588s)、[D 17:10](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1030s)） | 未修 |
 | 直4 | 輕微 | 大直橋右側有樓梯與人行坡道 | 只有斜坡牆 | [B 10:06](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=606s) | `stages.ts:307-311` | 補一座樓梯 | 未修 |
+
+### 六、環東高架（s 2255–2796）
+
+做得像的：右側綠色防眩板、先左後右的白色隔音牆、黃色拱橋、圓頂格紋塔、展覽館、港東街的高架橋下。
+
+| 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
+|---|---|---|---|---|---|---|---|
+| 高1 | 錯誤 | 跑的是逆向車道，路上的門架只看得到灰色背面 | 綠色指標正對跑者 | [A 10:40–11:00](https://www.youtube.com/watch?v=kVUnZzGX390&t=640s)（字幕寫「逆向」）、[D 20:00](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1200s) | `stages.ts:346` `gantry()`、`stages.ts:368` | 這三座改成灰色背板，不印字 | 未修 |
+| 高2 | 明顯 | 上坡匝道只有一線加路肩，上去後兩線 | 一路都三線寬（12.8 m） | [A 10:06–10:22](https://www.youtube.com/watch?v=kVUnZzGX390&t=606s)、[D 17:10–18:20](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1030s) | `races.ts:85` 的 `width`、`stages.ts:353-354` `viaduct()` | 匝道半寬收到約 4.5，主線約 5.5，路面與護欄一起縮 | 未修 |
+| 高3 | 明顯 | 拱橋過後右前方是遠處的藍網工地和珊瑚色住宅，圓頂格紋塔更遠 | 飽和藍色塔和格紋塔緊貼橋邊 | [A 11:30–12:02](https://www.youtube.com/watch?v=kVUnZzGX390&t=690s)、[D 25:20](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1520s) | `stages.ts:371-372`、`east.ts:151` `ovalTower()` | 往外移 30–40 m，降低藍色飽和度 | 未修 |
+| 高4 | 輕微 | 左牆後面有一排棕灰色高層住宅 | 沒有 | [A 10:40–11:00](https://www.youtube.com/watch?v=kVUnZzGX390&t=640s) | `east.ts:157` `NEIHU` | 加兩三棟 | 未修 |
+| 高5 | 輕微 | 黃拱橋的拱肋是白色，橫撐才有顏色（A 是淡黃，2025 年實跑是橘色） | 拱肋和橫撐都是淡黃 | [A 11:16](https://www.youtube.com/watch?v=kVUnZzGX390&t=676s)、[D 20:00–20:35](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1200s) | `stages.ts:373-376` | 拱肋改白 | 未修 |
+| 高6 | 輕微 | 下到河濱前要穿過水門和一段下坡 | 路面直接接上河濱步道 | [A 13:20–13:22](https://www.youtube.com/watch?v=kVUnZzGX390&t=800s)、[D 27:30](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1650s) | `stages.ts:493-496` `jingmao()` | 加一座水門門框 | 未修 |
+| 高7 | 輕微 | 左側有河面和遠山，空曠 | 大樓多，看不太到山 | [D 20:30](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1230s)、[D 23:20](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1400s)、[A 12:15–12:25](https://www.youtube.com/watch?v=kVUnZzGX390&t=735s) | `stages.ts:393` `q.blocks(...)` | 拱橋後左側不放高樓 | 未修 |
