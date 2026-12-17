@@ -1,7 +1,7 @@
 :root{--ink:#fdf8ef;--deep:#0f2c3a;--teal:#27b3ac;--sun:#ffc45e;--hot:#ff6f4d;--glass:rgba(14,36,50,.62);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink)}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 body{background:#aab0bd;overflow:hidden;height:100vh;user-select:none}
-#view{position:fixed;inset:0;width:100%;height:100%;display:block;transition:opacity .6s}.loading #view{opacity:0;transition:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hud b,#clock,#count,dd,h2{font-variant-numeric:tabular-nums}
 #hud section{position:fixed}
 .vitals{left:24px;top:22px;width:232px;background:var(--glass);border-radius:14px;padding:14px 18px 14px}
@@ -39,3 +39,10 @@ fieldset button{margin:0;font-size:15px;font-weight:700;padding:10px 13px;border
 @media(max-height:760px){h1{font-size:60px;margin:4px 0 10px}h2{font-size:56px}button{margin-top:16px;padding:14px 24px}fieldset{margin-top:16px}.panel .tip{margin-top:10px}}
 @media(max-width:900px){.keys{display:none}.map{width:160px}.km b{font-size:30px}.vitals{width:190px}}
 #advice{margin-top:6px;font-size:15px;font-weight:700;white-space:nowrap}#advice[data-mood=good]{color:#7fe0d8}#advice[data-mood=low]{color:var(--sun)}#advice[data-mood=rest]{color:#a9d8ff}
+#loader{position:fixed;inset:0;z-index:3;display:grid;place-items:center;background:#a8452f;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .6s,visibility .6s}.loading #loader{visibility:visible;opacity:1;pointer-events:auto;transition:none}
+.course{width:min(680px,84vw)}.course .name{font-size:min(9vw,64px);font-weight:900;line-height:1.1}
+.lane{--at:0;height:84px;margin:28px 0 14px;border-bottom:5px solid rgba(255,255,255,.32);position:relative}.lane::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:5px;background:#fff;transform:scaleX(var(--at));transform-origin:left;transition:transform .3s}
+#loaderAt{position:absolute;inset:0;transform:translateX(calc(var(--at)*(100% - 62px)));transition:transform .3s}#loaderAt svg{position:absolute;left:0;bottom:2px;width:62px;overflow:visible;fill:#fff;stroke:#fff;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}#loaderAt path{fill:none}
+#loaderAt g{animation:stride .36s steps(1) infinite}#loaderAt g+g{animation-delay:-.18s}@keyframes stride{50%{opacity:0}}
+.course p{display:flex;justify-content:space-between;font-size:18px}#loaderKm{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){#loaderAt g{animation:none}#loaderAt g+g{opacity:0}}

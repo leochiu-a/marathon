@@ -228,18 +228,21 @@ function adapt(ms: number) {
 /** Lays out a race: its course, scenery and surprises, then the title page for it. */
 async function prepare(race: typeof RACE) {
   const go = $('start') as HTMLButtonElement, rest = () => new Promise(r => setTimeout(r)) // lets the page paint between steps
-  renderer.setAnimationLoop(null); document.body.classList.add('menu', 'loading'); go.disabled = true; go.textContent = '賽道準備中…'
+  renderer.setAnimationLoop(null); document.body.classList.add('menu', 'loading'); go.disabled = true
   for (const b of document.querySelectorAll<HTMLButtonElement>('fieldset button')) { b.disabled = true; if (b.parentElement!.id === 'races') b.setAttribute('aria-pressed', String(b.dataset.id === race.id)) }
   setRace(race); hud.load()
+  const show = (at: number) => { // the loading runner covers the race's distance
+    document.querySelector<HTMLElement>('.lane')!.style.setProperty('--at', String(at)); $('loaderKm').textContent = (at * race.km).toFixed(1); return rest()
+  }
   $('when').textContent = `12 月，${race.start}`; $('label').textContent = race.label; $('blurb').textContent = race.blurb; $('rTitle').textContent = `${race.name}完賽，${race.km} 公里`
   $('stages').replaceChildren($('stages').firstElementChild!, ...STAGES.map(q => option(q.name, q.km0 ? `${q.km0}K` : '起點', q.id, () => choose(q))))
   if (world) { scrap(world.group); scrap(eggs.group) }
   world = new World(); eggs = new Eggs(sound, (text, seconds) => hud.pop(text, seconds)); scene.add(world.group, eggs.group)
-  for (const _ of world.build()) await rest()
-  // Draw every stage once so that shaders and textures are ready before the race reaches them. The canvas stays hidden meanwhile.
-  for (const q of STAGES) { await rest(); from = q; reset(); update(0.001); composer.render() }
+  for (const at of world.build()) await show(at / 2)
+  // Draw every stage once so that shaders and textures are ready before the race reaches them. The loading screen covers the canvas meanwhile.
+  for (const [i, q] of STAGES.entries()) { await show((1 + i / STAGES.length) / 2); from = q; reset(); update(0.001); composer.render() }
   for (const b of document.querySelectorAll<HTMLButtonElement>('fieldset button')) b.disabled = false
-  go.disabled = false; choose(STAGES[0]); go.focus(); update(0.001); composer.render(); await rest(); document.body.classList.remove('loading'); last = performance.now(); renderer.setAnimationLoop(frame)
+  go.disabled = false; choose(STAGES[0]); go.focus(); update(0.001); composer.render(); await show(1); document.body.classList.remove('loading'); last = performance.now(); renderer.setAnimationLoop(frame)
 }
 let last = 0
 function frame(now: number) {

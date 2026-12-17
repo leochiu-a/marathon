@@ -8,6 +8,13 @@
 </head>
 <body class="menu loading">
 <canvas id="view"></canvas>
+<div id="loader" role="status">
+  <div class="course">
+    <b class="name">跑・台北</b>
+    <div class="lane"><div id="loaderAt"><svg viewBox="0 0 40 44" aria-hidden="true"><circle cx="23" cy="6" r="4.5"/><path d="M21 13 18 26"/><g><path d="M21 15 29 20 34 15M20 16 12 20 8 26M18 26 27 30 25 40M18 26 13 35 4 35"/></g><g><path d="M21 15 25 22 31 22M20 16 15 22 17 28M18 26 22 33 17 41M18 26 19 34 10 37"/></g></svg></div></div>
+    <p><span>賽道準備中</span><span><b id="loaderKm">0.0</b> 公里</span></p>
+  </div>
+</div>
 <div id="hud" hidden>
   <section class="vitals">
     <div class="pace"><b id="pace">--:--</b><span>/公里</span></div>
@@ -29,7 +36,7 @@
   <p class="eyebrow" id="when"></p>
   <h1>跑・台北 <em id="label"></em></h1>
   <p>和一千名跑者一起，從市民廣場出發，<br><span id="blurb"></span></p>
-  <button id="start" disabled>賽道準備中…</button>
+  <button id="start" disabled>站上起跑線</button>
   <fieldset id="races"><legend>跑多遠</legend></fieldset>
   <fieldset id="stages"><legend>從哪裡開始</legend></fieldset>
   <p class="tip" id="stageNote"></p>
