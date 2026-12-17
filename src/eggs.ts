@@ -84,8 +84,7 @@ export class Eggs {
   }
   /** How many there are to find in this race. */
   get total() { return 1 + Object.values(EGG).filter(e => e.s < Infinity).length + Number(RACE.convoy < Infinity) }
-  reset() { this.met.clear(); this.cues = []; this.called = this.ridden = this.boost = 0; this.ready = false; this.husband = null; this.speech = null; this.line = 0; this.reunion = -1; this.coat.visible = false; this.hush() }
-  hush() { this.sound.techno(0) }
+  reset() { this.met.clear(); this.cues = []; this.called = this.ridden = this.boost = 0; this.ready = false; this.husband = null; this.speech = null; this.line = 0; this.reunion = -1; this.coat.visible = false }
   lookFor(a: Runner) { return a === this.husband ? HUSBAND : null }
 
   /** The runner sticks out their tongue. Only counts in front of the students. */
@@ -97,8 +96,6 @@ export class Eggs {
 
   step(dt: number, crowd: Crowd, body: Body, before: number, finished: boolean, time: number): Encounter | null {
     const p = crowd.player; let met: Encounter | null = null
-    const near = (q: { s: number; d: number }, range: number) => Math.max(0, 1 - Math.abs(q.s - p.s) / range) ** 1.4, pan = (d: number) => Math.max(-0.8, Math.min(0.8, (d - p.d) / 9))
-    this.sound.techno(near(EGG.prince, 80) * 0.75, pan(EGG.prince.d))
     const meet = (e: Encounter) => { if (!this.met.has(e.name)) { this.met.add(e.name); met = e } }
     if (Math.abs(p.s - EGG.chant.s) < 5) meet({ name: '阿彌陀佛', text: '阿彌陀佛，心靜自然快，體力 +3', stamina: 3, heart: -10 })
     if (Math.abs(p.s - EGG.prince.s) < 5) meet({ name: '電音三太子', text: '電音三太子加持，體力 +3', stamina: 3, heart: 0 })

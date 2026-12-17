@@ -1,10 +1,7 @@
-import techno from './techno.mp3?inline'
-
-/** Crowd, steps and effects are synthesised live. The only recording is the original techno loop. */
+/** Crowd, steps and effects are synthesised live. */
 export class Sound {
   private c?: AudioContext; private out!: GainNode; private noise!: AudioBuffer
   private murmur!: GainNode; private cheer!: GainNode; private breath!: GainNode
-  private beat?: AudioBuffer; private loop?: { g: GainNode; p: StereoPannerNode }
   muted = false
   start() {
     if (this.c) { void this.c.resume(); return }
@@ -21,15 +18,7 @@ export class Sound {
       })
       return g
     }
-    this.murmur = bed([260, 420, 640], 2.4, 2.1); this.cheer = bed([820, 1150, 1700, 2500], 3.2, 4.7); this.breath = bed([1500], 0.8, 0); void this.load()
-  }
-  /** Decode from the page itself, so nothing is fetched. */
-  private async load() { this.beat = await this.c!.decodeAudioData(Uint8Array.from(atob(techno.split(',')[1]), q => q.charCodeAt(0)).buffer) }
-  /** Sets how loud the techno is and where it comes from; it starts the first time it can be heard. */
-  techno(gain: number, pan = 0) {
-    if (!this.c || !this.beat) return
-    if (gain > 0 && !this.loop) { const c = this.c, s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = this.beat; s.loop = true; g.gain.value = 0; p.pan.value = pan; s.connect(g).connect(p).connect(this.out); s.start(); this.loop = { g, p } }
-    if (this.loop) { const t = this.c.currentTime; this.loop.g.gain.setTargetAtTime(gain, t, 0.12); this.loop.p.pan.setTargetAtTime(pan, t, 0.12) }
+    this.murmur = bed([260, 420, 640], 2.4, 2.1); this.cheer = bed([820, 1150, 1700, 2500], 3.2, 4.7); this.breath = bed([1500], 0.8, 0)
   }
   pause(on: boolean) { if (this.c) void (on ? this.c.suspend() : this.c.resume()) }
   toggle() { this.muted = !this.muted; if (this.c) this.out.gain.setTargetAtTime(this.muted ? 0 : 0.8, this.c.currentTime, 0.05) }
