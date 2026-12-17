@@ -64,6 +64,7 @@ export const NANJING: { left: Lot[]; right: Lot[] } = {
 
 export const ZHONGSHAN: { left: Lot[]; right: Lot[] } = {
  left: [
+  { w: 13, floors: 10, style: 1, tint: 0xe8bcae, front: [0x2f6fb0, 1], name: ['綜合診所', BLUE, WHITE], up: [['診所', BLUE, WHITE], ['藥局', GREEN, WHITE]] },
   { w: 13, floors: 9, style: 0, tint: 0xe9e7e0, name: ['瓷器藝品', WHITE, RED], up: [['瓷器', WHITE, RED], ['藝品', RED, YELLOW]] },
   { w: 16, floors: 6, style: 3, tint: 0xe8d9c2, columns: 0xd9ccb8, name: ['珠寶精品', BLACK, YELLOW], up: [['珠寶', BLACK, YELLOW]] },
   { w: 14, floors: 10, style: 2, tint: 0x9cc4b4, name: ['西服訂做', NAVY, WHITE], up: [['西服', NAVY, WHITE]] },
@@ -74,6 +75,7 @@ export const ZHONGSHAN: { left: Lot[]; right: Lot[] } = {
   { w: 13, floors: 7, style: 0, tint: 0xd8d2c6, name: ['家具行', YELLOW, RED], up: [['家具', YELLOW, RED]] },
  ],
  right: [
+  { w: 15, floors: 18, style: 2, tint: 0x6fc4ac, ribs: 0xe0d2a4, name: ['商業大樓', GREEN, WHITE] },
   { w: 17, floors: 8, style: 1, tint: 0xd89880, front: [0x7a2c22, 1], columns: 0xa05a48, name: ['信託銀行', RED, YELLOW], up: [['信託銀行', RED, YELLOW]] },
   { w: 15, floors: 5, style: 1, tint: 0xe0aa90, name: ['茶莊', GREEN, YELLOW], up: [['茶莊', GREEN, YELLOW]] },
   { w: 16, floors: 13, style: 3, tint: 0xffffff, name: ['大飯店', BLUE, WHITE], up: [['大飯店', BLUE, WHITE]] },
