@@ -110,3 +110,17 @@
 | 高5 | 輕微 | 黃拱橋的拱肋是白色，橫撐才有顏色（A 是淡黃，2025 年實跑是橘色） | 拱肋和橫撐都是淡黃 | [A 11:16](https://www.youtube.com/watch?v=kVUnZzGX390&t=676s)、[D 20:00–20:35](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1200s) | `stages.ts:373-376` | 拱肋改白 | 未修 |
 | 高6 | 輕微 | 下到河濱前要穿過水門和一段下坡 | 路面直接接上河濱步道 | [A 13:20–13:22](https://www.youtube.com/watch?v=kVUnZzGX390&t=800s)、[D 27:30](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1650s) | `stages.ts:493-496` `jingmao()` | 加一座水門門框 | 未修 |
 | 高7 | 輕微 | 左側有河面和遠山，空曠 | 大樓多，看不太到山 | [D 20:30](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1230s)、[D 23:20](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1400s)、[A 12:15–12:25](https://www.youtube.com/watch?v=kVUnZzGX390&t=735s) | `stages.ts:393` `q.blocks(...)` | 拱橋後左側不放高樓 | 未修 |
+
+### 七、河濱公園（s 2796–3380）
+
+做得像的：防洪牆的順序（爬藤、水漬、彩繪、白牆）、黑色與黃色欄杆、紫色人行橋、紅色拱橋、白色柱列、白牆上的小鳥彩繪、停車場、紅白方格牆。粉色彩繪牆在 [D 33:10](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1990s) 確認存在。
+
+| 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
+|---|---|---|---|---|---|---|---|
+| 河1 | 明顯 | 自行車道約 4–5 m 寬，中間黃虛線，兩側直接是草 | 8.8 m 寬，像一般馬路 | [A 14:36–15:40](https://www.youtube.com/watch?v=kVUnZzGX390&t=876s)、[D 33:10–38:20](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1990s) | `stages.ts:399` `track()`、`races.ts:85` 的 `width` | 鋪面畫成約 6 m。可跑範圍若要留給人群，多出的部分用草或碎石表示 | 未修 |
+| 河2 | 明顯 | 疏散門是灰白磚面、米色門楣，門上有紅黃布條，門是綠色鋼板 | 白柱加青綠橫梁 | [A 17:06–17:09](https://www.youtube.com/watch?v=kVUnZzGX390&t=1026s) | `stages.ts:438-439` `river()` | 換顏色與材質，加綠色門板 | 未修 |
+| 河3 | 明顯 | 紅拱橋之後的藍色彩繪牆（地圖圖案），右邊看得到黃色拱橋 | 兩面彩繪同一種粉色漩渦，沒有黃拱橋 | [A 15:08](https://www.youtube.com/watch?v=kVUnZzGX390&t=908s)、[D 42:00](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=2520s) | `stages.ts:411`、`stages.ts:443`、`east.ts:41` `mural` | 第二面改藍綠色塊；黃拱橋放在右側遠景 | 未修 |
+| 河4 | 輕微 | 紫橋前有黃綠格柵引道，觀山段有白欄藍邊的引橋 | 沒有 | [A 14:58](https://www.youtube.com/watch?v=kVUnZzGX390&t=898s)、[A 15:20](https://www.youtube.com/watch?v=kVUnZzGX390&t=920s) | `stages.ts:442-443` | 各加一段 | 未修 |
+| 河5 | 輕微 | 迎風段回程有兩面牆夾著的下凹步道，一側是綠紅相間的圍籬 | 沒有 | [A 15:44–15:48](https://www.youtube.com/watch?v=kVUnZzGX390&t=944s)、[D 43:00](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=2580s) | `stages.ts:426-431` | 加 20 m 圍籬 | 未修 |
+| 河6 | 輕微 | 遠處有 101 和山脈天際線 | 看不到 101，山很淡 | [A 16:54–17:04](https://www.youtube.com/watch?v=kVUnZzGX390&t=1014s)、[A 15:28–15:40](https://www.youtube.com/watch?v=kVUnZzGX390&t=928s) | `hills.ts`、`stages.ts:450` | 折返後的遠景加 101 剪影 | 未修 |
+| 河7 | 輕微 | 步道邊是短白柱加藍色底座的燈，另一段是灰柱雙短臂燈 | 單一種路燈 | [A 14:36–14:48](https://www.youtube.com/watch?v=kVUnZzGX390&t=876s)、[D 35:20](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=2120s)、N | `stages.ts:454` | 依段換燈 | 部分 |
