@@ -157,9 +157,9 @@ export class Site {
   lamps(s0: number, s1: number, d: number, o: { gap?: number; sides?: number[] } & Lamp = {}) { for (const k of o.sides ?? [-1, 1]) for (let s = s0; s < s1; s += o.gap ?? 26) { const p = place(s, k * d); if (this.free(p.x, p.z, d - 0.6)) lamp(this.casting, s, k, d, o) } }
   fence(s0: number, s1: number, share = 0.5, skip: (s: number, k: number) => boolean = () => false, out = 0.55) {
     // Barriers stand where people gather; traffic cones mark the rest.
-    const railed = (s: number, k: number) => Math.abs(Math.sin(Math.floor(s / 30) * 12.9898 + k * 4.1)) * 0.98 < share * (livelyAt(s) ? 1.3 : 0.12), skips = skip; skip = (s, k) => skips(s, k) || !railed(s, k)
+    const railed = (s: number, k: number) => Math.abs(Math.sin(Math.floor(s / 30) * 12.9898 + k * 4.1)) * 0.98 < share * (livelyAt(s) ? 1.3 : 0.12), skips = skip; skip = (s, k) => skips(s, k) || !railed(s, k) || taken(s, k * (halfAt(s) + out))
     barriers(this.group, s0, s1, (s, k) => skip(s, k) ? null : { d: halfAt(s) + out, y: 0 })
-    for (const k of [-1, 1]) for (let s = s0 + 1; s < s1; s += 4.2) if (!railed(s, k) && !skips(s, k) && !AID.some(a => k * a.d > 0 && s > a.from - 3 && s < a.to + 3)) this.cones(s, s + 1, k * (halfAt(s) + out - 0.1))
+    for (const k of [-1, 1]) for (let s = s0 + 1; s < s1; s += 4.2) if (!railed(s, k) && !skips(s, k) && !AID.some(a => k * a.d > 0 && s > a.from - 3 && s < a.to + 3) && !taken(s, k * (halfAt(s) + out))) this.cones(s, s + 1, k * (halfAt(s) + out - 0.1))
     for (const k of [-1, 1]) for (let s = s0 + 3; s < s1; s += 7.26) if (!skip(s, k) && this.r.chance(0.6)) slogan(this.casting, s, k, halfAt(s) + out - 0.06)
   }
   fan(s: number, d: number, y: number, keen: number, crew = false) {

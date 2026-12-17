@@ -25,7 +25,7 @@ describe.each(RACES)('$name course', race => {
   it('has no gaps between stages and keeps everything placed on it finite', () => {
     STAGES.slice(1).forEach((q, i) => { expect(q.from).toBe(STAGES[i].to); expect(q.km0).toBe(STAGES[i].km1) })
     for (const l of [race.height, race.width, race.streets]) for (const [i, [s]] of l.entries()) { expect(Number.isFinite(s)).toBe(true); if (i) expect(s).toBeGreaterThan(l[i - 1][0]) }
-    for (const e of Object.values(EGG)) expect(Number.isNaN(e.s)).toBe(false); for (const s of [...race.search, ...race.squads.map(q => q[0])]) expect(s).toBeLessThan(FINISH_S); for (const [km] of race.moments) expect(km).toBeLessThan(race.km)
+    for (const e of Object.values(EGG)) expect(Number.isNaN(e.s)).toBe(false); for (const s of [...race.search, ...[...race.squads, ...race.photos, ...race.medics].map(q => q[0])]) expect(s).toBeLessThan(FINISH_S); for (const [km] of race.moments) expect(km).toBeLessThan(race.km)
   })
   it('keeps a full field accounted for over the whole race, with company all the way', () => {
     const c = new Crowd(1000, -24, rng(3)); let t = 0, least = 999

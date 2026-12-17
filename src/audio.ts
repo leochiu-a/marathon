@@ -76,6 +76,8 @@ export class Sound {
     s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(out ? 1150 : 1500, t); f.frequency.linearRampToValueAtTime(out ? 620 : 2100, t + dur)
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(hard * (out ? 0.6 : 0.36), t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur); s.connect(f).connect(g).connect(this.out); s.start(t, Math.random() * 2, dur)
   }
+  shutter() { this.burst(4200, 0.04, 0.4, 'bandpass'); setTimeout(() => this.burst(3000, 0.05, 0.3, 'bandpass'), 70) }
+  spray() { this.burst(6500, 0.6, 0.3, 'highpass') }
   drum(gain: number, pan: number, full: boolean) {
     if (!this.c) return; const c = this.c, t = c.currentTime, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(), s = c.createBufferSource(), f = c.createBiquadFilter(), slap = c.createGain(), len = full ? 0.42 : 0.16
     o.frequency.setValueAtTime(full ? 130 : 210, t); o.frequency.exponentialRampToValueAtTime(full ? 58 : 130, t + 0.12); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0008, t + len)

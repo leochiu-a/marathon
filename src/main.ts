@@ -5,6 +5,8 @@ import './style.css'
 import { Sound } from './audio'
 import { stayAwake } from './awake'
 import { Eggs } from './eggs'
+import { Album, crop } from './album'
+import { Staff } from './staff'
 import { Calls } from './calls'
 import { medal, wrapped } from './medal'
 import { Squads } from './squads'
@@ -39,8 +41,8 @@ const light = sky(scene, renderer), confetti = new Confetti(), people = new Peop
 scene.add(people.group, confetti.mesh, rain.group)
 let weather = WEATHERS[0], dry = 1
 const hud = new Hud(), sound = new Sound()
-let world: World, eggs: Eggs, squads: Squads // rebuilt for each race
-const calls = new Calls(), clock = new RaceClock(), prize = medal(); scene.add(clock.group, prize)
+let world: World, eggs: Eggs, squads: Squads, staff: Staff // rebuilt for each race
+const album = new Album(), calls = new Calls(), clock = new RaceClock(), prize = medal(); scene.add(clock.group, prize)
 
 // Pacers carry balloons so they are easy to find
 const balloons = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 18, 14).scale(1, 1.2, 1), new THREE.MeshPhysicalMaterial({ roughness: 0.25, clearcoat: 0.6 }), 9)
@@ -64,6 +66,8 @@ type Mode = 'title' | 'countdown' | 'race' | 'done'
 let mode: Mode = 'title', time = 0, sinceGun = -COUNTDOWN, raceClock = 0, passedLineAt = -1, paused = false
 let crowd: Crowd, looks: Look[], body: Body, targetPace = RACE.steady, sips = 0, sipWait = 0, clapWait = 0, row = 0, heat = 0.3, splitKm = 0, splitClock = 0, splits: number[] = [], stage = STAGES[0], bumpWait = 0, warned = false, fov = 55
 let from = STAGES[0] // where the next race starts
+let snap = 0 // a photograph is due, from this side: -1 left, 1 right
+let sprayWait = 0
 let doneFor = 0 // seconds since the player finished
 const camD = { v: 0.4, y: 0 }, eye = new THREE.Vector3(), look = new THREE.Vector3()
 const keys = new Set<string>()
@@ -80,7 +84,7 @@ function reset() {
   if (late()) { // the first part is taken as run at the race's steady pace
     sinceGun = 9999; passedLineAt = 0; raceClock = from.km0 * RACE.steady; body.stamina = Math.max(40, 100 - body.drainPerKm(speedForPace(RACE.steady), 0.3) * from.km0 + SIP * AID.filter(a => a.to < from.from).length); body.heart = 148; crowd.player.run = 1
   }
-  eggs.reset(); calls.reset(); doneFor = 0; sips = 0; clapWait = 0; row = 0; heat = 0.3; splits = []; splitKm = Math.floor(kmAt(s) / 5) * 5; splitClock = splitKm * RACE.steady; stage = stageAt(Math.max(0, s)); warned = false; camD.v = 0.4; camD.y = heightAt(s)
+  eggs.reset(); calls.reset(); staff.reset(); album.reset(); snap = sprayWait = doneFor = 0; sips = 0; clapWait = 0; row = 0; heat = 0.3; splits = []; splitKm = Math.floor(kmAt(s) / 5) * 5; splitClock = splitKm * RACE.steady; stage = stageAt(Math.max(0, s)); warned = false; camD.v = 0.4; camD.y = heightAt(s)
 }
 async function begin() {
   if (mode === 'countdown' || mode === 'race' || hurry) return
@@ -105,7 +109,7 @@ function finish() {
   $('rEggs').textContent = eggs.met.size ? `遇到的彩蛋：${[...eggs.met].join('、')}` : `路上有${'零一二三四五六七八'[eggs.total]}個彩蛋，這次都沒遇到。`
   if (eggs.met.has('舉牌阿嬤')) $('rEggs').textContent += '。阿嬤有看到你跑完。'
   $('rNote').textContent = (late() ? `從${from.name}起跑，前 ${from.km0} 公里以每公里 ${mmss(RACE.steady)} 計算。` : '') + (splits[splits.length - 1] - splits[0] > 20 ? '後段掉速了。下次前半段放慢一點。' : body.stamina > 25 ? '體力還有剩，下次可以早一點加速。' : '體力用得剛好，配速很穩。')
-  setTimeout(() => { if (mode === 'done') { void stayAwake(false); $('result').hidden = false; document.body.classList.add('menu'); hud.show(false); hud.clearPop(); ($('again') as HTMLButtonElement).focus() } }, 8000)
+  setTimeout(() => { if (mode === 'done') { void stayAwake(false); album.show(); $('result').hidden = false; document.body.classList.add('menu'); hud.show(false); hud.clearPop(); ($('again') as HTMLButtonElement).focus() } }, 8000)
 }
 const option = (text: string, small: string, id: string, go: () => void) => { const b = document.createElement('button'), k = document.createElement('small'); b.type = 'button'; b.dataset.id = id; b.disabled = true; k.textContent = small; b.append(text, k); b.onclick = go; return b }
 for (const q of RACES) $('races').append(option(q.name, `${q.km}K`, q.id, () => { if (q !== RACE) void prepare(q) }))
@@ -157,6 +161,7 @@ function update(dt: number) {
     if (mode === 'done') {
       const was = doneFor; doneFor += dt
       if (was < 1.2 && doneFor >= 1.2) hud.show(false)
+      if (was < 6.2 && doneFor >= 6.2) { snap = 1; sound.shutter() }
       if (was < 4.2 && doneFor >= 4.2) hud.pop('志工幫你掛上獎牌，披上毛巾', 3.4)
     }
     const s0 = p.s, ph0 = p.phase, { ahead } = crowd.step(dt, sinceGun, steer)
@@ -175,6 +180,9 @@ function update(dt: number) {
       if (!TOUCH && p.s > MARK.kaidao + 18 && s0 <= MARK.kaidao + 18) hud.pop('按住 C 回頭看，總統府在身後', 3)
       for (const [km, text] of RACE.moments) if (kmAt(p.s) >= km && kmAt(s0) < km) hud.pop(text, 4)
       if (p.s >= MARK.track && s0 < MARK.track) { sound.roar(); heat = 1.4 } // out of the gate, into the stadium
+      const shot = staff.shoot(s0, p.s, time); if (shot) { snap = shot; sound.shutter(); hud.pop('攝影師拍到你了！', 1.6) }
+      const medics = staff.medicsAhead(s0, p.s); if (medics) hud.pop(`前方醫護站，靠${medics > 0 ? '右' : '左'}側可以噴痠痛噴霧`, 3)
+      sprayWait -= dt; if (sprayWait < 0 && staff.reaches(p.s, p.d)) { sprayWait = 20; staff.spray(time); sound.spray(); body.recover(4); hud.pop('腳涼涼的，體力 +4', 1.8) }
       sipWait -= dt; const aid = aidNear(p.s, p.d)
       if (aid && Math.abs(p.d - aid.d) < 2.3 && sips < 2 && sipWait < 0) { sips++; sipWait = 2; body.recover(SIP); sound.water(); hud.pop(`喝到水了，體力 +${SIP}`, 1.6) }
       const next = AID.filter(a => p.s > a.from - 40 && s0 <= a.from - 40); if (next.length) { sips = 0; hud.pop(next.length > 1 ? '前方補給站，兩側都有' : `前方補給站，靠${next[0].d > 0 ? '右' : '左'}側跑`, 3) }
@@ -237,6 +245,14 @@ function moveCamera(dt: number) {
   const want = mode === 'race' ? 55 + Math.max(0, p.v - 4.5) * 2.4 : 55; fov += (want - fov) * Math.min(1, dt * 3); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix() }
 }
 
+/** Draws the runner as the photographer sees them, keeps that, and puts the race back as it was. Nothing of it reaches the screen. */
+function photograph() {
+  const p = crowd.player, q = place(p.s, p.d), from = place(p.s + (mode === 'done' ? 3.4 : 4.8), p.d + snap * 1.3), { width, height } = renderer.domElement
+  camera.position.set(from.x, from.y + 0.8, from.z); camera.lookAt(q.x, q.y + 1.42, q.z) // from low down, so that whatever stands behind gets in too
+ ; camera.fov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(20)) * height / crop(width, height).h) * THREE.MathUtils.RAD2DEG; camera.updateProjectionMatrix()
+  fillPeople(); composer.render(); album.add(renderer.domElement, `${mode === 'done' ? '完賽' : streetAt(p.s)}　${mode === 'done' ? RACE.km : Math.floor(kmAt(p.s) * 10) / 10}K　${hms(raceClock - Math.max(0, passedLineAt))}`)
+  snap = 0; camera.fov = fov; camera.updateProjectionMatrix(); stageView(0)
+}
 const spot = new THREE.Vector3()
 /** Speech bubble over whoever is talking. */
 function bubble() {
@@ -257,11 +273,11 @@ function fillPeople() {
     if (mode === 'done' && i === 0) pose.cheer = doneFor < 3.5 ? 1 : 0
     if (i && looks[i].seed > 0.35) pose.cheer = Math.abs(a.s - FINISH_S - 2) < 7 ? 1 : Math.abs(sinceGun) < 3.5 ? Math.min(1, 3.5 - Math.abs(sinceGun)) : 0 // hands up for the gun and the line
     // Runners between the camera and the player turn see-through
-    if (i && mode !== 'done' && (chasing || sinceGun > -3)) {
+    if (i && mode !== 'done' && !snap && (chasing || sinceGun > -3)) {
       const behind = back ? a.s - p.s : p.s - a.s, side = Math.abs(a.d - camD.v)
       if (behind > 0.5 && behind < 6.2 && side < 1.25) pose.fade = Math.max(0, Math.min(1, (side - 0.62) / 0.6)); if (pose.fade < 0.15) pose.fade = 0
     }
-    if (i && mode === 'done') { // nor may anyone stand in front of the medal
+    if (i && (mode === 'done' || snap)) { // nor may anyone stand in front of the medal
       const cx = p0.x - camera.position.x, cz = p0.z - camera.position.z, ax = q.x - camera.position.x, az = q.z - camera.position.z, l = Math.hypot(cx, cz), along = (ax * cx + az * cz) / l
       if (along > -0.5 && along < l - 0.3 && Math.abs(ax * cz - az * cx) / l < 0.9) return
     }
@@ -273,7 +289,7 @@ function fillPeople() {
     }
   })
   balloons.count = pacer * 3; balloons.instanceMatrix.needsUpdate = true
-  eggs.draw(people, crowd, time); squads.draw(people, p.s, time); clock.update(raceClock, p.s); bubble()
+  eggs.draw(people, crowd, time); squads.draw(people, p.s, time); staff.draw(people, p.s, p.d, time); clock.update(raceClock, p.s); bubble()
   world.drawFans(people, camera.position, Math.max(0, p.s), mode === 'title' ? 0.7 : heat, time)
   people.end()
 }
@@ -292,8 +308,8 @@ async function prepare(race: typeof RACE) {
   setRace(race); hud.load()
   $('label').textContent = race.label; $('blurb').textContent = race.blurb; $('rTitle').textContent = `${race.name}完賽，${race.km} 公里`
   $('stages').replaceChildren($('stages').firstElementChild!, ...STAGES.map(q => option(q.name, q.km0 ? `${q.km0}K` : '起點', q.id, () => choose(q))))
-  if (world) { scrap(world.group); scrap(eggs.group); scrap(squads.group) }
-  world = new World(); eggs = new Eggs(sound, (text, seconds) => hud.pop(text, seconds)); squads = new Squads(sound); scene.add(world.group, eggs.group, squads.group)
+  if (world) { scrap(world.group); scrap(eggs.group); scrap(squads.group); scrap(staff.group) }
+  world = new World(); eggs = new Eggs(sound, (text, seconds) => hud.pop(text, seconds)); squads = new Squads(sound); staff = new Staff(); scene.add(world.group, eggs.group, squads.group, staff.group)
   let at = 0; await progress(at)
   const first: Site[] = []
   while (!world.readyAt(PLAYER_START)) { first.push(world.buildNext()); await progress(at += (1 - at) / 2) }
@@ -320,7 +336,8 @@ let last = 0
 function frame(now: number) {
   const ms = now - last; last = now; if (document.hidden) return
   if (!paused) { const dt = Math.min(0.1, ms / 1000); for (let left = dt; left > 0; left -= 1 / 40) update(Math.min(left, 1 / 40)); stageView(dt); if (world.built === 1) resolution.frame(Math.min(ms, 100)) }
+  if (snap) photograph()
   composer.render()
 }
 await prepare(RACES[0])
-if (import.meta.env.DEV) Object.assign(window, { game: { light, course: await import('./course'), get crowd() { return crowd }, get mode() { return mode }, get body() { return body }, get dpr() { return resolution.now }, get clock() { return raceClock }, renderer, camera, keys, begin, scene, get world() { return world }, get eggs() { return eggs }, race: (i: number) => prepare(RACES[i]), startAt: (i: number) => { choose(STAGES[i]); begin() }, stop: () => renderer.setAnimationLoop(null), draw: () => composer.render(), advance: (t: number) => { for (let q = 0; q < t; q += 1 / 40) { update(1 / 40); stageView(1 / 40) } composer.render() } } })
+if (import.meta.env.DEV) Object.assign(window, { game: { light, course: await import('./course'), get crowd() { return crowd }, get mode() { return mode }, get body() { return body }, get dpr() { return resolution.now }, get clock() { return raceClock }, renderer, camera, keys, begin, scene, get world() { return world }, get eggs() { return eggs }, race: (i: number) => prepare(RACES[i]), startAt: (i: number) => { choose(STAGES[i]); begin() }, stop: () => renderer.setAnimationLoop(null), draw: () => composer.render(), advance: (t: number) => { for (let q = 0; q < t; q += 1 / 40) { update(1 / 40); stageView(1 / 40); if (snap) photograph() } composer.render() } } })
