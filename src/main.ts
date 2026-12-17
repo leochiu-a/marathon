@@ -143,7 +143,7 @@ function update(dt: number) {
       raceClock += dt * rate
       if (passedLineAt < 0 && p.s >= 0) { passedLineAt = raceClock; splitClock = raceClock; sound.beep(true); hud.pop('通過起跑線，晶片計時開始') }
       const draft = eggs.aboard(crowd) ? 2 : crowd.draft(); body.step({ v: p.v, draft, climb, wind, km: p.s > 0 ? kmAt(p.s) - kmAt(Math.max(0, s0)) : 0, raceSeconds: dt * rate })
-      if (Math.floor(ph0 / Math.PI) !== Math.floor(p.phase / Math.PI)) sound.step(p.v / FASTEST)
+      if (Math.floor(ph0 / Math.PI) !== Math.floor(p.phase / Math.PI)) sound.step(p.v / FASTEST, weather.wet)
       const now = stageAt(Math.max(0, p.s)); if (now !== stage) { stage = now; hud.pop(`${now.name}　${now.note}`, 4) }
       if (p.s > MARK.kaidao + 18 && s0 <= MARK.kaidao + 18) hud.pop('按住 C 回頭看，總統府在身後', 3)
       sipWait -= dt; const aid = aidNear(p.s)
@@ -159,7 +159,7 @@ function update(dt: number) {
       hud.update({ v: p.v, pace: paceForSpeed(p.v), target: targetPace, heart: body.heart, stamina: body.stamina, advice: advise(sprint ? p.target : speedForPace(targetPace), RACE.km - kmAt(p.s)), draft: draft > 0.3 && p.v > 2, km: kmAt(p.s), place: streetAt(p.s), clock: passedLineAt < 0 ? 0 : raceClock - passedLineAt, rank: crowd.rank(), dt })
     } else if (mode === 'countdown') hud.update({ v: 0, pace: 0, target: targetPace, heart: body.heart, stamina: 100, advice: advise(speedForPace(targetPace), RACE.km), draft: false, km: 0, place: '市民廣場', clock: 0, rank: crowd.rank(), dt })
     heat += (CHEER[stage.id] * (p.s < 60 ? 1.5 : 1) - heat) * dt * 0.25
-    sound.ambience(0.5 + heat * 0.3, heat, weather.rain)
+    sound.ambience(0.5 + heat * 0.3, heat)
   }
   else if (late()) { // the title page follows the pack through the chosen stage
     p.target = speedForPace(RACE.steady); crowd.step(dt, sinceGun, 0); if (p.s > Math.min(from.to, FINISH_S - 30)) reset()

@@ -1,7 +1,7 @@
 import { ACC } from './crowd/geometry'
 import type { Look } from './crowd/mesh'
 
-/** What the December morning is like. Taipei's race is more often damp and cold, or rained on, than sunny. */
+/** What the December morning is like. Taipei's race is more often damp and cold, or under a drizzle, than sunny. */
 export interface Weather {
   id: 'rain' | 'damp' | 'clear'; name: string; degrees: number
   /** cloud cover, water on the road and falling rain, each 0..1 */
@@ -9,7 +9,7 @@ export interface Weather {
   /** share of runners in a plastic poncho */ ponchos: number; /** share of supporters under an umbrella */ umbrellas: number
 }
 export const WEATHERS: Weather[] = [
-  { id: 'rain', name: '下雨', degrees: 15, cloud: 1, wet: 1, rain: 1, ponchos: 0.34, umbrellas: 0.6 },
+  { id: 'rain', name: '毛毛雨', degrees: 15, cloud: 1, wet: 1, rain: 1, ponchos: 0.34, umbrellas: 0.45 },
   { id: 'damp', name: '濕冷', degrees: 14, cloud: 0.85, wet: 0.45, rain: 0, ponchos: 0.07, umbrellas: 0 },
   { id: 'clear', name: '放晴', degrees: 19, cloud: 0, wet: 0, rain: 0, ponchos: 0, umbrellas: 0 },
 ]

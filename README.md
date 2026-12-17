@@ -48,7 +48,7 @@ pnpm build       # 輸出單一檔案 dist/index.html
 - `src/races.ts`：兩種賽事的路線、賽段、補給站和彩蛋位置
 - `src/course.ts`：賽道座標與里程換算
 - `src/crowd/`：人群模擬
-- `src/weather.ts`：天氣（下雨、濕冷、放晴）和雨天的穿著
+- `src/weather.ts`：天氣（毛毛雨、濕冷、放晴）和雨天的穿著
 - `src/world/`：街景
 - `src/main.ts`：遊戲流程
 
@@ -56,6 +56,6 @@ pnpm build       # 輸出單一檔案 dist/index.html
 
 程式碼以 [MIT](LICENSE) 授權釋出。
 
-`src/sounds/` 的雨聲、人群、歡呼和腳步聲剪自 [BigSoundBank](https://bigsoundbank.com)（Joseph Sardin，CC0）。
+`src/sounds/` 的人群、歡呼和腳步聲剪自 [BigSoundBank](https://bigsoundbank.com)（Joseph Sardin，CC0）。
 
 小地圖的路線資料來自 © OpenStreetMap contributors（ODbL），不在 MIT 範圍內。

@@ -2,25 +2,25 @@ import applause from './sounds/applause.mp3?inline'
 import cheer1 from './sounds/cheer1.mp3?inline'
 import cheer2 from './sounds/cheer2.mp3?inline'
 import crowd from './sounds/crowd.mp3?inline'
-import rain from './sounds/rain.mp3?inline'
+import splash from './sounds/splash.wav?inline'
 import steps from './sounds/steps.wav?inline'
 
 const LOOP_IN = 0.2, LOOP_EXTRA = 0.4 // each loop repeats its first 0.4 s at the end, so the jump back lands on identical sound
-const STEPS = 6, STEP = 0.25 // footsteps laid end to end in steps.wav
+const STEPS = 6, STEP = 0.25, SPLASH = 0.3 // seconds each takes in steps.wav and splash.wav, where they are laid end to end
 
-/** Rain, crowd, cheers and footsteps are recordings; the start gun and other effects are synthesised. */
+/** Crowd, cheers and footsteps are recordings; the start gun and other effects are synthesised. */
 export class Sound {
   private c?: AudioContext; private out!: GainNode; private noise!: AudioBuffer
-  private crowd!: GainNode; private applause!: GainNode; private rain!: GainNode
-  private cheers: AudioBuffer[] = []; private steps?: AudioBuffer; private foot = 0; private nextCheer = 0
+  private crowd!: GainNode; private applause!: GainNode
+  private cheers: AudioBuffer[] = []; private steps?: AudioBuffer; private splash?: AudioBuffer; private foot = 0; private nextCheer = 0
   muted = false
   start() {
     if (this.c) { void this.c.resume(); return }
     const c = this.c = new AudioContext(); this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : 0.8
     const comp = c.createDynamicsCompressor(); this.out.connect(comp).connect(c.destination)
     this.noise = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
-    this.crowd = this.bed(crowd); this.applause = this.bed(applause); this.rain = this.bed(rain)
-    void Promise.all([cheer1, cheer2].map(q => this.decode(q))).then(q => { this.cheers = q }); void this.decode(steps).then(q => { this.steps = q })
+    this.crowd = this.bed(crowd); this.applause = this.bed(applause)
+    void Promise.all([cheer1, cheer2].map(q => this.decode(q))).then(q => { this.cheers = q }); void this.decode(steps).then(q => { this.steps = q }); void this.decode(splash).then(q => { this.splash = q })
   }
   /** Decode from the page itself, so nothing is fetched. */
   private decode(url: string) { return this.c!.decodeAudioData(Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), q => q.charCodeAt(0)).buffer) }
@@ -32,9 +32,9 @@ export class Sound {
   }
   pause(on: boolean) { if (this.c) void (on ? this.c.suspend() : this.c.resume()) }
   toggle() { this.muted = !this.muted; if (this.c) this.out.gain.setTargetAtTime(this.muted ? 0 : 0.8, this.c.currentTime, 0.05) }
-  ambience(crowd: number, cheer: number, rain: number) {
+  ambience(crowd: number, cheer: number) {
     if (!this.c) return; const t = this.c.currentTime
-    this.crowd.gain.setTargetAtTime(crowd, t, 0.3); this.applause.gain.setTargetAtTime(cheer * 0.3, t, 0.5); this.rain.gain.setTargetAtTime(rain * 0.4, t, 0.4)
+    this.crowd.gain.setTargetAtTime(crowd, t, 0.3); this.applause.gain.setTargetAtTime(cheer * 0.3, t, 0.5)
     if (t > this.nextCheer) { if (this.nextCheer) this.shout(0.2 + cheer * 0.3); this.nextCheer = t + (2 + Math.random() * 5) / Math.max(0.3, cheer) }
   }
   /** One group of spectators shouting from somewhere beside the road. */
@@ -53,10 +53,14 @@ export class Sound {
     if (!this.c) return; const c = this.c, o = c.createOscillator(), g = c.createGain(), t = c.currentTime
     o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(end, t + dur); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); o.connect(g).connect(this.out); o.start(t); o.stop(t + dur)
   }
-  step(hard: number) {
-    if (!this.c || !this.steps) return; const c = this.c, s = c.createBufferSource(), g = c.createGain()
+  /** hard: how fast the foot lands. wet: how much water is on the road. */
+  step(hard: number, wet: number) {
     this.foot = (this.foot + 1 + Math.floor(Math.random() * (STEPS - 1))) % STEPS
-    s.buffer = this.steps; s.playbackRate.value = 0.94 + Math.random() * 0.12; g.gain.value = 0.45 + hard * 0.3; s.connect(g).connect(this.out); s.start(0, this.foot * STEP, STEP)
+    this.play(this.steps, this.foot * STEP, STEP, 0.45 + hard * 0.3); if (wet) this.play(this.splash, Math.floor(Math.random() * STEPS) * SPLASH, SPLASH, wet * (0.9 + hard * 0.6))
+  }
+  private play(b: AudioBuffer | undefined, from: number, dur: number, gain: number) {
+    if (!this.c || !b) return; const c = this.c, s = c.createBufferSource(), g = c.createGain()
+    s.buffer = b; s.playbackRate.value = 0.94 + Math.random() * 0.12; g.gain.value = gain; s.connect(g).connect(this.out); s.start(0, from, dur)
   }
   beep(high = false) { this.tone(high ? 880 : 587, 0.16, 0.16) }
   gun() { this.burst(5200, 0.7, 1.1); this.tone(160, 0.3, 0.8, 40) }
