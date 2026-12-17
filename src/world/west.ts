@@ -184,9 +184,10 @@ export function eastGateCorner(q: Site) {
     b.box(solid, m, 21, 0.5, 13, 0, 10.5, 0, 0xd9a83a); b.box(solid, m, 20.4, 0.5, 12.4, 0, 10.05, 0, 0x2f5a9a); const t = roof(27, 18, 5.6, 2.2, 0.55); t.translate(0, 10.8, 0); b.add(solid, t, m, 0x2f6a54); b.box(solid, m, 14, 0.6, 0.7, 0, 16.4, 0, 0xc9a24a)
   }
   const tree = (x: number, z: number, size = 1.2) => { x += r.range(-1.2, 1.2); z += r.range(-1.2, 1.2); if (clearance(x, z, M.memorial - 60, half ? M.bridge : M.xinyi + 40) > 13) q.grove.add('camphor', { x, z }, size * r.range(0.9, 1.2)) }
-  for (let x = x0 - 13; x < x0 - 2; x += 5.6) for (let z = 17; z < 46; z += 6) tree(x, z)
-  for (let z = 26; z < 64; z += 5.8) for (const x of [x0 - 40, x0 - 47]) tree(x, z)
-  for (let x = x0 + 4; x > x0 - 30; x -= 6) for (const z of [-25, -32, -39]) tree(x, z, 1.3)
+  // A few trees round an open junction: the sky stays wide
+  for (let z = 18; z < 46; z += 11) tree(x0 - 8, z, 1)
+  for (let z = 28; z < 64; z += 12) tree(x0 - 43, z, 1)
+  for (let x = x0 + 2; x > x0 - 30; x -= 13) tree(x, -31, 1.1)
   for (let i = 0; i < 6; i++) { const p = place(M.memorial - 12 + i * 3.4, -14.8); q.grove.add('shrub', p, r.range(2.1, 2.5), 0.5) } // clipped bushes under the theatre wall
   q.bed(M.memorial + 34, M.xinyi - 24, -1); banners(b, M.memorial + 2, M.memorial + 40, 9.2)
   if (half) for (let s = M.south + 36; s < M.zhongshan - 12; s += 6) for (const d of [-13, -20]) q.grove.add('camphor', place(s, d), r.range(1.05, 1.35)) // the way back is shaded too

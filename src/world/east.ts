@@ -141,9 +141,10 @@ export function deck(q: Site, s0: number, s1: number, d0: number, d1: number, y:
 
 /** A solid concrete ramp beside the road, coming down from height y at s0 to the ground at s1. */
 export function ramp(q: Site, s0: number, s1: number, d0: number, d1: number, y: number) {
-  const fall = (g: THREE.BufferGeometry, rows: (u: number) => [number, number]) => { const p = g.attributes.position, n = p.count / 2; for (let i = 0; i < n; i++) { const [a, c] = rows(i / (n - 1)); p.setY(i * 2, a); p.setY(i * 2 + 1, c) } g.computeVertexNormals(); return g }, h = (u: number) => y * (1 - u)
+  const fall = (g: THREE.BufferGeometry, rows: (u: number) => [number, number]) => { const p = g.attributes.position, n = p.count / 2; for (let i = 0; i < n; i++) { const [a, c] = rows(i / (n - 1)), road = p.getY(i * 2); p.setY(i * 2, road + a); p.setY(i * 2 + 1, road + c) } g.computeVertexNormals(); return g }, h = (u: number) => y * (1 - u)
   for (const d of [d0, d1]) { const g = fall(band(s0, s1, d, 0, d, y, 40), u => [0, h(u) + 1.1]), t = g.attributes.uv; for (let i = 0; i < t.count; i++) t.setY(i, i % 2); q.still.add(WALLS.concrete, g, null, 0xe4e1d8) }
   q.still.add(both, fall(band(s0, s1, d0, 0, d1, 0), u => [h(u), h(u)]), null, 0x77766f)
+  const e = place(s0, (d0 + d1) / 2); q.still.box(solid, at(e.x, e.y, e.z, e.heading), Math.abs(d1 - d0), y, 0.5, 0, y / 2, 0, 0xb9b5aa)
   const p = place((s0 + s1) / 2, (d0 + d1) / 2), along = Math.abs(Math.sin(p.heading)) > 0.7, L = (s1 - s0) / 2, W = Math.abs(d1 - d0) / 2; q.reserve(p.x, p.z, along ? L : W, along ? W : L)
 }
 

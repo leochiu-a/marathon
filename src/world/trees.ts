@@ -60,24 +60,68 @@ function leafBall(r: Rng, centre: THREE.Vector3, rad: THREE.Vector3, count: numb
 
 /** Where the detail of a planting drops: metres from the camera to the middle of its 90 m chunk. */
 const FAR = 120
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
+/** The parts of a broad-leaved tree: wooden limbs and the clumps of leaves they carry. */
+function timber(seed: number, near: boolean, look: { wood: number; core: number; shades: number[]; /** leaves per clump, up close */ leaves: number; mid: THREE.Vector3 }) {
+  const r = rng(seed), leaf = rng(seed + 50), parts: THREE.BufferGeometry[] = [], sides = near ? 7 : 4
+  return {
+    r, parts,
+    limb(a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, seg = sides) { const w = tube(a, b, r0, r1, seg); w.deleteAttribute('uv'); parts.push(paint(w, () => look.wood)) },
+    twig(a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number) { this.limb(a, b, r0, r1, near ? 5 : 3) },
+    /** solid: how much of the clump its dark heart fills. */
+    clump(c: THREE.Vector3, x: number, y: number, solid = 0.74) {
+      const rad = V(x, y, x * r.range(0.85, 1.15)), core = new THREE.IcosahedronGeometry(1, near ? 1 : 0).toNonIndexed(); core.deleteAttribute('uv'); core.scale(rad.x * solid, rad.y * solid * 0.95, rad.z * solid).translate(c.x, c.y, c.z)
+      parts.push(paint(core, () => look.core), leafBall(leaf, c, rad, near ? look.leaves : Math.round(look.leaves * 0.22), near ? 0.25 : 0.56, look.shades, look.mid))
+    },
+  }
+}
+const spoke = (a: number) => (u: number, y: number, turn = 0) => V(Math.cos(a + turn) * u, y, Math.sin(a + turn) * u)
+
 /** A street tree as they grow in Taipei: dark sinuous stems forking low, and a high loose crown with sky showing through it. */
 function camphor(seed: number, near: boolean) {
-  const r = rng(seed), leaf = rng(seed + 50), parts: THREE.BufferGeometry[] = [], wood: THREE.BufferGeometry[] = [], V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), mid = V(0, 7.6, 0)
-  const shades = [0x41563a, 0x4b6140, 0x384b32, 0x5a6f48, 0x31432d, 0x66774e], sides = near ? 7 : 4
-  const clump = (c: THREE.Vector3, x: number, y: number) => {
-    const rad = V(x, y, x * r.range(0.85, 1.15)), core = new THREE.IcosahedronGeometry(1, near ? 1 : 0).toNonIndexed(); core.deleteAttribute('uv'); core.scale(rad.x * 0.74, rad.y * 0.7, rad.z * 0.74).translate(c.x, c.y, c.z)
-    parts.push(paint(core, () => 0x293a22), leafBall(leaf, c, rad, near ? 120 : 26, near ? 0.25 : 0.56, shades, mid))
-  }
-  const fork = V(r.range(-0.15, 0.15), r.range(1.5, 2.6), r.range(-0.15, 0.15)), stems = 3; wood.push(tube(V(0, 0, 0), V(0, 0.5, 0), 0.42, 0.28, sides), tube(V(0, 0.5, 0), fork, 0.28, 0.23, sides))
-  for (let i = 0; i < stems; i++) {
-    const a = i * 2.1 + r.range(-0.4, 0.4), out = (u: number, y: number, turn = 0) => V(Math.cos(a + turn) * u, y, Math.sin(a + turn) * u)
-    const knee = out(r.range(0.5, 0.9), r.range(3.6, 4.4), r.range(-0.5, 0.5)), top = out(r.range(1, 1.5), r.range(6, 7.1), r.range(-0.5, 0.5)); wood.push(tube(fork, knee, 0.18, 0.14, sides), tube(knee, top, 0.14, 0.09, sides))
+  const t = timber(seed, near, { wood: 0x352d27, core: 0x293a22, shades: [0x41563a, 0x4b6140, 0x384b32, 0x5a6f48, 0x31432d, 0x66774e], leaves: 120, mid: V(0, 7.6, 0) }), { r } = t
+  const fork = V(r.range(-0.15, 0.15), r.range(1.5, 2.6), r.range(-0.15, 0.15)); t.limb(V(0, 0, 0), V(0, 0.5, 0), 0.42, 0.28); t.limb(V(0, 0.5, 0), fork, 0.28, 0.23)
+  for (let i = 0; i < 3; i++) {
+    const out = spoke(i * 2.1 + r.range(-0.4, 0.4)), knee = out(r.range(0.5, 0.9), r.range(3.6, 4.4), r.range(-0.5, 0.5)), top = out(r.range(1, 1.5), r.range(6, 7.1), r.range(-0.5, 0.5)); t.limb(fork, knee, 0.18, 0.14); t.limb(knee, top, 0.14, 0.09)
     for (const [from, u, y, turn, size] of [[knee, 3.1, 6.2, -0.5, 1.45], [top, 3, 7.7, 0.55, 1.6], [top, 1.5, 9.3, -0.3, 1.65], [top, 0.8, 10.9, 1.2, 1.3]] as const) {
-      const c = out(u + r.range(-0.45, 0.45), y + r.range(-0.5, 0.5), turn + r.range(-0.25, 0.25)); wood.push(tube(from, c, 0.085, 0.03, near ? 5 : 3)); clump(c, size * r.range(0.85, 1.15), size * r.range(0.56, 0.74))
+      const c = out(u + r.range(-0.45, 0.45), y + r.range(-0.5, 0.5), turn + r.range(-0.25, 0.25)); t.twig(from, c, 0.085, 0.03); t.clump(c, size * r.range(0.85, 1.15), size * r.range(0.56, 0.74))
     }
   }
-  for (const w of wood) { w.deleteAttribute('uv'); parts.push(paint(w, () => 0x352d27)) }
-  return mergeGeometries(parts)
+  return mergeGeometries(t.parts)
+}
+
+/** The banyans of 北安路 and 樂群一路: a sheaf of slim pale stems, bare to well above head height, under a tall narrow crown. Planted close they make a wall. */
+function screen(seed: number, near: boolean) {
+  const t = timber(seed, near, { wood: 0x6f695e, core: 0x22301f, shades: [0x3a4f36, 0x455b3d, 0x32452f, 0x526745, 0x2b3c29], leaves: 64, mid: V(0, 8.5, 0) }), { r } = t
+  for (let i = 0; i < 6; i++) {
+    const out = spoke(i * 1.05 + r.range(-0.3, 0.3)), foot = out(r.range(0.2, 0.55), 0), bend = out(r.range(0.35, 0.8), r.range(3, 4.2), r.range(-0.4, 0.4)), top = out(r.range(0.7, 1.5), r.range(8, 10.5), r.range(-0.3, 0.3)); t.limb(foot, bend, 0.12, 0.09, near ? 5 : 3); t.limb(bend, top, 0.09, 0.05, near ? 5 : 3)
+    t.clump(out(r.range(1.2, 1.9), 5.3 + (i % 3) * 1.5 + r.range(-0.4, 0.4)), r.range(1.1, 1.45), r.range(0.95, 1.25)); t.clump(top.clone().add(V(0, r.range(0, 0.9), 0)), r.range(1.15, 1.5), r.range(1.1, 1.5))
+  }
+  return mergeGeometries(t.parts)
+}
+
+/** A spreading tree on one thin dark trunk, its leaves in flat open tiers with bare twigs between them. */
+function umbrella(seed: number, near: boolean) {
+  const t = timber(seed, near, { wood: 0x3a322b, core: 0x46562f, shades: [0x5c6e3f, 0x6b7c48, 0x4d5f38, 0x7d8a52, 0x56683c], leaves: 105, mid: V(0, 4.5, 0) }), { r } = t
+  const fork = V(r.range(-0.3, 0.3), r.range(2.6, 3.3), r.range(-0.3, 0.3)); t.limb(V(0, 0, 0), fork, 0.2, 0.14)
+  for (let i = 0; i < 5; i++) {
+    const out = spoke(i * 1.257 + r.range(-0.3, 0.3)), elbow = out(r.range(1.1, 1.7), r.range(4.6, 5.4)), tip = out(r.range(2.7, 3.7), r.range(5.8, 6.9), r.range(-0.2, 0.2)); t.limb(fork, elbow, 0.1, 0.07); t.twig(elbow, tip, 0.06, 0.025)
+    t.clump(tip, r.range(1.2, 1.6), r.range(0.34, 0.46), 0.5)
+    const up = out(r.range(0.6, 1.7), r.range(7, 8.2), r.range(0.3, 0.7)); t.twig(elbow, up, 0.055, 0.025); t.clump(up, r.range(1.15, 1.5), r.range(0.34, 0.46), 0.5)
+    t.twig(elbow, out(r.range(3, 3.9), r.range(4.9, 5.6), 0.6), 0.04, 0.015)
+  }
+  return mergeGeometries(t.parts)
+}
+
+/** A slim street tree: one straight trunk, clear for half its height, and a light upright crown. */
+function slender(seed: number, near: boolean) {
+  const t = timber(seed, near, { wood: 0x40382f, core: 0x35492a, shades: [0x4f6640, 0x5d7549, 0x435838, 0x6c8352, 0x3b4f33], leaves: 110, mid: V(0, 8, 0) }), { r } = t
+  const neck = V(r.range(-0.25, 0.25), r.range(4.2, 5), r.range(-0.25, 0.25)), top = V(r.range(-0.4, 0.4), 10.4, r.range(-0.4, 0.4)); t.limb(V(0, 0, 0), neck, 0.2, 0.15); t.limb(neck, top, 0.14, 0.05)
+  for (let i = 0; i < 8; i++) {
+    const h = i / 7, out = spoke(i * 2.4 + r.range(-0.3, 0.3)), c = out((2.1 - h * 1.2) * r.range(0.85, 1.1), 6 + h * 4.6 + r.range(-0.3, 0.3)); t.twig(neck.clone().lerp(top, h * 0.75), c, 0.06, 0.025); t.clump(c, (1.4 - h * 0.25) * r.range(0.85, 1.1), r.range(0.75, 0.95))
+  }
+  t.clump(top.clone().add(V(0, 0.5, 0)), 1.05, 0.95)
+  return mergeGeometries(t.parts)
 }
 
 function palm(seed: number, near: boolean) {
@@ -118,7 +162,10 @@ function shrub(near: boolean, shades = [0x44672f, 0x3a5a2a, 0x567a3a, 0x64863f])
 }
 
 interface Spot { x: number; y: number; z: number; k: number; turn?: number }
-type Kind = 'camphor' | 'palm' | 'shrub' | 'hedge' | 'flower'
+/** Plants with a trunk; these cast shadows. */
+const TREES = ['camphor', 'screen', 'umbrella', 'slender', 'palm'] as const
+export type Tree = typeof TREES[number]
+type Kind = Tree | 'shrub' | 'hedge' | 'flower'
 /** Every shape twice: up close, then as seen from afar. */
 type Pair = [near: THREE.BufferGeometry, far: THREE.BufferGeometry]
 let shapes: (Record<Kind, Pair[]> & { m: THREE.Material; d: THREE.Material }) | null = null
@@ -126,20 +173,20 @@ const pair = (f: (near: boolean) => THREE.BufferGeometry): Pair => [f(true), f(f
 
 /** Collects planting positions, then draws them instanced in chunks so off-screen trees are culled. */
 export class Grove {
-  private spots = { camphor: [[], [], []] as Spot[][], palm: [[], []] as Spot[][], shrub: [[]] as Spot[][], flower: [[]] as Spot[][], hedge: [[]] as Spot[][] }
+  private spots = { camphor: [[], [], []] as Spot[][], screen: [[], []] as Spot[][], umbrella: [[], [], []] as Spot[][], slender: [[], []] as Spot[][], palm: [[], []] as Spot[][], shrub: [[]] as Spot[][], flower: [[]] as Spot[][], hedge: [[]] as Spot[][] }
   constructor(private r: Rng) {}
   add(kind: Kind, p: { x: number; y?: number; z: number }, k = 1, y = 0, turn?: number) { this.r.pick(this.spots[kind]).push({ x: p.x, y: (p.y ?? 0) + y, z: p.z, k, turn }) }
   build() {
     const { m, d } = foliage(), r = this.r, group = new THREE.Group(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0)
-    shapes ??= { camphor: [100, 101, 102].map(i => pair(n => camphor(i, n))), palm: [200, 201].map(i => pair(n => palm(i, n))), shrub: [pair(n => shrub(n))], flower: [pair(n => shrub(n, [0xa8283a, 0xc23a4a, 0x8f2740, 0x44672f, 0xb5303c]))], hedge: [pair(hedge)], m, d }
-    for (const kind of ['camphor', 'palm', 'shrub', 'hedge', 'flower'] as const) this.spots[kind].forEach((l, i) => {
+    shapes ??= { camphor: [100, 101, 102].map(i => pair(n => camphor(i, n))), screen: [110, 111].map(i => pair(n => screen(i, n))), umbrella: [120, 121, 122].map(i => pair(n => umbrella(i, n))), slender: [130, 131].map(i => pair(n => slender(i, n))), palm: [200, 201].map(i => pair(n => palm(i, n))), shrub: [pair(n => shrub(n))], flower: [pair(n => shrub(n, [0xa8283a, 0xc23a4a, 0x8f2740, 0x44672f, 0xb5303c]))], hedge: [pair(hedge)], m, d }
+    for (const kind of [...TREES, 'shrub', 'hedge', 'flower'] as const) this.spots[kind].forEach((l, i) => {
       const chunks = new Map<string, Spot[]>()
       for (const p of l) { const c = `${Math.floor(p.x / 90)},${Math.floor(p.z / 90)}`, q = chunks.get(c); q ? q.push(p) : chunks.set(c, [p]) }
       for (const c of chunks.values()) {
         const lod = new THREE.LOD(), mid = c.reduce((v, p) => v.add(new THREE.Vector3(p.x, p.y, p.z)), new THREE.Vector3()).divideScalar(c.length); lod.position.copy(mid)
         const spots = c.map(p => M.clone().compose(new THREE.Vector3(p.x, p.y, p.z).sub(mid), Q.setFromAxisAngle(up, p.turn ?? r.range(0, 6.28)), new THREE.Vector3(p.k, p.k * r.range(0.94, 1.08), p.k)))
         shapes![kind][i].forEach((shape, far) => {
-          const mesh = new THREE.InstancedMesh(shape, shapes!.m, c.length); mesh.customDepthMaterial = shapes!.d; mesh.castShadow = kind === 'camphor' || kind === 'palm'; mesh.receiveShadow = true
+          const mesh = new THREE.InstancedMesh(shape, shapes!.m, c.length); mesh.customDepthMaterial = shapes!.d; mesh.castShadow = TREES.includes(kind as Tree); mesh.receiveShadow = true
           spots.forEach((s, j) => mesh.setMatrixAt(j, s)); mesh.computeBoundingSphere(); lod.addLevel(mesh, far * FAR)
         })
         group.add(lod)
@@ -156,9 +203,9 @@ export function renaiTrees() {
     if (!inMedian(s - 2) || !inMedian(s + 2)) continue
     for (const k of [-1, 1]) {
       // Royal palms line both sides at either end; between them camphors take over the right-hand strip.
-      const shade = k > 0 && s > 70 && s < 372
-      g.add(shade ? 'camphor' : 'palm', place(s + r.range(-0.4, 0.4), k * 11.3), shade ? r.range(1.12, 1.32) : r.range(0.94, 1.1)); if (!shade) g.add('palm', place(s + 3.1, k * (11.3 + r.range(-0.15, 0.15))), r.range(0.9, 1.08))
-      if (k > 0 || s < 552) g.add('camphor', place(s + 3, k * 20.4), s > 285 && s < 445 ? r.range(1.35, 1.6) : r.range(1, 1.25))
+      const shade = k > 0 && s > 70 && s < 372, open = k > 0 && s > 50 && s < 175 // light, spreading trees over the grass before the dark ones
+      g.add(!shade ? 'palm' : open ? 'umbrella' : 'camphor', place(s + r.range(-0.4, 0.4), k * 11.3), shade ? r.range(1.12, 1.32) : r.range(0.94, 1.1)); if (!shade) g.add('palm', place(s + 3.1, k * (11.3 + r.range(-0.15, 0.15))), r.range(0.9, 1.08))
+      if (k > 0 || s < 552) g.add(open ? 'umbrella' : 'camphor', place(s + 3, k * 20.4), s > 285 && s < 445 ? r.range(1.35, 1.6) : r.range(1, 1.25))
     }
   }
   for (let s = 10; s < 588; s += 2.35) for (const k of [-1, 1]) if (inMedian(s - 1) && inMedian(s + 1)) { const p = place(s, k * 10.15); g.add('hedge', p, r.range(0.95, 1.1), 0.14, p.heading) }
