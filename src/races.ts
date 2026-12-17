@@ -19,6 +19,7 @@ export interface Race {
   /** km of the drink tables; positions are illustrative */ aid: number[]
   eggs: Record<'chant' | 'prince' | 'auntie' | 'troupe' | 'tongue' | 'granny', Post>; /** where a man starts looking for his wife */ search: number[]; /** where the three-hour convoy shows up */ convoy: number
   streets: [number, string][]
+  /** stretches with a deck overhead that keeps the rain off */ cover: [number, number][]
 }
 /** For surprises that belong to the other race: never reached. */
 const NOWHERE: Post = { s: Infinity, d: 1, half: 0 }
@@ -87,7 +88,7 @@ function full(): Race {
       chant: { s: m.zhonghua + 40, d: 8.6, half: 3.5 }, prince: { s: m.zhongshan + 100, d: -8.9, half: 3.5 }, auntie: { s: sOn(stages, 12.15), d: 7.35, half: 3 },
       troupe: { s: sOn(stages, 15.35), d: -7.45, half: 13 }, tongue: { s: m.dazhi + 176, d: -7.35, half: 3.5 }, granny: { s: sOn(stages, 35) + 9, d: 5.6, half: 3 },
     },
-    search: [m.xinyi + 10, m.lequn - 40, m.guanshan, m.nanjing + 12], convoy: m.viaduct + 30,
+    search: [m.xinyi + 10, m.lequn - 40, m.guanshan, m.nanjing + 12], convoy: m.viaduct + 30, cover: [],
     streets: [...openingStreets(m), [m.aiguo - 12, '愛國東路'], [m.palace, '愛國西路'], [m.zhonghua - 12, '中華路'], [m.zhongxiao - 12, '忠孝西路・北門'], [m.chongqing - 12, '重慶南路'], [m.kaidao - 12, '凱達格蘭大道'], [m.zhongshan - 10, '中山北路'], ...northStreets(m),
       [m.viaduct - 30, '堤頂大道'], [m.viaduct + 10, '環東高架'], [m.nangang, '經貿一路'], [m.uturn - 4, '全馬折返點'], [m.back + 6, '經貿一路'], [m.river, '南湖左岸河濱'], [m.river + 105, '成美左岸河濱'], [m.guanshan, '觀山河濱'], [m.guanshan + 175, '迎風河濱'], [m.floodgate, '塔悠疏散門'], [m.tayou, '塔悠路'], [m.nanjing - 10, '南京東路'], [m.stadium, '臺北田徑場']],
   }
@@ -120,7 +121,7 @@ function half(): Race {
       chant: { s: m.aiguo + 44, d: -8.6, half: 3.5 }, prince: { s: m.zhongshan + 100, d: -8.9, half: 3.5 }, auntie: NOWHERE,
       troupe: { s: m.dazhi + 34, d: -7.45, half: 13 }, tongue: { s: m.dazhi + 176, d: -7.35, half: 3.5 }, granny: { s: m.tiding + 210, d: -7.35, half: 3 },
     },
-    search: [m.xinyi + 10, m.lequn - 40, m.nanjing + 12], convoy: Infinity,
+    search: [m.xinyi + 10, m.lequn - 40, m.nanjing + 12], convoy: Infinity, cover: [[m.maishuai + 38, m.nanjing - 40]],
     streets: [...openingStreets(m), [m.uturn - 6, '半馬折返點'], [m.back + 6, '杭州南路'], [m.aiguo - 12, '愛國東路'], [m.south - 12, '中山南路'], [m.zhongshan - 40, '景福門'], [m.zhongshan + 30, '中山北路'], ...northStreets(m),
       [m.tiding + 10, '堤頂大道'], [m.maishuai - 12, '南京東路六段'], [m.maishuai + 10, '麥帥一橋'], [m.nanjing - 8, '南京東路五段'], [m.nanjing + 100, '南京東路四段']],
   }

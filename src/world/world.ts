@@ -3,6 +3,7 @@ import type { PeopleMesh } from '../crowd/mesh'
 import { Spectators } from '../spectators'
 import { skyline } from './hills'
 import { paving } from './road'
+import type { Weather } from '../weather'
 import { scenes } from './stages'
 import type { Site } from './site'
 
@@ -37,11 +38,12 @@ export class World {
       this.group.add(site.group); this.parts.push({ site, show: b.show, fans: new Spectators(site.fans, 55 + i) })
     }
   }
+  dress(w: Weather) { for (const p of this.parts) p.fans.dress(w) }
   private get live() { return this.parts.filter(p => p.site.group.visible) }
-  update(s: number, time: number, cam: THREE.Vector3, day: number) {
+  update(s: number, time: number, cam: THREE.Vector3, day: number, haze: THREE.Color, cloud: number) {
     for (const p of this.parts) p.site.group.visible = s >= p.show[0] && s <= p.show[1]
     for (const p of this.live) for (const f of p.site.moving) f(time)
-    this.skyline.update(cam, day)
+    this.skyline.update(cam, day, haze, cloud)
   }
   drawFans(mesh: PeopleMesh, cam: THREE.Vector3, s: number, heat: number, time: number) { for (const p of this.live) p.fans.draw(mesh, cam, s, heat, time) }
   handAt(s: number, d: number) { return this.live.some(p => p.fans.handAt(s, d)) }

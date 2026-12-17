@@ -48,6 +48,7 @@ pnpm build       # 輸出單一檔案 dist/index.html
 - `src/races.ts`：兩種賽事的路線、賽段、補給站和彩蛋位置
 - `src/course.ts`：賽道座標與里程換算
 - `src/crowd/`：人群模擬
+- `src/weather.ts`：天氣（下雨、濕冷、放晴）和雨天的穿著
 - `src/world/`：街景
 - `src/main.ts`：遊戲流程
 

@@ -36,6 +36,17 @@ export const paving = new THREE.MeshStandardMaterial({ vertexColors: true, rough
   g.fillStyle = '#8f8e8a'; g.fillRect(0, 0, 256, 256)
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const v = r.range(-14, 14); g.fillStyle = `rgb(${164 + v},${161 + v},${155 + v})`; g.fillRect(x * 32 + 1 + (y % 2) * 16, y * 32 + 1, 30, 30); g.fillRect(x * 32 + 1 + (y % 2) * 16 - 256, y * 32 + 1, 30, 30) }
 }) })
+/** Where water lies: shallow puddles among merely damp patches, read as roughness. */
+const puddles = canvasTexture(512, 512, g => {
+  g.fillStyle = 'rgb(0,132,0)'; g.fillRect(0, 0, 512, 512)
+  for (let i = 0; i < 90; i++) { const X = r.range(0, 512), Y = r.range(0, 512), q = r.range(14, 74), v = r.chance(0.66) ? 8 : 170; for (const x of [X - 512, X, X + 512]) for (const y of [Y - 512, Y, Y + 512]) { const k = g.createRadialGradient(x, y, 0, x, y, q); k.addColorStop(0, `rgba(0,${v},0,.9)`); k.addColorStop(0.5, `rgba(0,${v},0,.7)`); k.addColorStop(1, `rgba(0,${v},0,0)`); g.fillStyle = k; g.fillRect(x - q, y - q, q * 2, q * 2) } }
+}, false)
+puddles.repeat.set(0.4, 0.23)
+/** Wets every surface made of one of these, 0 = dry. */
+export function soak(wet: number, ...roads: THREE.MeshStandardMaterial[]) {
+  for (const m of [...roads, paving]) { m.userData.dry ??= m.roughness; m.roughnessMap = wet ? puddles : null; m.roughness = wet ? 1.7 - wet * 0.85 : m.userData.dry; m.needsUpdate = true }
+  paint.roughness = 0.7 - wet * 0.4
+}
 export const grass = new THREE.MeshStandardMaterial({ map: grain('#5b7340', 30000, 0.16), roughness: 1, vertexColors: true })
 export const paint = new THREE.MeshStandardMaterial({ roughness: 0.7, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
 

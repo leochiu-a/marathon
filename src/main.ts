@@ -6,6 +6,8 @@ import { Sound } from './audio'
 import { Eggs } from './eggs'
 import { Body, FASTEST, SLOWEST } from './body'
 import { AID, aidNear, clockRate, dayAt, FINISH_S, frameAt, heightAt, kmAt, MARK, paceForSpeed, place, RACE, RACES, setRace, speedForPace, STAGES, stageAt, streetAt } from './course'
+import { forRunner, type Weather, WEATHERS } from './weather'
+import { Rain } from './world/rain'
 import { PACER_LOOK, PLAYER_LOOK, runnerLook } from './crowd/looks'
 import { PeopleMesh, type Look } from './crowd/mesh'
 import { Crowd } from './crowd/sim'
@@ -23,8 +25,9 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
 let dpr = Math.min(devicePixelRatio, 1.75)
 renderer.setPixelRatio(dpr)
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(55, 1, 0.25, 1600)
-const light = sky(scene, renderer), confetti = new Confetti(), people = new PeopleMesh(FIELD + 2000)
-scene.add(people.group, confetti.mesh)
+const light = sky(scene, renderer), confetti = new Confetti(), people = new PeopleMesh(FIELD + 2000), rain = new Rain()
+scene.add(people.group, confetti.mesh, rain.group)
+let weather = WEATHERS[0], dry = 1
 const hud = new Hud(), sound = new Sound()
 let world: World, eggs: Eggs // rebuilt for each race
 
@@ -52,7 +55,7 @@ const late = () => from !== STAGES[0]
 
 function reset() {
   const r = rng(Date.now() & 0xffff), s = late() ? from.from + 4 : PLAYER_START
-  const dress = (pacer: boolean) => pacer ? PACER_LOOK(r) : runnerLook(r, 1000 + Math.floor(r.range(0, 8999)))
+  const dress = (pacer: boolean) => pacer ? PACER_LOOK(r) : forRunner(runnerLook(r, 1000 + Math.floor(r.range(0, 8999))), weather)
   crowd = new Crowd(FIELD, s, r); body = new Body(); targetPace = RACE.steady
   looks = crowd.runners.map((a, i) => i === 0 ? PLAYER_LOOK : dress(a.pacer))
   crowd.onRemove = i => looks.splice(i, 1); crowd.onAdd = () => looks.push(dress(false))
@@ -87,6 +90,11 @@ function finish() {
 }
 const option = (text: string, small: string, id: string, go: () => void) => { const b = document.createElement('button'), k = document.createElement('small'); b.type = 'button'; b.dataset.id = id; b.disabled = true; k.textContent = small; b.append(text, k); b.onclick = go; return b }
 for (const q of RACES) $('races').append(option(q.name, `${q.km}K`, q.id, () => { if (q !== RACE) void prepare(q) }))
+for (const w of WEATHERS) $('weathers').append(option(w.name, `${w.degrees}°C`, w.id, () => { setWeather(w); reset() }))
+function setWeather(w: Weather) {
+  weather = w; light.setWeather(w); world.dress(w); $('when').textContent = `12 月，${RACE.start}，${w.name} ${w.degrees}°C`
+  for (const b of $('weathers').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === w.id))
+}
 $('start').onclick = $('again').onclick = begin; $('menu').onclick = menu
 const UP = ['ArrowUp', 'KeyW'], DOWN = ['ArrowDown', 'KeyS']
 /** One tap moves the target to the next five seconds per km; holding the key glides. */
@@ -151,14 +159,15 @@ function update(dt: number) {
       hud.update({ v: p.v, pace: paceForSpeed(p.v), target: targetPace, heart: body.heart, stamina: body.stamina, advice: advise(sprint ? p.target : speedForPace(targetPace), RACE.km - kmAt(p.s)), draft: draft > 0.3 && p.v > 2, km: kmAt(p.s), place: streetAt(p.s), clock: passedLineAt < 0 ? 0 : raceClock - passedLineAt, rank: crowd.rank(), dt })
     } else if (mode === 'countdown') hud.update({ v: 0, pace: 0, target: targetPace, heart: body.heart, stamina: 100, advice: advise(speedForPace(targetPace), RACE.km), draft: false, km: 0, place: '市民廣場', clock: 0, rank: crowd.rank(), dt })
     heat += (CHEER[stage.id] * (p.s < 60 ? 1.5 : 1) - heat) * dt * 0.25
-    sound.ambience(0.5 + heat * 0.3, heat, p.v > 1 ? Math.max(0, Math.sin(p.phase / 2)) * Math.max(0, (body.heart - 130) / 60) : 0)
+    sound.ambience(0.5 + heat * 0.3, heat, p.v > 1 ? Math.max(0, Math.sin(p.phase / 2)) * Math.max(0, (body.heart - 130) / 60) : 0, weather.rain)
   }
   else if (late()) { // the title page follows the pack through the chosen stage
     p.target = speedForPace(RACE.steady); crowd.step(dt, sinceGun, 0); if (p.s > Math.min(from.to, FINISH_S - 30)) reset()
   }
   const still = mode === 'title' && !late()
   moveCamera(dt); light.setDay(dayAt(p.s))
-  world.update(p.s, time, camera.position, light.day); fillPeople()
+  world.update(p.s, time, camera.position, light.day, light.haze, weather.cloud); fillPeople()
+  dry += (Number(RACE.cover.some(([a, b]) => p.s > a && p.s < b)) - dry) * Math.min(1, dt * 2); const road = place(p.s, p.d); rain.update(time, camera.position, road, weather.rain * (1 - dry))
   const focus = frameAt(still ? -14 : p.s + 16); light.follow(focus.x, focus.y, focus.z); light.move(camera.position)
 }
 
@@ -234,11 +243,12 @@ async function prepare(race: typeof RACE) {
   const show = (at: number) => { // the loading runner covers the race's distance
     document.querySelector<HTMLElement>('.lane')!.style.setProperty('--at', String(at)); $('loaderKm').textContent = (at * race.km).toFixed(1); return rest()
   }
-  $('when').textContent = `12 月，${race.start}`; $('label').textContent = race.label; $('blurb').textContent = race.blurb; $('rTitle').textContent = `${race.name}完賽，${race.km} 公里`
+  $('label').textContent = race.label; $('blurb').textContent = race.blurb; $('rTitle').textContent = `${race.name}完賽，${race.km} 公里`
   $('stages').replaceChildren($('stages').firstElementChild!, ...STAGES.map(q => option(q.name, q.km0 ? `${q.km0}K` : '起點', q.id, () => choose(q))))
   if (world) { scrap(world.group); scrap(eggs.group) }
   world = new World(); eggs = new Eggs(sound, (text, seconds) => hud.pop(text, seconds)); scene.add(world.group, eggs.group)
   for (const at of world.build()) await show(at / 2)
+  setWeather(weather)
   // Draw every stage once so that shaders and textures are ready before the race reaches them. The loading screen covers the canvas meanwhile.
   for (const [i, q] of STAGES.entries()) { await show((1 + i / STAGES.length) / 2); from = q; reset(); update(0.001); composer.render() }
   for (const b of document.querySelectorAll<HTMLButtonElement>('fieldset button')) b.disabled = false

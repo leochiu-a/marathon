@@ -6,7 +6,7 @@ export const SLOT = { skin: 0, shirt: 1, shorts: 2, shoe: 3, hair: 4, white: 5, 
 /** Rigid groups, posed in the shader. */
 export const PART = { torso: 0, legL: 1, legR: 2, armL: 3, armR: 4, head: 5, hip: 6 } as const
 /** Optional accessories; a vertex is dropped unless the runner's accessory mask has its bit. */
-export const ACC = { none: 0, headband: 1, cap: 2, ponytail: 3 } as const
+export const ACC = { none: 0, headband: 1, cap: 2, ponytail: 3, poncho: 4, umbrella: 5 } as const
 
 interface Ring { y: number; rx: number; rz: number; cx?: number; cz?: number }
 type P3 = [number, number, number]
@@ -111,6 +111,9 @@ export function runnerGeometry(detail: 'high' | 'low') {
   b.loft([{ y: 1.652, rx: 0.07, rz: 0.06, cz: 0.135 }, { y: 1.662, rx: 0.072, rz: 0.062, cz: 0.13 }], hi ? 10 : 5, PART.head, S.accent, { acc: ACC.cap })
   b.loft([{ y: 1.665, rx: 0.018, rz: 0.02, cz: -0.118 }, { y: 1.62, rx: 0.034, rz: 0.03, cz: -0.15 }, { y: 1.53, rx: 0.033, rz: 0.028, cz: -0.16 }, { y: 1.42, rx: 0.006, rz: 0.008, cz: -0.15 }], hi ? 7 : 4, PART.head, S.hair, { acc: ACC.ponytail, bend: p => [smooth(1.66, 1.42, p[1]), 0] })
 
+  b.loft([{ y: 0.74, rx: 0.262, rz: 0.222, cz: 0.012 }, { y: 0.95, rx: 0.242, rz: 0.19, cz: 0.008 }, { y: 1.2, rx: 0.238, rz: 0.152 }, { y: 1.37, rx: 0.226, rz: 0.124, cz: -0.006 }, { y: 1.43, rx: 0.158, rz: 0.096, cz: -0.01 }, { y: 1.485, rx: 0.076, rz: 0.076, cz: -0.004 }], n, PART.torso, S.accent, { acc: ACC.poncho, capBottom: false })
+  b.loft([{ y: 1.02, rx: 0.011, rz: 0.011, cx: -0.2, cz: 0.2 }, { y: 2.1, rx: 0.011, rz: 0.011, cx: -0.2, cz: 0.2 }], 4, PART.torso, S.dark, { acc: ACC.umbrella })
+  b.loft([{ y: 1.84, rx: 0.56, rz: 0.56, cx: -0.12, cz: 0.12 }, { y: 1.97, rx: 0.44, rz: 0.44, cx: -0.12, cz: 0.12 }, { y: 2.06, rx: 0.22, rz: 0.22, cx: -0.12, cz: 0.12 }, { y: 2.09, rx: 0.02, rz: 0.02, cx: -0.12, cz: 0.12 }], 8, PART.torso, S.accent, { acc: ACC.umbrella })
   for (const sx of [1, -1]) {
     const leg = sx > 0 ? PART.legL : PART.legR, arm = sx > 0 ? PART.armL : PART.armR
     const cx = sx * J.hipX

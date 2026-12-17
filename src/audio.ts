@@ -1,7 +1,7 @@
 /** Crowd, steps and effects are synthesised live. */
 export class Sound {
   private c?: AudioContext; private out!: GainNode; private noise!: AudioBuffer
-  private murmur!: GainNode; private cheer!: GainNode; private breath!: GainNode
+  private murmur!: GainNode; private cheer!: GainNode; private breath!: GainNode; private rain!: GainNode
   muted = false
   start() {
     if (this.c) { void this.c.resume(); return }
@@ -18,13 +18,13 @@ export class Sound {
       })
       return g
     }
-    this.murmur = bed([260, 420, 640], 2.4, 2.1); this.cheer = bed([820, 1150, 1700, 2500], 3.2, 4.7); this.breath = bed([1500], 0.8, 0)
+    this.murmur = bed([260, 420, 640], 2.4, 2.1); this.cheer = bed([820, 1150, 1700, 2500], 3.2, 4.7); this.breath = bed([1500], 0.8, 0); this.rain = bed([900, 2600, 5200], 0.5, 0.3)
   }
   pause(on: boolean) { if (this.c) void (on ? this.c.suspend() : this.c.resume()) }
   toggle() { this.muted = !this.muted; if (this.c) this.out.gain.setTargetAtTime(this.muted ? 0 : 0.8, this.c.currentTime, 0.05) }
-  ambience(murmur: number, cheer: number, breath: number) {
+  ambience(murmur: number, cheer: number, breath: number, rain: number) {
     if (!this.c) return; const t = this.c.currentTime
-    this.murmur.gain.setTargetAtTime(murmur * 0.5, t, 0.3); this.cheer.gain.setTargetAtTime(cheer * 0.32, t, 0.3); this.breath.gain.setTargetAtTime(breath * 0.1, t, 0.08)
+    this.murmur.gain.setTargetAtTime(murmur * 0.5, t, 0.3); this.rain.gain.setTargetAtTime(rain * 0.11, t, 0.4); this.cheer.gain.setTargetAtTime(cheer * 0.32, t, 0.3); this.breath.gain.setTargetAtTime(breath * 0.1, t, 0.08)
   }
   private burst(freq: number, dur: number, gain: number, type: BiquadFilterType = 'lowpass') {
     if (!this.c) return; const c = this.c, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime
