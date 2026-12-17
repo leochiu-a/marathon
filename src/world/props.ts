@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { type Aid, RACE, halfAt, place, sAtKm } from '../course'
+import { AID, type Aid, RACE, halfAt, place, sAtKm } from '../course'
 import { rng, type Rng } from '../rng'
 import { at, Batch, canvasTexture, glow, metal, solid } from './batch'
 import { CROSSINGS, inMedian, paint, ribbon, ringGap } from './road'
@@ -112,7 +112,8 @@ export function signals(b: Batch, group: THREE.Group, s: number, d: number, zh: 
 export function kmBoards(b: Batch, group: THREE.Group, from: number, to: number) {
   for (let km = 1; km < RACE.km; km++) {
     const s = sAtKm(km); if (s < from || s >= to) continue
-    const p = place(s, halfAt(s) - 0.25), mat = board(256, 384, '#f7f3ea', g => { g.fillStyle = '#e8573a'; g.fillRect(0, 0, 256, 80); g.fillStyle = '#fff'; g.font = `900 44px ${FONT}`; g.fillText(`台北 ${RACE.label}`, 128, 42); g.fillStyle = '#12324a'; g.font = '900 170px Arial'; g.fillText(String(km), 128, 208, 230); g.font = '900 60px Arial'; g.fillText('KM', 128, 332) })
+    const side = AID.some(a => a.d > 0 && s > a.from - 14 && s < a.to + 2) ? -1 : 1 // not among the drink tables
+    const p = place(s, side * (halfAt(s) - 0.25)), mat = board(256, 384, '#f7f3ea', g => { g.fillStyle = '#e8573a'; g.fillRect(0, 0, 256, 80); g.fillStyle = '#fff'; g.font = `900 44px ${FONT}`; g.fillText(`台北 ${RACE.label}`, 128, 42); g.fillStyle = '#12324a'; g.font = '900 170px Arial'; g.fillText(String(km), 128, 208, 230); g.font = '900 60px Arial'; g.fillText('KM', 128, 332) })
     const m = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.45, 0.06), mat); m.applyMatrix4(at(p.x, p.y + 1.35, p.z, p.heading + Math.PI)); m.castShadow = true; group.add(m)
     b.box(metal, at(p.x, p.y, p.z, p.heading), 0.06, 0.7, 0.06, 0, 0.35, 0, 0x888888)
   }

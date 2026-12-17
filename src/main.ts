@@ -7,6 +7,7 @@ import { stayAwake } from './awake'
 import { Eggs } from './eggs'
 import { Album, crop } from './album'
 import { Staff } from './staff'
+import { Cup } from './cup'
 import { Calls } from './calls'
 import { medal, wrapped } from './medal'
 import { Squads } from './squads'
@@ -42,7 +43,7 @@ scene.add(people.group, confetti.mesh, rain.group)
 let weather = WEATHERS[0], dry = 1
 const hud = new Hud(), sound = new Sound()
 let world: World, eggs: Eggs, squads: Squads, staff: Staff // rebuilt for each race
-const album = new Album(), calls = new Calls(), clock = new RaceClock(), prize = medal(); scene.add(clock.group, prize)
+const cup = new Cup(), album = new Album(), calls = new Calls(), clock = new RaceClock(), prize = medal(); scene.add(clock.group, prize, cup.mesh)
 
 // Pacers carry balloons so they are easy to find
 const balloons = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 18, 14).scale(1, 1.2, 1), new THREE.MeshPhysicalMaterial({ roughness: 0.25, clearcoat: 0.6 }), 9)
@@ -84,7 +85,7 @@ function reset() {
   if (late()) { // the first part is taken as run at the race's steady pace
     sinceGun = 9999; passedLineAt = 0; raceClock = from.km0 * RACE.steady; body.stamina = Math.max(40, 100 - body.drainPerKm(speedForPace(RACE.steady), 0.3) * from.km0 + SIP * AID.filter(a => a.to < from.from).length); body.heart = 148; crowd.player.run = 1
   }
-  eggs.reset(); calls.reset(); staff.reset(); album.reset(); snap = sprayWait = doneFor = 0; sips = 0; clapWait = 0; row = 0; heat = 0.3; splits = []; splitKm = Math.floor(kmAt(s) / 5) * 5; splitClock = splitKm * RACE.steady; stage = stageAt(Math.max(0, s)); warned = false; camD.v = 0.4; camD.y = heightAt(s)
+  eggs.reset(); calls.reset(); staff.reset(); cup.reset(); album.reset(); snap = sprayWait = doneFor = 0; sips = 0; clapWait = 0; row = 0; heat = 0.3; splits = []; splitKm = Math.floor(kmAt(s) / 5) * 5; splitClock = splitKm * RACE.steady; stage = stageAt(Math.max(0, s)); warned = false; camD.v = 0.4; camD.y = heightAt(s)
 }
 async function begin() {
   if (mode === 'countdown' || mode === 'race' || hurry) return
@@ -167,7 +168,7 @@ function update(dt: number) {
     const s0 = p.s, ph0 = p.phase, { ahead } = crowd.step(dt, sinceGun, steer)
     const met = eggs.step(dt, crowd, body, s0, mode === 'done', time)
     if (met) { hud.pop(met.text, 3); body.recover(met.stamina); body.heart += met.heart }
-    squads.step(p.s, time)
+    squads.step(p.s, time); cup.step(dt)
     for (const m of [0, ...mats(), FINISH_S]) if (Math.abs(m - p.s) < 45) for (const a of crowd.runners) if (a !== p && a.s >= m && a.s - a.v * dt < m) sound.chip(0.05 * (1 - Math.abs(m - p.s) / 45))
     if (sinceGun > 0 && mode === 'race') {
       calls.step(dt, crowd, (a, b) => eggs.speech ? [] : world.fansIn(a, b), weather, pan => sound.call(pan))
@@ -184,7 +185,7 @@ function update(dt: number) {
       const medics = staff.medicsAhead(s0, p.s); if (medics) hud.pop(`前方醫護站，靠${medics > 0 ? '右' : '左'}側可以噴痠痛噴霧`, 3)
       sprayWait -= dt; if (sprayWait < 0 && staff.reaches(p.s, p.d)) { sprayWait = 20; staff.spray(time); sound.spray(); body.recover(4); hud.pop('腳涼涼的，體力 +4', 1.8) }
       sipWait -= dt; const aid = aidNear(p.s, p.d)
-      if (aid && Math.abs(p.d - aid.d) < 2.3 && sips < 2 && sipWait < 0) { sips++; sipWait = 2; body.recover(SIP); sound.water(); hud.pop(`喝到水了，體力 +${SIP}`, 1.6) }
+      if (aid && Math.abs(p.d - aid.d) < 2.3 && sips < 2 && sipWait < 0) { sips++; sipWait = 2; cup.take(Math.sign(aid.d)); body.recover(SIP); sound.water(); hud.pop(`喝到水了，體力 +${SIP}`, 1.6) }
       const next = AID.filter(a => p.s > a.from - 40 && s0 <= a.from - 40); if (next.length) { sips = 0; hud.pop(next.length > 1 ? '前方補給站，兩側都有' : `前方補給站，靠${next[0].d > 0 ? '右' : '左'}側跑`, 3) }
       clapWait -= dt
       if (p.d ** 2 > 0 && clapWait < 0 && p.v > 1 && world.handAt(p.s, p.d)) { clapWait = 1.5; body.recover(0.3); sound.clap(); heat = Math.min(1.4, heat + 0.2); hud.pop('擊掌！', 0.9) }
@@ -271,6 +272,7 @@ function fillPeople() {
     const q = place(a.s, a.d); pose.x = q.x; pose.z = q.z; pose.y = q.y; pose.heading = q.heading - (a.v > 0.5 ? Math.atan2(a.vd, a.v) * 0.7 : 0)
     pose.phase = a.phase; pose.run = a.run; pose.lean = a.vd * 0.03 * a.run; pose.cheer = 0; pose.fade = 1
     if (mode === 'done' && i === 0) pose.cheer = doneFor < 3.5 ? 1 : 0
+    if (!i && cup.lift) pose.cheer = cup.lift * 0.5
     if (i && looks[i].seed > 0.35) pose.cheer = Math.abs(a.s - FINISH_S - 2) < 7 ? 1 : Math.abs(sinceGun) < 3.5 ? Math.min(1, 3.5 - Math.abs(sinceGun)) : 0 // hands up for the gun and the line
     // Runners between the camera and the player turn see-through
     if (i && mode !== 'done' && !snap && (chasing || sinceGun > -3)) {
@@ -281,7 +283,8 @@ function fillPeople() {
       const cx = p0.x - camera.position.x, cz = p0.z - camera.position.z, ax = q.x - camera.position.x, az = q.z - camera.position.z, l = Math.hypot(cx, cz), along = (ax * cx + az * cz) / l
       if (along > -0.5 && along < l - 0.3 && Math.abs(ax * cz - az * cx) / l < 0.9) return
     }
-    const guise = eggs.lookFor(a), dress = guise ?? looks[i]; if (guise) pose.cheer = 1; people.add(a.s > FINISH_S + 11 ? wrapped(dress) : dress, pose)
+    const guise = eggs.lookFor(a), dress = guise ?? (!i && cup.lift ? { ...looks[0], seed: 0.01 } : looks[i]); // that seed lifts only the left arm
+    if (guise) pose.cheer = 1; people.add(a.s > FINISH_S + 11 ? wrapped(dress) : dress, pose)
     if (a.pacer) for (let k = 0; k < 3; k++) {
       const sway = Math.sin(time * 1.7 + k * 2 + pacer) * 0.09; balloon.set(q.x + (k - 1) * 0.27 + sway, q.y + 2.3 + (k === 1 ? 0.3 : 0) + Math.abs(Math.sin(a.phase)) * 0.05 * a.run, q.z + sway + (k === 1 ? 0.16 : 0))
       const size = THREE.MathUtils.smoothstep(balloon.distanceTo(camera.position), 1, 2.6); M.makeScale(size, size, size).setPosition(balloon) // gone before one can fill the screen
@@ -289,7 +292,7 @@ function fillPeople() {
     }
   })
   balloons.count = pacer * 3; balloons.instanceMatrix.needsUpdate = true
-  eggs.draw(people, crowd, time); squads.draw(people, p.s, time); staff.draw(people, p.s, p.d, time); clock.update(raceClock, p.s); bubble()
+  eggs.draw(people, crowd, time); squads.draw(people, p.s, time); staff.draw(people, p.s, p.d, time); cup.draw(p.s, p.d); clock.update(raceClock, p.s); bubble()
   world.drawFans(people, camera.position, Math.max(0, p.s), mode === 'title' ? 0.7 : heat, time)
   people.end()
 }

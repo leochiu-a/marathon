@@ -74,7 +74,7 @@ export class Sound {
     this.out2 = (this.out2 + 1) % 4; if (!this.c || this.out2 % 2 || hard <= 0) return
     const c = this.c, t = c.currentTime, out = this.out2 === 2, dur = out ? 0.42 : 0.3, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain()
     s.buffer = this.noise; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(out ? 1150 : 1500, t); f.frequency.linearRampToValueAtTime(out ? 620 : 2100, t + dur)
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(hard * (out ? 0.6 : 0.36), t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur); s.connect(f).connect(g).connect(this.out); s.start(t, Math.random() * 2, dur)
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(hard * (out ? 1.1 : 0.65), t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur); s.connect(f).connect(g).connect(this.out); s.start(t, Math.random() * 2, dur)
   }
   shutter() { this.burst(4200, 0.04, 0.4, 'bandpass'); setTimeout(() => this.burst(3000, 0.05, 0.3, 'bandpass'), 70) }
   spray() { this.burst(6500, 0.6, 0.3, 'highpass') }
