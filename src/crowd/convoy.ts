@@ -14,7 +14,7 @@ export class Convoy {
   get head() { return this.cars[0] }
   get tail() { return this.cars[this.cars.length - 1] }
   step(dt: number, player: Runner) {
-    const h = this.head, edge = edgeAt(h.s) - 0.2, gap = player.s - h.s
+    const h = this.head, edge = edgeAt(h.s + 4, this.lane) - 0.2, gap = player.s - h.s
     // Pull out early to pass the player, not through them.
     if (gap > -CARS * SPACING && gap < 14 && Math.abs(player.d - this.lane) < 1.35) this.lane = player.d > 0 ? player.d - 1.5 : player.d + 1.5
     this.lane = Math.max(-edge, Math.min(edge, this.lane))

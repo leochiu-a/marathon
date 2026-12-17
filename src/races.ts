@@ -84,8 +84,8 @@ function full(): Race {
     pieces: pen.pieces, marks: m, stages,
     height: [[m.bridge - 48, 0], [m.bridge + 38, 4], [m.bridge + 62, 4], [m.dazhi + 34, 0], [m.viaduct - 6, 0], [m.viaduct + 78, VIADUCT_Y], [m.nangang - 78, VIADUCT_Y], [m.nangang - 4, 0], [m.river - 4, 0], [m.river + 24, 1], [m.floodgate - 16, 1], [m.floodgate + 4, 0]],
     width: [[m.memorial + 20, 7], [m.memorial + 60, 6.6], [m.chongqing + 4, 6.6], [m.chongqing + 18, 5.6], [m.kaidao - 38, 5.6], [m.kaidao - 20, 6.6], [m.zhongshan, 6.6], [m.dazhi, 6.2], [m.viaduct - 24, 6.2], [m.viaduct + 2, 4], [m.viaduct + 70, 4], [m.viaduct + 112, 5.4], [m.nangang - 30, 5.4], [m.nangang + 12, 4.4], [m.river, 4.4], [m.tayou - 10, 4.4], [m.tayou + 18, 6.4], [m.stadium - 12, 6.4], [m.stadium + 12, 4.8]],
-    // As the course video passes them; those by the river are a guess, the video shows none between 27 and 39 km
-    aid: [[m.xinyi + 3, -1], [m.xinyi + 3, 1], [m.zhonghua + 56, 1], [m.zhongshan + 76, 1], [m.dazhi + 184, -1], [m.lequn + 14, -1], [m.tiding + 34, 1], [m.viaduct + 116, -1], [m.viaduct + 302, -1], [m.back + 48, 1], [sOn(stages, 31), 1], [sOn(stages, 34), 1], [m.tayou + 46, 1]],
+    // As the course video passes them; the two by the river as a runner filmed them in the 2025 race
+    aid: [[m.xinyi + 3, -1], [m.xinyi + 3, 1], [m.zhonghua + 56, 1], [m.zhongshan + 76, 1], [m.dazhi + 184, -1], [m.lequn + 14, -1], [m.tiding + 34, 1], [m.viaduct + 116, -1], [m.viaduct + 302, -1], [m.back + 48, 1], [sOn(stages, 30.3), -1], [sOn(stages, 35.5), 1], [m.tayou + 46, 1]],
     cheer: 245,
     eggs: {
       chant: { s: m.zhonghua + 40, d: 8.6, half: 3.5 }, prince: { s: m.zhongshan + 100, d: -8.9, half: 3.5 }, auntie: { s: sOn(stages, 12.15), d: 7.35, half: 3 },

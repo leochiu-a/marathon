@@ -71,6 +71,13 @@ describe('crowd', () => {
     expect(c.player.s).toBeGreaterThan(130)
     expect(paceForSpeed(c.player.v)).toBeLessThan(480)
   })
+  it('sends nobody through the drink tables', () => {
+    for (const race of RACES) { setRace(race); for (const aid of AID.filter((_, i) => i % 3 === 0)) {
+      const c = new Crowd(1000, aid.from - 30, rng(4)); runFor(c, 1, 8)
+      for (let t = 9; t < 14; t++) { runFor(c, t, 1); for (const a of c.runners) if (a.s > aid.from && a.s < aid.to && a.d * aid.d > 0) expect(Math.abs(a.d)).toBeLessThan(Math.abs(aid.d) - 0.3) }
+    } }
+    setRace(RACES[0])
+  })
   it('has tired runners walking late in the race but not early, and nobody walking up to the line', () => {
     const at = (km: number) => { const c = new Crowd(1000, sAtKm(km), rng(6)); runFor(c, 1, 25); return c.runners.filter(a => a.walk > 0 && kmAt(a.s) < RACE.km - 0.8).length / c.runners.length }
     expect(at(15)).toBe(0); expect(at(36)).toBeGreaterThan(0.04); expect(at(36)).toBeLessThan(0.3)

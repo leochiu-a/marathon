@@ -129,13 +129,13 @@ export class Crowd {
           const dir = blockedBy.d > a.d + 0.06 ? -1 : blockedBy.d < a.d - 0.06 ? 1 : a.side
           want += dir * 1.15
         }
-        if (a.walk > 0 && Math.abs(a.d) < edgeAt(a.s) - 1.2) want += (Math.sign(a.d) || a.side) * 0.7 // out of the way
+        if (a.walk > 0 && Math.abs(a.d) < edgeAt(a.s, a.d) - 1.2) want += (Math.sign(a.d) || a.side) * 0.7 // out of the way
         if (head && a.s > head.s - 1 && a.s < head.s + 12 && Math.abs(a.d - head.d) < 1.2) want += (Math.sign(a.d - head.d) || a.side) * 2
-        const aid = a.water && aidNear(a.s, a.d, 45), e = edgeAt(a.s)
+        const aid = a.water && aidNear(a.s, a.d, 45), e = edgeAt(a.s, a.d)
         if (aid) { const k = Math.sign(aid.d); want += k * Math.max(0, Math.abs(aid.d) - 1.6 - k * a.d) * 0.22 }
         else if (Math.abs(a.d) > e - 0.85) want -= Math.sign(a.d) * 0.25
       }
-      const EDGE = edgeAt(a.s)
+      const EDGE = edgeAt(a.s, a.d)
       if (Math.abs(a.d) > EDGE - 0.35 && Math.sign(want) === Math.sign(a.d)) { want *= Math.max(0, (EDGE - Math.abs(a.d)) / 0.35); a.side = -Math.sign(a.d) }
       a.vd += (want - a.vd) * Math.min(1, dt * (isPlayer ? 9 : 4))
       const rate = limit > a.v ? 2.4 : 7
@@ -144,7 +144,7 @@ export class Crowd {
     }
     for (const a of this.runners) {
       a.s += a.v * dt
-      const EDGE = edgeAt(a.s), next = a.d + a.vd * dt * Math.min(1, 0.25 + a.v / 3)
+      const EDGE = edgeAt(a.s, a.d), next = a.d + a.vd * dt * Math.min(1, 0.25 + a.v / 3)
       // Ease in, rather than snap, where the road narrows.
       a.d = Math.abs(next) > EDGE ? next - Math.sign(next) * Math.min(Math.abs(next) - EDGE, 2.4 * dt) : next
       const run = a.walk > 0 || (a !== this.player && a.s > FINISH_S + 8) ? Math.min(0.5, a.v / 3) : Math.min(1, a.v / 2.6)

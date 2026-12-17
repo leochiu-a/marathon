@@ -46,7 +46,8 @@ export function setRace(race: Race) {
   }
   S_MAX = samples[samples.length - 1].s
   RING_S = MARK.ring + (RING_RADIUS * 96 * deg) / 2; ringCentre = place(RING_S, -RING_RADIUS)
-  AID = race.aid.map(([from, side]) => ({ from, to: from + 22, d: side * (halfAt(from + 10) - 0.05) }))
+  // Tables stand out in the road, a lane in from the kerb where there is room, with the crew behind them
+  AID = race.aid.map(([from, side]) => { const half = halfAt(from + 10); return { from, to: from + 22, d: side * (half - 0.05 - (half - 4) * 0.7) } })
 }
 
 export const stageAt = (s: number) => STAGES.findLast(q => s >= q.from) ?? STAGES[0]
@@ -89,8 +90,13 @@ export function clearance(x: number, z: number, from: number, to: number) {
 export const VISUAL_SPEED = 1.75
 export const speedForPace = (secPerKm: number) => (1000 / secPerKm) * VISUAL_SPEED
 export const paceForSpeed = (v: number) => (1000 * VISUAL_SPEED) / Math.max(v, 0.01)
-/** Furthest a runner's centre may stray from the centreline. */
-export const edgeAt = (s: number) => halfAt(s) - 0.55
+export const AID_LEAD = 10, AID_TAIL = 7
+/** Furthest a runner's centre may stray from the centreline, towards the side d is on. Drink tables narrow the road, gradually at either end. */
+export function edgeAt(s: number, d = 0) {
+  const edge = halfAt(s) - 0.55
+  for (const a of AID) if (a.d * d > 0 && s > a.from - AID_LEAD && s < a.to + AID_TAIL) return edge + (Math.abs(a.d) - 0.5 - edge) * Math.min(1, (s - a.from + AID_LEAD) / AID_LEAD, (a.to + AID_TAIL - s) / 2)
+  return edge
+}
 /** Race seconds per real second at s. Keeps clock, pace and distance consistent with each other. */
 export const clockRate = (s: number) => { const q = stageAt(Math.max(0, s)); return (VISUAL_SPEED * (q.km1 - q.km0) * 1000) / (q.to - q.from) }
 
