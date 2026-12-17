@@ -36,6 +36,7 @@ for (let i = 0; i < 9; i++) balloons.setColorAt(i, new THREE.Color([0xff5fa2, 0x
 const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType })
 composer.addPass(new RenderPass(scene, camera))
 const ao = new N8AOPostPass(scene, camera); ao.configuration.aoRadius = 1.6; ao.configuration.distanceFalloff = 1; ao.configuration.intensity = 2.6; ao.configuration.color = new THREE.Color(0x2a1a2e); ao.configuration.halfRes = true; ao.setQualityMode('Medium')
+ao.autoDetectTransparency = false // its extra passes for see-through things walk the whole scene twice a frame, for a few panes and nets
 composer.addPass(ao)
 composer.addPass(new EffectPass(camera, new SMAAEffect(), new BloomEffect({ intensity: 0.55, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, mipmapBlur: true }), new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), new HueSaturationEffect({ saturation: 0.12 }), new VignetteEffect({ darkness: 0.36, offset: 0.28 })))
 const resize = () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); composer.setSize(innerWidth, innerHeight) }

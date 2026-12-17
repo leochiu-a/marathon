@@ -5,24 +5,30 @@ const RED = '#b5221c', BLUE = '#17498f', GREEN = '#176043', WHITE = '#f3f1ea', Y
 
 export const CHONGQING: { left: Lot[]; right: Lot[] } = {
  left: [
-  { w: 8, floors: 7, style: 1, tint: 0xe0c0b4, name: ['巧味牛肉麵', RED, WHITE], up: [['巧味麵食', RED, YELLOW], ['國民補習班', BLUE, WHITE], ['升大學', BLUE, YELLOW]] },
-  { w: 15, floors: 8, style: 2, tint: 0x9fc8ee, front: [0x2763a6, 1], name: ['商務大樓', NAVY, WHITE], up: [['影印', WHITE, BLUE]] },
-  { w: 11, floors: 6, style: 3, tint: 0xffffff, front: [0xd66a9c, 1], name: ['流行服飾', '#d9559a', WHITE], up: [['出租', RED, WHITE], ['美髮', WHITE, '#c43a80']], banner: 'sale' },
-  { w: 10, floors: 5, style: 0, tint: 0xb9b4ab, name: ['文具百貨', RED, WHITE], up: [['參考書', GREEN, WHITE], ['文具', RED, WHITE]], banner: 'pink' },
-  { w: 12, floors: 6, style: 3, tint: 0x8f9090, front: [0x26282b, 1], name: ['商業銀行', BLACK, '#5fb2e8'], up: [], columns: 0x9a9890 },
-  { w: 9, floors: 8, style: 0, tint: 0xdfe3e2, name: ['電腦圖書', WHITE, BLUE], up: [['電腦資訊圖書', WHITE, BLUE], ['考試用書', BLACK, WHITE]] },
-  { w: 12, floors: 7, style: 0, tint: 0xcfcac0, front: [0xb3261e, 2], name: ['鐵板牛排', RED, WHITE], up: [['牛排館', RED, WHITE], ['麵包', RED, YELLOW]] },
-  { w: 10, floors: 7, style: 1, tint: 0xd0a48e, name: ['國學書局', GREEN, WHITE], up: [['國學書局', GREEN, WHITE], ['法律書店', NAVY, WHITE]] },
-  { w: 12, floors: 6, style: 1, tint: 0xc98e72, name: ['茶葉', GREEN, YELLOW], up: [['中醫診所', WHITE, GREEN]] },
-],
+  { w: 10, floors: 8, style: 2, tint: 0x86a6d8, ribs: 0xb9bec4, name: ['商務大樓', NAVY, ORANGE], up: [['升大學', BLUE, YELLOW], ['影印', WHITE, BLUE]] },
+  { w: 9, floors: 4, style: 3, tint: 0xd8ccb4, name: ['信託銀行', '#8a5a1e', YELLOW], up: [['信託銀行', ORANGE, BLACK]] },
+  { w: 6, floors: 5, style: 0, tint: 0x8f8d88, name: ['刻印', WHITE, RED], up: [['篆刻印章', GREEN, WHITE]] },
+  { w: 9, floors: 10, style: 2, tint: 0x2f7fc4, front: [0x2b7ab8, 10], ribs: 0x8f9ca6 }, // wrapped in blue netting
+  { w: 6, floors: 7, style: 1, tint: 0xb89a8c, name: ['文具百貨', RED, WHITE], up: [['平安文具', '#7a1f2e', WHITE], ['參考書', '#7a1f2e', WHITE], ['文具', RED, WHITE]] },
+  { w: 7, floors: 7, style: 0, tint: 0xb9b4ab, name: ['流行服飾', PINK, WHITE], up: [['美髮', WHITE, PINK], ['出租', RED, WHITE]], banner: 'pink', front: [0xd66a9c, 1] },
+  { w: 7, floors: 8, style: 3, tint: 0xf4f2ee, name: ['立即配鏡', WHITE, RED], up: [['國學書局', RED, YELLOW], ['國民補習班', RED, WHITE]], banner: 'sale' },
+  { w: 8, floors: 6, style: 3, tint: 0x7f8482, front: [0x1f3d33, 1], name: ['商業銀行', '#1f3d33', WHITE], up: [['考試用書', BLACK, WHITE]] },
+  { w: 7, floors: 7, style: 0, tint: 0xa8a6a0, name: ['城市銀行', BLUE, WHITE], up: [['電腦資訊圖書', WHITE, BLUE], ['法律書店', NAVY, WHITE]] },
+  { w: 8, floors: 4, style: 3, tint: 0xa9adb2, columns: 0x8c9096, up: [['天一資訊', WHITE, BLUE]] },
+  { w: 7, floors: 6, style: 0, tint: 0xcfc6ae, front: [0xb3261e, 1], name: ['鐵板牛排', RED, WHITE], up: [['牛排館', RED, WHITE], ['麵包', RED, YELLOW]] },
+  { w: 8, floors: 5, style: 1, tint: 0xa87868, front: [0xb3261e, 1], name: ['茶葉', GREEN, YELLOW], up: [['中醫診所', WHITE, GREEN], ['茶莊', BLUE, WHITE]] },
+ ],
  right: [
-  { w: 13, floors: 9, style: 2, tint: 0x6fb59a, front: [0xe6e4da, 2], name: ['日光旅店', NAVY, '#f0c060'], up: [['旅店', NAVY, WHITE], ['咖啡', GREEN, WHITE]], columns: 0x8f9092 },
-  { w: 11, floors: 8, style: 4, tint: 0xe6e0d6, name: ['眼鏡行', WHITE, BLACK], up: [['眼鏡', BLACK, WHITE]], banner: 'portrait' },
-  { w: 9, floors: 6, style: 0, tint: 0xa5a39b, name: ['排骨麵', RED, WHITE], up: [['排骨麵', WHITE, RED], ['國華書局', WHITE, BLACK], ['體育用品', RED, WHITE]] },
-  { w: 8, floors: 7, style: 0, tint: 0xd9d2c4, front: [0x5b3690, 1], name: ['驗光配鏡', PURPLE, WHITE], up: [['當舖', YELLOW, BLACK], ['驗光', PURPLE, YELLOW], ['補習班', RED, WHITE]] },
-  { w: 9, floors: 8, style: 3, tint: 0xcdc6b8, name: ['字畫裱褙', GREEN, WHITE], up: [['天一書局', RED, WHITE]], banner: 'scroll' },
-  { w: 10, floors: 7, style: 1, tint: 0xdcb8a0, front: [0xd8b02c, 1], name: ['青草茶', YELLOW, RED], up: [['停車場', BLUE, WHITE], ['藥局', GREEN, WHITE], ['篆刻印章', RED, WHITE]] },
-],
+  { w: 9, floors: 11, style: 2, tint: 0x6fb59a, front: [0xe6e4da, 2], name: ['日光旅店', '#d9d6cc', '#8a6a2a'], up: [['日光旅店', GREEN, YELLOW]], columns: 0xc9c6bc },
+  { w: 10, floors: 10, style: 3, tint: 0xd0a078, ribs: 0xa8805e, name: ['中央大樓', GREEN, WHITE], columns: 0x6a5244 },
+  { w: 8, floors: 7, style: 2, tint: 0x5a5c60, front: [0x3a3b3e, 2], name: ['眼鏡行', BLACK, WHITE], up: [['眼鏡', RED, WHITE]], banner: 'portrait' },
+  { w: 6, floors: 9, style: 2, tint: 0x4a4d52, name: ['停車場', RED, WHITE], up: [['停車場', RED, WHITE], ['補習班', RED, WHITE]] },
+  { w: 7, floors: 5, style: 0, tint: 0x97948c, name: ['排骨麵', RED, WHITE], up: [['湯餃水餃', WHITE, RED], ['國文書局', WHITE, BLACK], ['體育用品', TEAL, WHITE]] },
+  { w: 7, floors: 6, style: 0, tint: 0xaba79e, front: [0x5b3690, 1], name: ['便利商店', WHITE, GREEN], up: [['驗光配鏡', PURPLE, YELLOW], ['當舖', YELLOW, BLACK]] },
+  { w: 8, floors: 5, style: 3, tint: 0xdcdcd8, columns: 0xe6e6e2, name: ['字畫裱褙', BLACK, WHITE], up: [['天天書局', NAVY, WHITE]], banner: 'scroll' },
+  { w: 7, floors: 6, style: 0, tint: 0x9d9a92, name: ['藥妝', GREEN, WHITE], up: [['自助餐', BLACK, WHITE], ['體育用品', WHITE, BLUE]] },
+  { w: 7, floors: 5, style: 1, tint: 0xc8a898, front: [0xd8b02c, 1], name: ['青草茶', YELLOW, BLUE], up: [['藥局', GREEN, WHITE], ['美語', RED, WHITE]] },
+ ],
 }
 
 export const NANJING: { left: Lot[]; right: Lot[] } = {
@@ -47,7 +53,7 @@ export const NANJING: { left: Lot[]; right: Lot[] } = {
  ],
  right: [
   { w: 15, floors: 13, style: 1, tint: 0xffb595, name: ['診所', WHITE, GREEN], up: [['小兒科', WHITE, GREEN], ['補習班', BLUE, WHITE]] },
-  { w: 13, floors: 14, style: 4, tint: 0xd9dde0, name: ['合作銀行', GREEN, WHITE], up: [['合作銀行', GREEN, WHITE]] },
+  { w: 13, floors: 14, style: 4, tint: 0xd9dde0, name: ['城市銀行', GREEN, WHITE], up: [['城市銀行', GREEN, WHITE]] },
   { w: 14, floors: 12, style: 3, tint: 0xffffff, name: ['汽車百貨', RED, WHITE], up: [['汽車百貨', RED, WHITE], ['輪胎', YELLOW, BLACK]] },
   { w: 12, floors: 10, style: 2, tint: 0xb5c8d4, name: ['電信門市', BLUE, WHITE], up: [['電信', BLUE, WHITE]] },
   { w: 15, floors: 12, style: 1, tint: 0xf4c0a0, name: ['早午餐', ORANGE, WHITE], up: [['早午餐', ORANGE, WHITE], ['美語', RED, WHITE]] },
@@ -88,18 +94,20 @@ export const ZHONGSHAN: { left: Lot[]; right: Lot[] } = {
 
 /** Only the right-hand side: on the left a wooded strip and the opposite lanes lie between. */
 export const ZHONGHUA: Lot[] = [
-  { w: 12, floors: 6, style: 0, tint: 0xe0dcd2, name: ['牙醫診所', TEAL, WHITE], up: [['牙醫', TEAL, WHITE], ['中醫', GREEN, WHITE]] },
-  { w: 15, floors: 14, style: 2, tint: 0x8fd0c4, ribs: 0xcfe0dc },
-  { w: 17, floors: 8, style: 3, tint: 0xfff6e2, ribs: 0xe6dcc6, name: ['百貨公司', '#efe9dc', '#7a5a2c'] },
-  { w: 14, floors: 12, style: 2, tint: 0x9aaab4, round: true },
-  { w: 13, floors: 7, style: 2, tint: 0x3c444c, front: [0x17181b, 2], name: ['影城', BLACK, WHITE], banner: 'pink' },
-  { w: 12, floors: 9, style: 4, tint: 0xc8c6c0, name: ['鐘錶行', NAVY, YELLOW], up: [['鐘錶', NAVY, YELLOW], ['皮鞋', RED, WHITE]] },
+  { w: 12, floors: 7, style: 3, tint: 0xeceae4, columns: 0xe4e2da, name: ['牙醫診所', TEAL, WHITE] },
+  { w: 10, floors: 5, style: 1, tint: 0xc4a090, name: ['皮鞋', RED, WHITE], up: [['皮鞋', RED, WHITE]] },
+  { w: 15, floors: 15, style: 2, tint: 0x9fd0d4, round: true },
+  { w: 12, floors: 9, style: 3, tint: 0xfff6e2, ribs: 0xe6dcc6, name: ['百貨公司', '#efe9dc', '#7a5a2c'] },
+  { w: 13, floors: 12, style: 2, tint: 0x9aaab4, columns: 0x2c2f33, banner: 'portrait', name: ['影城', BLACK, WHITE] },
+  { w: 12, floors: 8, style: 3, tint: 0xf2f1ec, ribs: 0xffffff },
+  { w: 12, floors: 5, style: 4, tint: 0x8f9294, front: [0x4a4e50, 2], name: ['鐘錶行', NAVY, YELLOW], up: [['鐘錶', NAVY, YELLOW]] },
 ]
 
-/** 忠孝西路: the stone post office, then offices over a grey stone base. */
+/** 忠孝西路: the old stone post office, then a grey stone arcade stacked with cram-school signs and a tower over it. */
 export const ZHONGXIAO: Lot[] = [
-  { w: 18, floors: 4, style: 4, tint: 0xb3a88e },
-  { w: 16, floors: 13, style: 4, tint: 0xb9b6ae, front: [0x77736a, 2], name: ['補習班大樓', '#77736a', WHITE], up: [['升學補習', RED, WHITE], ['公職', BLUE, WHITE], ['留學', NAVY, WHITE]] },
+  { w: 16, floors: 3, style: 4, tint: 0xa08c70, ribs: 0x8c7a62, columns: 0x8c7a62 },
+  { w: 13, floors: 6, style: 4, tint: 0xb9b6ae, front: [0x77736a, 3], name: ['補習班大樓', '#77736a', WHITE], up: [['升學補習', RED, WHITE], ['公職考試', BLUE, WHITE], ['留學美語', NAVY, YELLOW], ['數位科技', TEAL, WHITE]], columns: 0x77736a },
+  { w: 13, floors: 17, style: 4, tint: 0x8f969c, ribs: 0x6f767c, name: ['聯合診所', WHITE, RED], up: [['診所', WHITE, BLUE], ['牙科', TEAL, WHITE]] },
 ]
 
 /** 明水路, left: old walk-ups by the bridge, then flats in brown-pink tile round an orange warehouse. */
@@ -126,3 +134,10 @@ export const TAYOU: { left: Lot[]; right: Lot[] } = {
     { w: 15, floors: 12, style: 4, tint: 0xe8e4d8 },
   ],
 }
+
+/** The last of 塔悠路, right: old walk-ups behind iron grilles, close to the kerb. */
+export const TAYOU_END: Lot[] = [
+  { w: 12, floors: 7, style: 1, tint: 0xd8a89c, name: ['診所', WHITE, GREEN], up: [['診所', WHITE, GREEN]] },
+  { w: 12, floors: 4, style: 0, tint: 0x9c968a, name: ['水電行', YELLOW, RED], up: [['水電', BLUE, WHITE]] },
+  { w: 12, floors: 4, style: 0, tint: 0x8c877e, name: ['自助餐', RED, YELLOW], up: [['自助餐', RED, YELLOW]] },
+]

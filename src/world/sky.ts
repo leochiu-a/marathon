@@ -54,7 +54,7 @@ export function sky(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
       day = t; mat.uniforms.uDay.value = t
       SUN.copy(DAWN.sun).lerp(DAY.sun, t).normalize(); HAZE.copy(DAWN.haze).lerp(DAY.haze, t); fog.color.copy(HAZE); fog.far = 700 + 350 * t; fog.near = 60 + 50 * t
       sun.color.copy(DAWN.light).lerp(DAY.light, t); sun.intensity = 2.6 + 0.6 * t; scene.environmentIntensity = 0.72 - 0.37 * t; fill.intensity = 1.15 + 0.75 * t; fill.color.copy(DAWN.above).lerp(DAY.above, t); fill.groundColor.copy(DAWN.below).lerp(DAY.below, t)
-      asphalt.color.setScalar(1 - 0.26 * t) // a camera exposing for a bright sky renders the road darker
+      asphalt.color.setScalar(1.75 - 1.01 * t) // a camera exposing for a bright sky renders the road darker
       if (Math.abs(t - lit) > 0.06) { lit = t; relight() }
     },
     /** Keeps the crisp shadow area around the action, snapped to texels so edges don't shimmer. */

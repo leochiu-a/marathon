@@ -58,43 +58,47 @@ function leafBall(r: Rng, centre: THREE.Vector3, rad: THREE.Vector3, count: numb
   return g
 }
 
-function camphor(seed: number) {
-  const r = rng(seed), parts: THREE.BufferGeometry[] = [], bark = (_x: number, y: number) => y > 4 ? 0x3a3029 : 0x40362e
-  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), lean = V(r.range(-0.5, 0.5), 3.4, r.range(-0.5, 0.5)), mid = V(0, 6.8, 0)
-  const wood = [tube(V(0, 0, 0), V(0.04, 0.7, 0), 0.46, 0.3, 9), tube(V(0.04, 0.7, 0), lean, 0.3, 0.23, 9)]
-  const shades = [0x445a37, 0x4f673f, 0x3a4e32, 0x5f7548, 0x33462d, 0x697b4d]
-  const n = 10
-  for (let i = 0; i <= n; i++) {
-    // A spreading crown: a ring low down, a smaller one above, one on top
-    const top = i === n, up = i > 6, a = i * (up ? 2.1 : 0.898) + r.range(-0.25, 0.25), out = top ? 0.3 : up ? r.range(1.2, 1.9) : r.range(2.5, 3.5), y = top ? 9.6 : up ? r.range(8, 8.9) : r.range(5.7, 7.4), c = V(Math.cos(a) * out, y, Math.sin(a) * out)
-    if (!up || top) { const knee = lean.clone().lerp(c, 0.5).add(V(r.range(-0.4, 0.4), r.range(0, 0.5), r.range(-0.4, 0.4))); wood.push(tube(lean, knee, 0.17, 0.11, 6), tube(knee, c, 0.11, 0.04, 5)) }
-    const rad = V(r.range(1.5, 2.05), r.range(0.95, 1.3), r.range(1.5, 2.05))
-    const core = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(); core.deleteAttribute('uv'); core.scale(rad.x * 0.86, rad.y * 0.84, rad.z * 0.86).translate(c.x, c.y, c.z)
-    parts.push(paint(core, () => 0x2c4023), leafBall(r, c, rad, 340, 0.165, shades, mid))
+/** Where the detail of a planting drops: metres from the camera to the middle of its 90 m chunk. */
+const FAR = 120
+/** A street tree as they grow in Taipei: dark sinuous stems forking low, and a high loose crown with sky showing through it. */
+function camphor(seed: number, near: boolean) {
+  const r = rng(seed), leaf = rng(seed + 50), parts: THREE.BufferGeometry[] = [], wood: THREE.BufferGeometry[] = [], V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), mid = V(0, 7.6, 0)
+  const shades = [0x41563a, 0x4b6140, 0x384b32, 0x5a6f48, 0x31432d, 0x66774e], sides = near ? 7 : 4
+  const clump = (c: THREE.Vector3, x: number, y: number) => {
+    const rad = V(x, y, x * r.range(0.85, 1.15)), core = new THREE.IcosahedronGeometry(1, near ? 1 : 0).toNonIndexed(); core.deleteAttribute('uv'); core.scale(rad.x * 0.74, rad.y * 0.7, rad.z * 0.74).translate(c.x, c.y, c.z)
+    parts.push(paint(core, () => 0x293a22), leafBall(leaf, c, rad, near ? 120 : 26, near ? 0.25 : 0.56, shades, mid))
   }
-  for (const w of wood) { w.deleteAttribute('uv'); parts.push(paint(w, bark)) }
+  const fork = V(r.range(-0.15, 0.15), r.range(1.5, 2.6), r.range(-0.15, 0.15)), stems = 3; wood.push(tube(V(0, 0, 0), V(0, 0.5, 0), 0.42, 0.28, sides), tube(V(0, 0.5, 0), fork, 0.28, 0.23, sides))
+  for (let i = 0; i < stems; i++) {
+    const a = i * 2.1 + r.range(-0.4, 0.4), out = (u: number, y: number, turn = 0) => V(Math.cos(a + turn) * u, y, Math.sin(a + turn) * u)
+    const knee = out(r.range(0.5, 0.9), r.range(3.6, 4.4), r.range(-0.5, 0.5)), top = out(r.range(1, 1.5), r.range(6, 7.1), r.range(-0.5, 0.5)); wood.push(tube(fork, knee, 0.18, 0.14, sides), tube(knee, top, 0.14, 0.09, sides))
+    for (const [from, u, y, turn, size] of [[knee, 3.1, 6.2, -0.5, 1.45], [top, 3, 7.7, 0.55, 1.6], [top, 1.5, 9.3, -0.3, 1.65], [top, 0.8, 10.9, 1.2, 1.3]] as const) {
+      const c = out(u + r.range(-0.45, 0.45), y + r.range(-0.5, 0.5), turn + r.range(-0.25, 0.25)); wood.push(tube(from, c, 0.085, 0.03, near ? 5 : 3)); clump(c, size * r.range(0.85, 1.15), size * r.range(0.56, 0.74))
+    }
+  }
+  for (const w of wood) { w.deleteAttribute('uv'); parts.push(paint(w, () => 0x352d27)) }
   return mergeGeometries(parts)
 }
 
-function palm(seed: number) {
+function palm(seed: number, near: boolean) {
   const r = rng(seed), parts: THREE.BufferGeometry[] = [], H = 13.4
   const prof = [[0, 0.42], [0.4, 0.31], [3, 0.27], [7, 0.29], [10.5, 0.23], [H, 0.17]]
-  const trunk = new THREE.LatheGeometry(prof.map(([y, x]) => new THREE.Vector2(x, y)), 10).toNonIndexed()
-  const shaft = new THREE.LatheGeometry([[H, 0.2], [H + 0.5, 0.21], [H + 1.35, 0.1]].map(([y, x]) => new THREE.Vector2(x, y)), 10).toNonIndexed()
+  const trunk = new THREE.LatheGeometry(prof.map(([y, x]) => new THREE.Vector2(x, y)), near ? 10 : 5).toNonIndexed()
+  const shaft = new THREE.LatheGeometry([[H, 0.2], [H + 0.5, 0.21], [H + 1.35, 0.1]].map(([y, x]) => new THREE.Vector2(x, y)), near ? 10 : 5).toNonIndexed()
   for (const [g, c] of [[trunk, 0x7d766d], [shaft, 0x5f7d40]] as const) { g.deleteAttribute('uv'); parts.push(paint(g, (_x, y) => y < H - 0.1 && Math.floor(y * 2.4) % 2 ? 0x6f685f : c)) }
   const pos: number[] = [], nor: number[] = [], col: number[] = []
   for (let f = 0; f < 15; f++) {
     const a = f * 2.4 + r.range(-0.2, 0.2), rise = r.range(0.35, 1.25), L = r.range(2.9, 3.7), dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), side = new THREE.Vector3(-dir.z, 0, dir.x)
     const spine = (t: number) => new THREE.Vector3(0, H + 1.2, 0).addScaledVector(dir, L * (t - 0.12 * t * t)).add(new THREE.Vector3(0, L * (rise * t - (0.55 + rise * 0.62) * t * t), 0))
-    const N = 17
+    const N = near ? 17 : 7
     for (let i = 1; i <= N; i++) for (const k of [-1, 1]) {
-      const t = i / N, p = spine(t), q = spine(Math.min(1, t + 0.04)), len = (0.85 * Math.sin(Math.PI * (0.12 + 0.82 * t)) + 0.1)
+      const t = i / N, p = spine(t), q = spine(Math.min(1, t + 0.68 / N)), len = (0.85 * Math.sin(Math.PI * (0.12 + 0.82 * t)) + 0.1)
       const tip = p.clone().addScaledVector(side, k * len * 0.86).addScaledVector(dir, len * 0.42).add(new THREE.Vector3(0, -len * 0.42, 0))
       tmp.set(r.pick([0x44662f, 0x3a5a2b, 0x577a3a])).multiplyScalar(0.8 + 0.35 * rise)
       const up = new THREE.Vector3(dir.x * 0.3 + side.x * k * 0.4, 0.85, dir.z * 0.3 + side.z * k * 0.4).normalize()
       for (const w of [p, q, tip]) { pos.push(w.x, w.y, w.z); nor.push(up.x, up.y, up.z); col.push(tmp.r, tmp.g, tmp.b) }
     }
-    for (let i = 0; i < 6; i++) { const g = tube(spine(i / 6), spine((i + 1) / 6), 0.035, 0.028, 4); g.deleteAttribute('uv'); parts.push(paint(g, () => 0x55703a)) }
+    if (near) for (let i = 0; i < 6; i++) { const g = tube(spine(i / 6), spine((i + 1) / 6), 0.035, 0.028, 4); g.deleteAttribute('uv'); parts.push(paint(g, () => 0x55703a)) }
   }
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
@@ -102,35 +106,43 @@ function palm(seed: number) {
   return mergeGeometries(parts)
 }
 /** Clipped hedge, 2.4 m long along Z. */
-function hedge() {
+function hedge(near: boolean) {
   const r = rng(78), c = new THREE.Vector3(0, 0.45, 0), rad = new THREE.Vector3(0.48, 0.5, 1.3)
   const core = new THREE.BoxGeometry(0.72, 0.78, 2.45).toNonIndexed(); core.deleteAttribute('uv'); core.translate(0, 0.4, 0)
-  return mergeGeometries([paint(core, () => 0x26391f), leafBall(r, c, rad, 230, 0.11, [0x3f6030, 0x35532a, 0x4d7038, 0x5b7d3f], new THREE.Vector3(0, -0.4, 0))])
+  return mergeGeometries([paint(core, () => 0x26391f), leafBall(r, c, rad, near ? 230 : 50, near ? 0.11 : 0.22, [0x3f6030, 0x35532a, 0x4d7038, 0x5b7d3f], new THREE.Vector3(0, -0.4, 0))])
 }
-function shrub() {
+function shrub(near: boolean, shades = [0x44672f, 0x3a5a2a, 0x567a3a, 0x64863f]) {
   const r = rng(77), c = new THREE.Vector3(0, 0.3, 0), rad = new THREE.Vector3(0.75, 0.5, 0.75)
-  const core = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(); core.deleteAttribute('uv'); core.scale(0.6, 0.4, 0.6).translate(0, 0.28, 0)
-  return mergeGeometries([paint(core, () => 0x26391f), leafBall(r, c, rad, 130, 0.12, [0x44672f, 0x3a5a2a, 0x567a3a, 0x64863f], new THREE.Vector3(0, 0, 0))])
+  const core = new THREE.IcosahedronGeometry(1, near ? 1 : 0).toNonIndexed(); core.deleteAttribute('uv'); core.scale(0.6, 0.4, 0.6).translate(0, 0.28, 0)
+  return mergeGeometries([paint(core, () => 0x26391f), leafBall(r, c, rad, near ? 130 : 34, near ? 0.12 : 0.22, shades, new THREE.Vector3(0, 0, 0))])
 }
 
 interface Spot { x: number; y: number; z: number; k: number; turn?: number }
-let shapes: { camphor: THREE.BufferGeometry[]; palm: THREE.BufferGeometry[]; shrub: THREE.BufferGeometry[]; hedge: THREE.BufferGeometry[]; m: THREE.Material; d: THREE.Material } | null = null
+type Kind = 'camphor' | 'palm' | 'shrub' | 'hedge' | 'flower'
+/** Every shape twice: up close, then as seen from afar. */
+type Pair = [near: THREE.BufferGeometry, far: THREE.BufferGeometry]
+let shapes: (Record<Kind, Pair[]> & { m: THREE.Material; d: THREE.Material }) | null = null
+const pair = (f: (near: boolean) => THREE.BufferGeometry): Pair => [f(true), f(false)]
 
 /** Collects planting positions, then draws them instanced in chunks so off-screen trees are culled. */
 export class Grove {
-  private spots = { camphor: [[], [], []] as Spot[][], palm: [[], []] as Spot[][], shrub: [[]] as Spot[][], hedge: [[]] as Spot[][] }
+  private spots = { camphor: [[], [], []] as Spot[][], palm: [[], []] as Spot[][], shrub: [[]] as Spot[][], flower: [[]] as Spot[][], hedge: [[]] as Spot[][] }
   constructor(private r: Rng) {}
-  add(kind: 'camphor' | 'palm' | 'shrub' | 'hedge', p: { x: number; y?: number; z: number }, k = 1, y = 0, turn?: number) { this.r.pick(this.spots[kind]).push({ x: p.x, y: (p.y ?? 0) + y, z: p.z, k, turn }) }
+  add(kind: Kind, p: { x: number; y?: number; z: number }, k = 1, y = 0, turn?: number) { this.r.pick(this.spots[kind]).push({ x: p.x, y: (p.y ?? 0) + y, z: p.z, k, turn }) }
   build() {
     const { m, d } = foliage(), r = this.r, group = new THREE.Group(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0)
-    shapes ??= { camphor: [100, 101, 102].map(camphor), palm: [200, 201].map(palm), shrub: [shrub()], hedge: [hedge()], m, d }
-    for (const kind of ['camphor', 'palm', 'shrub', 'hedge'] as const) this.spots[kind].forEach((l, i) => {
+    shapes ??= { camphor: [100, 101, 102].map(i => pair(n => camphor(i, n))), palm: [200, 201].map(i => pair(n => palm(i, n))), shrub: [pair(n => shrub(n))], flower: [pair(n => shrub(n, [0xa8283a, 0xc23a4a, 0x8f2740, 0x44672f, 0xb5303c]))], hedge: [pair(hedge)], m, d }
+    for (const kind of ['camphor', 'palm', 'shrub', 'hedge', 'flower'] as const) this.spots[kind].forEach((l, i) => {
       const chunks = new Map<string, Spot[]>()
       for (const p of l) { const c = `${Math.floor(p.x / 90)},${Math.floor(p.z / 90)}`, q = chunks.get(c); q ? q.push(p) : chunks.set(c, [p]) }
       for (const c of chunks.values()) {
-        const mesh = new THREE.InstancedMesh(shapes![kind][i], shapes!.m, c.length); mesh.customDepthMaterial = shapes!.d; mesh.castShadow = kind === 'camphor' || kind === 'palm'; mesh.receiveShadow = true
-        c.forEach((p, j) => mesh.setMatrixAt(j, M.compose(new THREE.Vector3(p.x, p.y, p.z), Q.setFromAxisAngle(up, p.turn ?? r.range(0, 6.28)), new THREE.Vector3(p.k, p.k * r.range(0.94, 1.08), p.k))))
-        mesh.computeBoundingSphere(); group.add(mesh)
+        const lod = new THREE.LOD(), mid = c.reduce((v, p) => v.add(new THREE.Vector3(p.x, p.y, p.z)), new THREE.Vector3()).divideScalar(c.length); lod.position.copy(mid)
+        const spots = c.map(p => M.clone().compose(new THREE.Vector3(p.x, p.y, p.z).sub(mid), Q.setFromAxisAngle(up, p.turn ?? r.range(0, 6.28)), new THREE.Vector3(p.k, p.k * r.range(0.94, 1.08), p.k)))
+        shapes![kind][i].forEach((shape, far) => {
+          const mesh = new THREE.InstancedMesh(shape, shapes!.m, c.length); mesh.customDepthMaterial = shapes!.d; mesh.castShadow = kind === 'camphor' || kind === 'palm'; mesh.receiveShadow = true
+          spots.forEach((s, j) => mesh.setMatrixAt(j, s)); mesh.computeBoundingSphere(); lod.addLevel(mesh, far * FAR)
+        })
+        group.add(lod)
       }
     })
     return group
@@ -146,7 +158,7 @@ export function renaiTrees() {
       // Royal palms line both sides at either end; between them camphors take over the right-hand strip.
       const shade = k > 0 && s > 70 && s < 372
       g.add(shade ? 'camphor' : 'palm', place(s + r.range(-0.4, 0.4), k * 11.3), shade ? r.range(1.12, 1.32) : r.range(0.94, 1.1)); if (!shade) g.add('palm', place(s + 3.1, k * (11.3 + r.range(-0.15, 0.15))), r.range(0.9, 1.08))
-      g.add('camphor', place(s + 3, k * 20.4), r.range(1, 1.25))
+      if (k > 0 || s < 552) g.add('camphor', place(s + 3, k * 20.4), s > 285 && s < 445 ? r.range(1.35, 1.6) : r.range(1, 1.25))
     }
   }
   for (let s = 10; s < 588; s += 2.35) for (const k of [-1, 1]) if (inMedian(s - 1) && inMedian(s + 1)) { const p = place(s, k * 10.15); g.add('hedge', p, r.range(0.95, 1.1), 0.14, p.heading) }

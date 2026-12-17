@@ -139,6 +139,14 @@ export function deck(q: Site, s0: number, s1: number, d0: number, d1: number, y:
   if (o.gap !== 0) for (let s = s0 + 5; s < s1; s += o.gap ?? 24) { const p = place(s, mid), m = at(p.x, 0, p.z, p.heading); o.round ? q.casting.add(solid, new THREE.CylinderGeometry(1.2, 1.2, y - 1.8, 20).translate(0, (y - 1.8) / 2, 0), m, pier) : q.casting.box(solid, m, 2.4, y - 1.8, 2, 0, (y - 1.8) / 2, 0, pier); q.casting.box(solid, m, w * 0.85, 1.1, 2.3, 0, y - 2, 0, pier); q.reserve(p.x, p.z, w / 2 + 1, w / 2 + 1) }
 }
 
+/** A solid concrete ramp beside the road, coming down from height y at s0 to the ground at s1. */
+export function ramp(q: Site, s0: number, s1: number, d0: number, d1: number, y: number) {
+  const fall = (g: THREE.BufferGeometry, rows: (u: number) => [number, number]) => { const p = g.attributes.position, n = p.count / 2; for (let i = 0; i < n; i++) { const [a, c] = rows(i / (n - 1)); p.setY(i * 2, a); p.setY(i * 2 + 1, c) } g.computeVertexNormals(); return g }, h = (u: number) => y * (1 - u)
+  for (const d of [d0, d1]) { const g = fall(band(s0, s1, d, 0, d, y, 40), u => [0, h(u) + 1.1]), t = g.attributes.uv; for (let i = 0; i < t.count; i++) t.setY(i, i % 2); q.still.add(WALLS.concrete, g, null, 0xe4e1d8) }
+  q.still.add(both, fall(band(s0, s1, d0, 0, d1, 0), u => [h(u), h(u)]), null, 0x77766f)
+  const p = place((s0 + s1) / 2, (d0 + d1) / 2), along = Math.abs(Math.sin(p.heading)) > 0.7, L = (s1 - s0) / 2, W = Math.abs(d1 - d0) / 2; q.reserve(p.x, p.z, along ? L : W, along ? W : L)
+}
+
 /** The oval tower with a dark woven shell. */
 export function ovalTower(q: Site, s: number, d: number) {
   const p = place(s, d), m = at(p.x, 0, p.z, p.heading), g = new THREE.SphereGeometry(1, 40, 28), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 8, u.getY(i) * 5)
