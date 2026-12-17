@@ -24,7 +24,7 @@ import { scrap, World } from './world/world'
 
 const FIELD = 1000, PLAYER_START = -24, COUNTDOWN = 7, SIP = 2 // SIP: stamina per cup
 
-const renderer = new THREE.WebGLRenderer({ canvas: $('view') as HTMLCanvasElement, antialias: false, powerPreference: 'high-performance', stencil: false })
+const renderer = new THREE.WebGLRenderer({ canvas: $('view') as HTMLCanvasElement, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false }) // only the composer draws to the canvas, and it brings its own depth
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
 const resolution = new Resolution(Math.min(devicePixelRatio, QUALITY.pixels), QUALITY.leastPixels, dpr => { renderer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight) })
 renderer.setPixelRatio(resolution.now)
@@ -40,7 +40,7 @@ const balloons = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 18, 14).
 balloons.castShadow = true; balloons.frustumCulled = false; scene.add(balloons)
 for (let i = 0; i < 9; i++) balloons.setColorAt(i, new THREE.Color([0xff5fa2, 0xffc45e, 0x27b3ac][i % 3]))
 
-const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: QUALITY.effects ? 0 : 4 })
+const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: QUALITY.effects ? 0 : 2 }) // every sample is held in memory for the whole picture
 composer.addPass(new RenderPass(scene, camera))
 // Contact shading, edge smoothing and glow each read the whole picture several times, which phones cannot afford
 if (QUALITY.effects) {
