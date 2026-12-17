@@ -55,3 +55,20 @@
 | 紀5 | 明顯 | 信義路右側是低矮綠籬，加上間隔很大、樹幹傾斜的老樹 | 等距小圓樹，外緣鋪磚 | [A 1:57–2:12](https://www.youtube.com/watch?v=kVUnZzGX390&t=117s)、N | `stages.ts:122`、`stages.ts:96` | 右側改為稀疏大樹加連續綠籬 | 部分 |
 | 紀6 | 明顯 | 愛國東路右側只有一排修剪過的圓灌木，後面是白牆和開闊天空 | 牆後整排大樹遮住天空 | [A 2:32–2:41](https://www.youtube.com/watch?v=kVUnZzGX390&t=152s)、[B 3:54–4:06](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=234s) | `stages.ts:97` 的 `wood(a0, a1, …)` | 拿掉大部分牆後的樹 | 已修 |
 | 紀7 | 輕微 | 愛國東路尾端的中山南路口非常寬，右前方是紅白花圃和白亭 | 路口偏窄，直接接進樹林 | [A 2:43–2:48](https://www.youtube.com/watch?v=kVUnZzGX390&t=163s)、[E 53:30](https://www.youtube.com/watch?v=l8DRLmNKNYo&t=3210s) | `races.ts` `full()` 裡 `mark('palace')` 前後、`stages.ts:167` | 接縫處加一片路口鋪面，樹往後退 | 未修 |
+
+### 三、北門到總統府（s 974–1545）
+
+做得像的：愛國西路的樹林、小南門在路尾左側（[A 3:10](https://www.youtube.com/watch?v=kVUnZzGX390&t=190s)，位置正確）、中華路左側的公車與植栽、重慶南路的書店招牌、凱道前方景福門與施工大樓。
+
+| 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
+|---|---|---|---|---|---|---|---|
+| 西1 | 錯誤 | 北門在右轉彎的內側（忠孝西路南邊）。中華路盡頭正前方是公車、老公寓和包藍網的高樓 | 北門立在中華路正前方、忠孝西路北邊，又大又橘，最後 100 m 都對著它 | M1、[A 3:47–3:52](https://www.youtube.com/watch?v=kVUnZzGX390&t=227s) | `stages.ts:170` `northGate(q, at(-711, 0, -40, 0))` | 移到轉角內側，約 `(-665, 22)`，要避開店面；原地改成遠處的公車與老公寓。同時縮小、降低橘色 | 未修 |
+| 西2 | 錯誤 | 臺北車站在左前方遠處，低矮，只占畫面寬度約五分之一 | 像一棟大樓，轉過來就占滿前方 | [A 3:54–3:56](https://www.youtube.com/watch?v=kVUnZzGX390&t=234s)、M1 | `stages.ts:172-176` | 高度與寬度大幅縮小，往左後方放 | 已修 |
+| 西3 | 明顯 | 中華路的天橋很薄，淺灰綠色，右側是鋼構樓梯 | 很厚的深綠色箱形梁橫在眼前，還有玻璃圓頂 | [A 3:42–3:46](https://www.youtube.com/watch?v=kVUnZzGX390&t=222s) | `stages.ts:149-150` `zhonghua()` | 梁高減半、改淺灰綠；圓頂換成樓梯 | 未修 |
+| 西4 | 明顯 | 忠孝西路右側依序是老石砌建築、直條招牌大樓、綠玻璃大樓，轉角底部是米色石材 | 一般店面加補習班招牌 | [A 3:53–3:56](https://www.youtube.com/watch?v=kVUnZzGX390&t=233s) | `streets.ts` `ZHONGXIAO`、`stages.ts:153` | 重寫這一小段的店面清單 | 未修 |
+| 西5 | 明顯 | 重慶南路盡頭變開闊：低矮建築、白帳篷、停車場和天空 | 一面大樹牆 | [A 4:14–4:20](https://www.youtube.com/watch?v=kVUnZzGX390&t=254s) | `stages.ts:205` `kaidao()` | 只留轉角一叢，其餘拿掉 | 已修 |
+| 西6 | 明顯 | 凱道約十線道寬，左側樹林、右側樹很遠，中間很空 | 路寬和一般街道相同，兩側有淺色公寓 | [A 4:22–4:33](https://www.youtube.com/watch?v=kVUnZzGX390&t=262s)、[E 1:10:00](https://www.youtube.com/watch?v=l8DRLmNKNYo&t=4200s) | `stages.ts:197` `q.street(...)`、`stages.ts:218` `q.blocks(...)` | 用 `half` 把鋪面加寬到約 18 m，兩側建築後退 | 部分（樹與建築後退，路沒加寬） |
+| 西7 | 明顯 | 中華路右側有兩個弧形玻璃頂捷運出口 | 只在愛國西路有一個 | [A 3:30–3:34](https://www.youtube.com/watch?v=kVUnZzGX390&t=210s)、[A 3:06](https://www.youtube.com/watch?v=kVUnZzGX390&t=186s) | `stages.ts:183` `metro(...)` | 在中華路補兩個 | 已修 |
+| 西8 | 明顯 | 愛國西路和中華路是瘦高樹，樹冠高 | 矮胖樟樹 | [A 2:50–3:22](https://www.youtube.com/watch?v=kVUnZzGX390&t=170s)、[D 12:10](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=730s) | `stages.ts:144`、`stages.ts:179-180`、`stages.ts:188` | 換瘦高樹種 | 已修 |
+| 西9 | 輕微 | 愛國西路中段左側是深色石材建築，右側路口有白色高牆大樓 | 左側只有樹 | [A 2:53–3:00](https://www.youtube.com/watch?v=kVUnZzGX390&t=173s) | `stages.ts:178-179` `palace()` | 左側樹林開一個缺口放石材建築 | 未修 |
+| 西10 | 輕微 | 重慶南路左側三角錐排在車道內 2–3 m，跑者偏右 | 兩側對稱的護欄 | [A 3:58–4:10](https://www.youtube.com/watch?v=kVUnZzGX390&t=238s)、N | `stages.ts:217` `q.fence(...)` | 左側改三角錐並往內移 | 已修 |
