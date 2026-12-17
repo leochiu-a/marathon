@@ -40,7 +40,7 @@
 pnpm install
 pnpm dev         # http://localhost:5199
 pnpm test
-pnpm build       # 輸出單一檔案 dist/index.html
+pnpm build       # 輸出到 dist/，遊戲是單一檔案，聲音另外下載
 ```
 
 推到 `main` 會自動測試、打包並部署到 GitHub Pages。
@@ -58,6 +58,6 @@ pnpm build       # 輸出單一檔案 dist/index.html
 
 程式碼以 [MIT](LICENSE) 授權釋出。
 
-`src/sounds/` 的人群、歡呼和腳步聲剪自 [BigSoundBank](https://bigsoundbank.com)（Joseph Sardin，CC0），踩濕地的聲音剪自 [Freesound 770085](https://freesound.org/s/770085/)（Vrymaa，CC0）。
+`public/sounds/` 的人群、歡呼和腳步聲剪自 [BigSoundBank](https://bigsoundbank.com)（Joseph Sardin，CC0），踩濕地的聲音剪自 [Freesound 770085](https://freesound.org/s/770085/)（Vrymaa，CC0）。
 
 小地圖的路線資料來自 © OpenStreetMap contributors（ODbL），不在 MIT 範圍內。

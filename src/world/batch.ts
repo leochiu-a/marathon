@@ -1,6 +1,9 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
+// Boxes make up most of the city, so they are stamped from one ready-made cube
+const cube = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(), CUBE = { p: cube.attributes.position.array, n: cube.attributes.normal.array, t: cube.attributes.uv.array }
+
 /** Collects static geometry per material and merges it into one mesh each. */
 export class Batch {
   private parts = new Map<THREE.Material, THREE.BufferGeometry[]>()
@@ -15,12 +18,13 @@ export class Batch {
     const l = this.parts.get(mat); l ? l.push(g) : this.parts.set(mat, [g])
   }
   box(mat: THREE.Material, m: THREE.Matrix4, w: number, h: number, d: number, x: number, y: number, z: number, color?: THREE.ColorRepresentation, uv?: number) {
-    const g = new THREE.BoxGeometry(w, h, d)
-    if (uv) {
-      const p = g.attributes.position, n = g.attributes.normal, t = g.attributes.uv
-      for (let i = 0; i < p.count; i++) t.setXY(i, (Math.abs(n.getX(i)) > 0.5 ? p.getZ(i) + d / 2 : p.getX(i) + w / 2) / uv, (p.getY(i) + h / 2) / uv)
+    const g = new THREE.BufferGeometry(), p = new Float32Array(CUBE.p.length), t = new Float32Array(CUBE.t)
+    for (let i = 0, k = 0; i < p.length; i += 3, k += 2) {
+      const X = CUBE.p[i] * w, Y = CUBE.p[i + 1] * h, Z = CUBE.p[i + 2] * d; p[i] = X + x; p[i + 1] = Y + y; p[i + 2] = Z + z
+      if (uv) { t[k] = (Math.abs(CUBE.n[i]) > 0.5 ? Z + d / 2 : X + w / 2) / uv; t[k + 1] = (Y + h / 2) / uv }
     }
-    g.translate(x, y, z); this.add(mat, g, m, color)
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(CUBE.n), 3)); g.setAttribute('uv', new THREE.BufferAttribute(t, 2))
+    this.add(mat, g, m, color)
   }
   build(o: { cast?: boolean; receive?: boolean } = {}) {
     const group = new THREE.Group()
