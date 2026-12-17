@@ -213,19 +213,19 @@ function adapt(ms: number) {
 }
 /** Lays out a race: its course, scenery and surprises, then the title page for it. */
 async function prepare(race: typeof RACE) {
-  const go = $('start') as HTMLButtonElement, tell = async (t: string) => { go.textContent = t; await new Promise(r => setTimeout(r)) }
-  renderer.setAnimationLoop(null); document.body.classList.add('menu'); go.disabled = true
+  const go = $('start') as HTMLButtonElement, rest = () => new Promise(r => setTimeout(r)) // lets the page paint between steps
+  renderer.setAnimationLoop(null); document.body.classList.add('menu', 'loading'); go.disabled = true; go.textContent = '賽道準備中…'
   for (const b of document.querySelectorAll<HTMLButtonElement>('fieldset button')) { b.disabled = true; if (b.parentElement!.id === 'races') b.setAttribute('aria-pressed', String(b.dataset.id === race.id)) }
   setRace(race); hud.load()
   $('when').textContent = `12 月，${race.start}`; $('label').textContent = race.label; $('blurb').textContent = race.blurb; $('rTitle').textContent = `${race.name}完賽，${race.km} 公里`
   $('stages').replaceChildren($('stages').firstElementChild!, ...STAGES.map(q => option(q.name, q.km0 ? `${q.km0}K` : '起點', q.id, () => choose(q))))
   if (world) { scrap(world.group); scrap(eggs.group) }
   world = new World(); eggs = new Eggs(sound, (text, seconds) => hud.pop(text, seconds)); scene.add(world.group, eggs.group)
-  for (const name of world.build()) await tell(`鋪設賽道：${name}`)
-  // Draw every stage once so that shaders and textures are ready before the race reaches them.
-  for (const q of STAGES) { await tell(`試跑：${q.name}`); from = q; reset(); update(0.001); composer.render() }
+  for (const _ of world.build()) await rest()
+  // Draw every stage once so that shaders and textures are ready before the race reaches them. The canvas stays hidden meanwhile.
+  for (const q of STAGES) { await rest(); from = q; reset(); update(0.001); composer.render() }
   for (const b of document.querySelectorAll<HTMLButtonElement>('fieldset button')) b.disabled = false
-  go.disabled = false; choose(STAGES[0]); go.focus(); last = performance.now(); renderer.setAnimationLoop(frame)
+  go.disabled = false; choose(STAGES[0]); go.focus(); update(0.001); composer.render(); await rest(); document.body.classList.remove('loading'); last = performance.now(); renderer.setAnimationLoop(frame)
 }
 let last = 0
 function frame(now: number) {

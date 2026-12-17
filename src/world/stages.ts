@@ -399,28 +399,28 @@ function finale() {
   return q.finish()
 }
 
-export interface Scene { name: string; build: () => Site; /** the stretch of road from which it can be seen */ show: [number, number] }
+export interface Scene { build: () => Site; /** the stretch of road from which it can be seen */ show: [number, number] }
 /** Scenery for the race being run, in course order. */
 export function scenes(): Scene[] {
-  const m = M, opening = { name: '仁愛路', build: renai, show: [-999, m.memorial + 80] as [number, number] }
+  const m = M, opening = { build: renai, show: [-999, m.memorial + 80] as [number, number] }
   return RACE.id === 'half' ? [
     opening,
-    { name: '景福門', build: jingfu, show: [-999, m.zhongshan + 140] },
-    { name: '中正紀念堂', build: memorial, show: [m.memorial - 260, m.zhongshan + 120] },
-    { name: '中山北路', build: zhongshan, show: [m.xinyi, m.dazhi + 160] },
-    { name: '大直河岸', build: dazhi, show: [m.zhongshan + 70, m.tiding + 260] },
-    { name: '麥帥一橋', build: tiding, show: [m.dazhi + 60, m.nanjing + 200] },
-    { name: '南京東路', build: nanjing, show: [m.dazhi + 160, 99999] },
+    { build: jingfu, show: [-999, m.zhongshan + 140] },
+    { build: memorial, show: [m.memorial - 260, m.zhongshan + 120] },
+    { build: zhongshan, show: [m.xinyi, m.dazhi + 160] },
+    { build: dazhi, show: [m.zhongshan + 70, m.tiding + 260] },
+    { build: tiding, show: [m.dazhi + 60, m.nanjing + 200] },
+    { build: nanjing, show: [m.dazhi + 160, 99999] },
   ] : [
     opening,
-    { name: '景福門', build: jingfu, show: [-999, m.memorial + 80] },
-    { name: '中正紀念堂', build: memorial, show: [m.memorial - 260, m.palace + 110] },
-    { name: '北門', build: palace, show: [m.aiguo - 4, m.zhongshan + 110] },
-    { name: '凱達格蘭大道', build: kaidao, show: [m.palace + 112, m.zhongshan + 110] },
-    { name: '中山北路', build: zhongshan, show: [m.kaidao - 30, m.dazhi + 160] },
-    { name: '大直河岸', build: dazhi, show: [m.zhongshan + 70, m.viaduct + 130] },
-    { name: '環東高架', build: viaduct, show: [m.dazhi + 60, m.river + 330] },
-    { name: '河濱公園', build: river, show: [m.viaduct + 180, m.nanjing - 10] },
-    { name: '臺北田徑場', build: finale, show: [m.uturn2 + 20, 99999] },
+    { build: jingfu, show: [-999, m.memorial + 80] },
+    { build: memorial, show: [m.memorial - 260, m.palace + 110] },
+    { build: palace, show: [m.aiguo - 4, m.zhongshan + 110] },
+    { build: kaidao, show: [m.palace + 112, m.zhongshan + 110] },
+    { build: zhongshan, show: [m.kaidao - 30, m.dazhi + 160] },
+    { build: dazhi, show: [m.zhongshan + 70, m.viaduct + 130] },
+    { build: viaduct, show: [m.dazhi + 60, m.river + 330] },
+    { build: river, show: [m.viaduct + 180, m.nanjing - 10] },
+    { build: finale, show: [m.uturn2 + 20, 99999] },
   ]
 }

@@ -28,10 +28,10 @@ export class World {
     const ground = new THREE.Mesh(g, paving); ground.position.set(-200, -0.05, -120); ground.receiveShadow = true
     this.group.add(ground, this.hills.group)
   }
-  /** Builds one stage per step so the page can report progress. */
+  /** Builds one stage per step so the page stays responsive. */
   *build() {
     for (const [i, b] of scenes().entries()) {
-      yield b.name
+      yield
       const site = b.build(); site.group.visible = false
       if (!site.moving.length) site.group.traverse(o => { o.updateMatrix(); o.matrixAutoUpdate = false })
       this.group.add(site.group); this.parts.push({ site, show: b.show, fans: new Spectators(site.fans, 55 + i) })

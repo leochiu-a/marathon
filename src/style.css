@@ -1,7 +1,7 @@
 :root{--ink:#fdf8ef;--deep:#0f2c3a;--teal:#27b3ac;--sun:#ffc45e;--hot:#ff6f4d;--glass:rgba(14,36,50,.62);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink)}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 body{background:#d9a791;overflow:hidden;height:100vh;user-select:none}
-#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;transition:opacity .6s}.loading #view{opacity:0;transition:none}
 #hud b,#clock,#count,dd,h2{font-variant-numeric:tabular-nums}
 #hud section{position:fixed}
 .vitals{left:24px;top:22px;width:232px;background:var(--glass);border-radius:14px;padding:14px 18px 14px}
