@@ -3,10 +3,10 @@ import { AID, clearance, type Frame, frameAt, halfAt, place, taken } from '../co
 import { rng, type Rng } from '../rng'
 import { at, Batch, solid } from './batch'
 import { block, building, CELL, facades, STYLES, TILE } from './kit'
-import { aidStation, barriers, car, CARS, type Hanging, kmBoards, lamp, slogan } from './props'
+import { aidStation, barriers, car, CARS, kmBoards, lamp, type Lamp, slogan } from './props'
 import { bus, busStop, Clutter, stamp } from './street'
 import { asphalt, grass, paint, paving, ribbon } from './road'
-import { Grove } from './trees'
+import { Grove, type Tree } from './trees'
 
 /** A spectator's spot: on the course (s, d) or, for grandstands, anywhere. */
 export interface FanSpot { s: number; x: number; y: number; z: number; heading: number; d: number; keen: number; crew?: boolean }
@@ -126,13 +126,13 @@ export class Site {
       this.reserve(x, z, w / 2, d / 2)
     }
   }
-  trees(kind: 'camphor' | 'palm', s0: number, s1: number, d: number, gap: number, size: [number, number] = [0.85, 1.1], sides = [-1, 1], avoid: number[] = []) {
+  trees(kind: Tree, s0: number, s1: number, d: number, gap: number, size: [number, number] = [0.85, 1.1], sides = [-1, 1], avoid: number[] = []) {
     for (const k of sides) for (let s = s0 + this.r.range(0, 3); s < s1; s += gap) {
       const p = place(s, k * d); if (avoid.some(q => Math.abs(q - s) < 8) || this.blocked(s, k) || taken(s, k * d) || !this.free(p.x, p.z, d - 0.6)) continue
-      this.grove.add(kind, p, this.r.range(...size), 0.1); if (kind === 'camphor' && !this.beds.some(q => q[2] === k && s > q[0] && s < q[1])) this.still.box(solid, at(p.x, p.y, p.z), 1.5, 0.06, 1.5, 0, 0.2, 0, 0x6a5a48)
+      this.grove.add(kind, p, this.r.range(...size), 0.1); if (kind !== 'palm' && !this.beds.some(q => q[2] === k && s > q[0] && s < q[1])) this.still.box(solid, at(p.x, p.y, p.z), 1.5, 0.06, 1.5, 0, 0.2, 0, 0x6a5a48)
     }
   }
-  lamps(s0: number, s1: number, d: number, gap = 26, sides = [-1, 1], hang: Hanging = null) { for (const k of sides) for (let s = s0; s < s1; s += gap) { const p = place(s, k * d); if (this.free(p.x, p.z, d - 0.6)) lamp(this.casting, s, k, d, hang) } }
+  lamps(s0: number, s1: number, d: number, o: { gap?: number; sides?: number[] } & Lamp = {}) { for (const k of o.sides ?? [-1, 1]) for (let s = s0; s < s1; s += o.gap ?? 26) { const p = place(s, k * d); if (this.free(p.x, p.z, d - 0.6)) lamp(this.casting, s, k, d, o) } }
   fence(s0: number, s1: number, share = 0.5, skip: (s: number, k: number) => boolean = () => false, out = 0.55) {
     // Barriers stand in stretches where people gather; traffic cones mark the rest.
     const railed = (s: number, k: number) => Math.abs(Math.sin(Math.floor(s / 30) * 12.9898 + k * 4.1)) * 0.98 < share, skips = skip; skip = (s, k) => skips(s, k) || !railed(s, k)

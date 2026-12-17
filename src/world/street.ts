@@ -75,9 +75,12 @@ export function busStop(still: Batch, casting: Batch, s0: number, s1: number, k:
 }
 /** Metro entrance: a pale rounded shelter with a lit stairwell. */
 export function metro(still: Batch, casting: Batch, s: number, d: number) {
-  const p = place(s, d), m = at(p.x, p.y + 0.17, p.z, p.heading), C = 0xd9d4c4
-  for (const x of [-1.7, 1.7]) { casting.box(solid, m, 0.24, 0.9, 7, x, 0.45, 0, C); still.box(pane, m, 0.06, 1.9, 6.8, x, 1.85, 0, 0xdfe6dc); for (const z of [-3.4, -1.1, 1.1, 3.4]) casting.box(solid, m, 0.22, 3, 0.22, x, 1.5, z, C) }
-  casting.box(solid, m, 3.9, 0.4, 7.3, 0, 3.15, 0, C); still.box(glow, m, 3, 2.4, 0.05, 0, 1.4, 3.2, 0xe6d9a8); still.box(glow, m, 0.9, 0.9, 0.06, -1.1, 2.5, -3.5, 0xe08a2c); still.box(glow, m, 0.9, 0.9, 0.06, 0, 2.5, -3.5, 0x2f6fb0)
+  const p = place(s, d), m = at(p.x, p.y + 0.17, p.z, p.heading), FRAME = 0xdcdad2, L = 8.4
+  /** The cross-section: upright sides whose tops curve over into the roof. */
+  const hood = (w: number, h: number, r: number, depth: number, wall: number) => { const line = (o: THREE.Path, x: number, y: number, c: number) => { o.moveTo(-x, 0); o.lineTo(-x, y - c); o.absarc(-x + c, y - c, c, Math.PI, Math.PI / 2, true); o.lineTo(x - c, y); o.absarc(x - c, y - c, c, Math.PI / 2, 0, true); o.lineTo(x, 0); o.closePath(); return o }, shape = line(new THREE.Shape(), w, h, r) as THREE.Shape; shape.holes.push(line(new THREE.Path(), w - wall, h - wall, r - wall)); return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 10 }) }
+  still.add(pane, hood(1.72, 3.82, 1.1, L, 0.05).translate(0, 0, -L / 2), m, 0xcfe0dc); for (let i = 0; i <= 5; i++) casting.add(solid, hood(1.8, 3.9, 1.16, i % 5 ? 0.14 : 0.42, 0.22).translate(0, 0, -L / 2 + i * (L - 0.42) / 5), m, FRAME)
+  casting.box(solid, m, 2.3, 0.16, L, 0, 3.86, 0, FRAME); for (const x of [-1.76, 1.76]) { casting.box(solid, m, 0.3, 1.1, L, x, 0.55, 0, 0x55595c); casting.box(solid, m, 0.2, 0.1, L, x, 2.5, 0, FRAME) }
+  still.box(glow, m, 3, 2.5, 0.05, 0, 1.35, L / 2 - 0.5, 0xe6d9a8); for (const x of [-0.7, 0.7]) still.box(glow, m, 0.16, 0.06, L - 1, x, 3.5, 0, 0xffe9b8); still.box(glow, m, 0.9, 0.9, 0.06, -0.95, 2.95, -L / 2 - 0.05, 0xe08a2c); still.box(glow, m, 0.9, 0.9, 0.06, 0.15, 2.95, -L / 2 - 0.05, 0x2f6fb0)
 }
 /** The green and red pair of mailboxes. */
 export function mailboxes(b: Batch, s: number, d: number) {

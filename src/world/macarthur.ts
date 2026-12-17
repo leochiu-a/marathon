@@ -91,7 +91,7 @@ export function macarthur(q: Site) {
     for (const y of [30, 36, 42]) for (const k of [-1, 1]) { rod(b, V(0, y, 0), V(0, y + 0.8, k * 6.5), 0.1, grey); rod(b, V(0, y + 2.2, 0), V(0, y + 0.8, k * 6.5), 0.08, grey) }
     q.reserve(p.x, p.z, 6, 6)
   }
-  for (const [a, e] of [[10, 60], [150, 190]]) q.lamps(M.maishuai + a, M.maishuai + e, 8.6, 22, [1], null)
+  for (const [a, e] of [[10, 60], [150, 190]]) q.lamps(M.maishuai + a, M.maishuai + e, 8.6, { gap: 22, sides: [1] })
   for (let u = 8; u < 40; u += 6) { const p = spot(u, r.range(13, 19), 0); q.grove.add('camphor', { x: p.x, z: p.z }, r.range(1, 1.3)) } // trees on the bank, level with the ramp
   const near = spot(-34, -17, 0), far = spot(95, -6, 0); q.reserve(near.x, near.z, 52, 10); q.reserve(far.x, far.z, 100, 18)
 }

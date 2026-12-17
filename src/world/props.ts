@@ -61,14 +61,23 @@ const flag = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8
   g.fillStyle = '#c8202c'; g.fillRect(0, 0, 384, 256); g.fillStyle = '#1b2f7a'; g.fillRect(0, 0, 192, 128); g.translate(96, 64); g.fillStyle = '#fff'
   for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, -50); g.lineTo(10, -28); g.lineTo(-10, -28); g.fill() } g.beginPath(); g.arc(0, 0, 25, 0, 7); g.fill()
 }) })
-export type Hanging = 'pennant' | 'flag' | null
-export function lamp(b: Batch, s: number, k: number, d: number, hang: Hanging = 'pennant') {
-  const p = place(s, k * d), m = at(p.x, p.y + 0.1, p.z, p.heading + (k > 0 ? 0 : Math.PI)), GREY = 0xb4babc
-  b.add(metal, new THREE.CylinderGeometry(0.07, 0.13, 8.4, 8).translate(0, 4.2, 0), m, GREY)
-  b.add(metal, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 8.3, 0), new THREE.Vector3(0.2, 9.5, 0), new THREE.Vector3(2.8, 9.7, 0)), 10, 0.055, 6), m, GREY)
-  b.box(metal, m, 0.95, 0.11, 0.26, 3, 9.7, 0, 0x9aa1a4); b.box(glow, m, 0.7, 0.03, 0.2, 3, 9.63, 0, 0xffe2b0)
-  if (hang === 'pennant') { b.box(solid, m, 0.75, 2.1, 0.03, 0.5, 5.6, 0, [0x0e7c86, 0xb8403a, 0x2b4f8a][Math.abs(Math.round(s / 26)) % 3]); b.box(solid, m, 0.5, 0.5, 0.04, 0.5, 5.9, 0, 0xfaf4e8) }
-  if (hang === 'flag') { const g = new THREE.PlaneGeometry(2.1, 1.4, 6, 1), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const u = q.getX(i) / 2.1 + 0.5; q.setZ(i, Math.sin(u * 5 + s) * 0.12 * u); q.setY(i, q.getY(i) - u * u * 0.35) } if (k < 0) g.rotateY(Math.PI).translate(0, 0, 0); g.computeVertexNormals(); b.add(flag, g.translate(1.15, 6.3, 0), m) }
+export interface Lamp {
+  /** single: a grey arm over the road. twin: an arm each way. column: the white slotted post with a blue foot and two arms. pale: a thin pale blue pole. */
+  kind?: 'single' | 'twin' | 'column' | 'pale'
+  flag?: boolean
+}
+export function lamp(b: Batch, s: number, k: number, d: number, { kind = 'single', flag: flies = false }: Lamp = {}) {
+  const p = place(s, k * d), m = at(p.x, p.y + 0.1, p.z, p.heading + (k > 0 ? 0 : Math.PI)), V = (x: number, y: number) => new THREE.Vector3(x, y, 0), tint = { single: 0xb4babc, twin: 0xa9b0b2, column: 0xe6e8e6, pale: 0x9cc3d2 }[kind]
+  const arm = (from: number, bend: [number, number], to: [number, number], r = 0.055) => { b.add(metal, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(0, from), V(...bend), V(...to)), 10, r, 6), m, tint); const x = to[0] + Math.sign(to[0]) * 0.2; b.box(metal, m, 0.95, 0.11, 0.26, x, to[1], 0, 0x9aa1a4); b.box(glow, m, 0.7, 0.03, 0.2, x, to[1] - 0.07, 0, 0xffe2b0) }
+  if (kind === 'column') {
+    for (const z of [-0.17, 0.17]) b.box(metal, m, 0.16, 7.2, 0.12, 0, 3.6, z, tint); for (let y = 2.4; y < 7.3; y += 0.95) b.box(metal, m, 0.15, 0.24, 0.24, 0, y, 0, tint); b.box(solid, m, 0.42, 2, 0.52, 0, 1, 0, 0x2f78b4)
+    for (const x of [-1, 1]) arm(7.1, [x * 0.5, 8.1], [x * 2.2, 8.3], 0.06)
+  } else {
+    const thin = kind === 'pale' ? 0.8 : 1, H = kind === 'twin' ? 8.9 : 8.4
+    b.add(metal, new THREE.CylinderGeometry(0.07 * thin, 0.13 * thin, H, 8).translate(0, H / 2, 0), m, tint)
+    if (kind === 'pale') arm(7.6, [0.6, 7.9], [1.5, 7.9], 0.045); else arm(8.3, [0.2, 9.5], [2.8, 9.7]); if (kind === 'twin') arm(8.3, [-0.2, 9.5], [-2.8, 9.7])
+  }
+  if (flies) { const g = new THREE.PlaneGeometry(2.1, 1.4, 6, 1), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const u = q.getX(i) / 2.1 + 0.5; q.setZ(i, Math.sin(u * 5 + s) * 0.12 * u); q.setY(i, q.getY(i) - u * u * 0.35) } if (k < 0) g.rotateY(Math.PI).translate(0, 0, 0); g.computeVertexNormals(); b.add(flag, g.translate(1.15, 6.3, 0), m) }
 }
 const plates = new Map<string, THREE.Material>()
 /** Round and blue traffic signs, four on one sheet: no left turn, 40, straight on, scooters keep out. */
@@ -146,7 +155,7 @@ export function renaiProps() {
   const median = (s: number) => s > 0 && inMedian(s)
   barriers(group, -150, 600, s => (s > 96 && s < 500 && Math.sin(s * 0.052) < 0.55) || CROSSINGS.some(c => Math.abs(c - s) < 1) ? null : { d: median(s) ? 7.46 : 7.1, y: median(s) ? 0.16 : 0 })
   for (const k of [-1, 1]) for (let s = -90; s < 595; s += 2.42 * 3) if (!CROSSINGS.some(c => Math.abs(c - s) < 10) && r.chance(0.65) && (s < 96 || s > 500 || Math.sin(s * 0.052) > 0.62)) slogan(b, s, k, median(s) ? 7.4 : 7.04, median(s) ? 0.8 : 0.64)
-  for (let s = -140; s < 590; s += 26) for (const k of [-1, 1]) if (!ringGap(s) && !CROSSINGS.some(c => Math.abs(c - s) < 9)) lamp(b, s + 6, k, 9.5, s < 60 || s > 380 ? 'flag' : null)
+  for (let s = -140; s < 590; s += 26) for (const k of [-1, 1]) if (!ringGap(s) && !CROSSINGS.some(c => Math.abs(c - s) < 9)) lamp(b, s + 6, k, 9.5, { kind: CROSSINGS.some(c => Math.abs(c - s - 6) < 20) ? 'twin' : 'single', flag: s < 60 || s > 380 })
   for (const c of CROSSINGS) signals(b, group, c + 7.6, 8.4, c < 240 ? '仁愛路四段' : '仁愛路三段', `Sec. ${c < 240 ? 4 : 3}, Ren'ai Rd.`)
   // Marquees on the plaza
   for (let i = 0; i < 9; i++) for (const k of [-1, 1]) {

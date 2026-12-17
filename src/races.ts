@@ -82,7 +82,7 @@ function full(): Race {
     id: 'full', name: '全馬', label: '42K', km: 42.195, start: '清晨 6:30', blurb: '跑完 42.195 公里，進臺北田徑場。', finish: '臺北田徑場', steady: 340, day: [[20, 0], [28, 1], [37, 1], [38.6, 0.35]],
     pieces: pen.pieces, marks: m, stages,
     height: [[m.bridge - 25, 0], [m.bridge + 38, 6], [m.bridge + 62, 6], [m.dazhi + 20, 0], [m.viaduct - 6, 0], [m.viaduct + 78, VIADUCT_Y], [m.nangang - 78, VIADUCT_Y], [m.nangang - 4, 0], [m.river - 4, 0], [m.river + 24, 1], [m.floodgate - 16, 1], [m.floodgate + 4, 0]],
-    width: [[m.memorial + 20, 7], [m.memorial + 60, 6.6], [m.zhongshan, 6.6], [m.dazhi, 6.2], [m.viaduct - 20, 6.2], [m.viaduct + 30, 6.4], [m.nangang - 30, 6.4], [m.nangang + 12, 4.4], [m.river, 4.4], [m.tayou - 10, 4.4], [m.tayou + 18, 6.4], [m.stadium - 12, 6.4], [m.stadium + 12, 4.8]],
+    width: [[m.memorial + 20, 7], [m.memorial + 60, 6.6], [m.chongqing + 4, 6.6], [m.chongqing + 18, 5.6], [m.kaidao - 38, 5.6], [m.kaidao - 20, 6.6], [m.zhongshan, 6.6], [m.dazhi, 6.2], [m.viaduct - 20, 6.2], [m.viaduct + 30, 6.4], [m.nangang - 30, 6.4], [m.nangang + 12, 4.4], [m.river, 4.4], [m.tayou - 10, 4.4], [m.tayou + 18, 6.4], [m.stadium - 12, 6.4], [m.stadium + 12, 4.8]],
     aid: [3.05, 6.2, 11.6, 16.2, 23.4, 29.2, 33.2, 36.6, 40.4],
     eggs: {
       chant: { s: m.zhonghua + 40, d: 8.6, half: 3.5 }, prince: { s: m.zhongshan + 100, d: -8.9, half: 3.5 }, auntie: { s: sOn(stages, 12.15), d: 7.35, half: 3 },
