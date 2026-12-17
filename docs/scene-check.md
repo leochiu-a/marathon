@@ -85,3 +85,14 @@
 | 北4 | 明顯 | 橋頭有好幾條彎曲匝道上下交疊，右側一條實心牆匝道下來 | 兩條筆直的板子橫過頭頂 | [A 6:31–6:39](https://www.youtube.com/watch?v=kVUnZzGX390&t=391s)、[D 15:50–16:20](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=950s)、[C 47:30](https://www.youtube.com/watch?v=C45YezjcORI&t=2850s) | `stages.ts:269` | 換成彎曲匝道 | 已修 |
 | 北5 | 明顯 | 紅色人行橋是鏤空弧形桁架 | 實心紅色長方盒 | [A 6:14–6:18](https://www.youtube.com/watch?v=kVUnZzGX390&t=374s) | `stages.ts:241` 第二個 `overpass(...)` | 改成桁架，兩側露空 | 未修 |
 | 北6 | 輕微 | 中山南路段椰子樹和深色樹交錯，長度較長 | 只剩約 60 m | [A 4:40–5:04](https://www.youtube.com/watch?v=kVUnZzGX390&t=280s) | `stages.ts:237` | 屬於里程縮短，可不改 | 未修 |
+
+### 五、大直河岸（s 1880–2255）
+
+做得像的：左側白色長廠房（[A 7:24](https://www.youtube.com/watch?v=kVUnZzGX390&t=444s)）、大直橋拱、明水路磚紅公寓與九重葛、右側防洪牆、樂群一路掛布條的低橋。
+
+| 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
+|---|---|---|---|---|---|---|---|
+| 直1 | 明顯 | 北安路右側是一整面高樹牆，樹幹細、淺色 | 圓胖深色樹，有空隙 | [A 6:46–7:22](https://www.youtube.com/watch?v=kVUnZzGX390&t=406s)、[C 50:50–59:20](https://www.youtube.com/watch?v=C45YezjcORI&t=3050s) | `stages.ts:312`、`stages.ts:315` `dazhi()` | 換高瘦淺幹的樹，間距約 4–5 m | 已修 |
+| 直2 | 明顯 | 堤頂大道很長、很寬，平頂傘狀樹、紅花，沿途好幾座跨越橋 | 只剩約 30 m，一晃就上高架 | [A 8:56–9:54](https://www.youtube.com/watch?v=kVUnZzGX390&t=536s)、[E 1:30:00–1:35:00](https://www.youtube.com/watch?v=l8DRLmNKNYo&t=5400s) | `races.ts:48` `north()` 最後的 `line(95)`、`races.ts:64` | 全馬在 `viaduct` 前加 60–80 m，放傘狀樹和一座跨越橋 | 未修（只換了樹） |
+| 直3 | 明顯 | 樂群一路盡頭是深灰藍格子大樓和扭轉的深色玻璃塔 | 全馬這裡同時擠進黃藍條紋大樓和淺藍方塊 | [A 8:50–9:06](https://www.youtube.com/watch?v=kVUnZzGX390&t=530s) | `stages.ts:292-296` `dazhi()`、`east.ts:157` `NEIHU` | 先只留深色塔；黃色環狀大樓移到高架前（[A 9:48–9:56](https://www.youtube.com/watch?v=kVUnZzGX390&t=588s)、[D 17:10](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=1030s)） | 未修 |
+| 直4 | 輕微 | 大直橋右側有樓梯與人行坡道 | 只有斜坡牆 | [B 10:06](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=606s) | `stages.ts:307-311` | 補一座樓梯 | 未修 |
