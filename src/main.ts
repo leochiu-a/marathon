@@ -128,7 +128,7 @@ function update(dt: number) {
     if (mode === 'countdown') {
       const left = Math.ceil(-sinceGun); hud.count(left > 5 ? '' : left > 3 ? '各就各位' : left > 0 ? String(left) : '')
       for (const k of [3, 2, 1]) if (before < -k && sinceGun >= -k) sound.beep(k === 1)
-      if (sinceGun >= 0) { mode = 'race'; sound.gun(); confetti.fire(-1); hud.count(''); hud.pop('起跑！跟著人群慢慢往前', 3); heat = 1.2 }
+      if (sinceGun >= 0) { mode = 'race'; sound.gun(); sound.roar(); confetti.fire(-1); hud.count(''); hud.pop('起跑！跟著人群慢慢往前', 3); heat = 1.2 }
     }
     const racing = mode === 'race', steer = racing ? Number(held('ArrowRight', 'KeyD')) - Number(held('ArrowLeft', 'KeyA')) : 0
     if (racing) { const way = Number(held(...DOWN)) - Number(held(...UP)); gliding = way ? gliding + dt : 0; if (gliding > 0.35) targetPace = clampPace(targetPace + way * 40 * dt) }
@@ -155,11 +155,11 @@ function update(dt: number) {
       bumpWait -= dt; if (ahead && p.s > 20 && p.v < p.target * 0.72 && bumpWait < 0) { bumpWait = 25; hud.pop('前面塞住了，往兩側找空隙', 2) }
       if (!warned && body.stamina < 25) { warned = true; hud.pop('體力快沒了。放慢到 6:30 以後會慢慢回復', 3.5) }
       const km = kmAt(p.s); if (km >= splitKm + 5 && km < RACE.km) { const each = (raceClock - splitClock) / 5; splits.push(each); splitKm += 5; splitClock = raceClock; hud.pop(`${splitKm} 公里　平均 ${mmss(each)}`, 2.8); sound.beep() }
-      if (p.s >= FINISH_S) { sound.beep(true); sound.gun(); confetti.fire(FINISH_S + 13); hud.pop(`完賽！${RACE.km} 公里`, 4); heat = 1.4; finish() }
+      if (p.s >= FINISH_S) { sound.beep(true); sound.gun(); sound.roar(); confetti.fire(FINISH_S + 13); hud.pop(`完賽！${RACE.km} 公里`, 4); heat = 1.4; finish() }
       hud.update({ v: p.v, pace: paceForSpeed(p.v), target: targetPace, heart: body.heart, stamina: body.stamina, advice: advise(sprint ? p.target : speedForPace(targetPace), RACE.km - kmAt(p.s)), draft: draft > 0.3 && p.v > 2, km: kmAt(p.s), place: streetAt(p.s), clock: passedLineAt < 0 ? 0 : raceClock - passedLineAt, rank: crowd.rank(), dt })
     } else if (mode === 'countdown') hud.update({ v: 0, pace: 0, target: targetPace, heart: body.heart, stamina: 100, advice: advise(speedForPace(targetPace), RACE.km), draft: false, km: 0, place: '市民廣場', clock: 0, rank: crowd.rank(), dt })
     heat += (CHEER[stage.id] * (p.s < 60 ? 1.5 : 1) - heat) * dt * 0.25
-    sound.ambience(0.5 + heat * 0.3, heat, p.v > 1 ? Math.max(0, Math.sin(p.phase / 2)) * Math.max(0, (body.heart - 130) / 60) : 0, weather.rain)
+    sound.ambience(0.5 + heat * 0.3, heat, weather.rain)
   }
   else if (late()) { // the title page follows the pack through the chosen stage
     p.target = speedForPace(RACE.steady); crowd.step(dt, sinceGun, 0); if (p.s > Math.min(from.to, FINISH_S - 30)) reset()

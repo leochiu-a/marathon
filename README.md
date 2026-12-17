@@ -56,4 +56,6 @@ pnpm build       # 輸出單一檔案 dist/index.html
 
 程式碼以 [MIT](LICENSE) 授權釋出。
 
+`src/sounds/` 的雨聲、人群、歡呼和腳步聲剪自 [BigSoundBank](https://bigsoundbank.com)（Joseph Sardin，CC0）。
+
 小地圖的路線資料來自 © OpenStreetMap contributors（ODbL），不在 MIT 範圍內。
