@@ -3,6 +3,7 @@ import { clearance, FINISH_S, MARK as M, place, RACE, STAGES, TRACK } from '../c
 import { at, Batch, canvasTexture, glow, metal, solid } from './batch'
 import { building, CELL, facades, roof, scaffold, TILE } from './kit'
 import { bleach, creeper, deck, louvre, NEIHU, ovalTower, ramp, riverBridge, sunned, TIDING, towers as offices, wall, wallStair, worn } from './east'
+import { macarthur } from './macarthur'
 import { eastGate, presidentialOffice } from './monuments'
 import { arch, board, car, CARS, FONT, renaiProps, signals, tent } from './props'
 import { asphalt, CROSSINGS, grass, inMedian, paint, paving, renaiRoad, ribbon, ringGap } from './road'
@@ -518,21 +519,7 @@ function tiding() {
   }
   offices(q, TIDING.map(o => ({ ...o, s: g.from + o.s }))); deck(q, g.from + 176, M.maishuai - 44, -22, -13.4, 9, 0xaba89f, { round: true }); q.trees('camphor', g.from, M.maishuai - 40, 10.4, 15, [0.45, 0.65], [-1])
   q.lamps(g.from + 4, M.maishuai - 16, 9, 28); bleach(b, g.from + 2, s1, 7.4); q.stub(M.maishuai - 36, 120)
-  // 麥帥一橋: a girder bridge on river piers, with the upper road carried over it on yellow portals
-  b.add(asphalt, ribbon(s0, s1, -8, 8, 0.012), null); for (const d of [-2.6, 2.6]) for (let s = s0; s < s1 - 4; s += 10) b.add(paint, ribbon(s, s + 4, d - 0.07, d + 0.07, 0.02), null, 0xf2efe8)
-  for (const k of [-1, 1]) {
-    b.add(paint, ribbon(s0, s1, k * 7.3 - 0.06, k * 7.3 + 0.06, 0.02), null, k < 0 ? 0xe9b03a : 0xf2efe8)
-    b.add(two, band(s0, s1, k * 8, 0, k * 8, 0.75), null, 0xcfcac1); b.add(two, band(s0, s1, k * 8, 0.75, k * 8.4, 0.75), null, 0xdedad1); b.add(two, band(s0, s1, k * 8.4, -1.7, k * 8.4, 0.75), null, 0x6f9a93)
-    for (let s = s0; s < s1; s += 2.4) { const p = place(s, k * 8.2); q.casting.box(metal, at(p.x, p.y, p.z, p.heading), 0.08, 0.55, 0.08, 0, 1, 0, 0x6f9a93) } b.add(two, band(s0, s1, k * 8.14, 1.28, k * 8.26, 1.28), null, 0x6f9a93); b.add(two, band(s0, s1, k * 8.2, 1.2, k * 8.2, 1.32), null, 0x6f9a93)
-  }
-  b.add(two, band(s0, s1, -8.4, -1.7, 8.4, -1.7), null, 0x8f8a83)
-  for (let s = s0 + 30; s < s1 - 24; s += 26) { const p = place(s, 0), h = p.y - 1.7; if (h < 0.6) continue; const m = at(p.x, 0, p.z, p.heading); b.box(solid, m, 3, h, 2, -4.5, h / 2, 0, 0xb3ada3); b.box(solid, m, 3, h, 2, 4.5, h / 2, 0, 0xb3ada3); b.box(solid, m, 15, 0.8, 2.2, 0, h - 0.4, 0, 0xaaa499) }
-  {
-    const a = s0 + 48, e = s1 - 64, top = 14.6, Y = 0xcf9a38; deck(q, a - 4, e + 4, -12, 12, top, 0x9a958a, { gap: 0 })
-    for (let s = a; s <= e; s += 11) { const p = place(s, 0), m = at(p.x, 0, p.z, p.heading); for (const x of [-10, 10]) q.casting.box(solid, m, 1.7, top - 1.4, 1.7, x, (top - 1.4) / 2, 0, Y); q.casting.box(solid, m, 23, 1.3, 1.8, 0, top - 1.9, 0, Y) }
-    for (let s = s0 + 16; s < e; s += 3) b.add(louvre, band(s + 0.05, s + 2.95, -8.2, 0.75, -8.2, 2.7, 3, 3), null, 0xc9c6bd)
-  }
-  q.lamps(s0 + 12, s0 + 40, 8.2, 24, [-1, 1], null); q.lamps(s1 - 50, s1 - 10, 8.2, 24, [-1, 1], null); gantry(q, M.maishuai + 28, '麥帥一橋　松山', 'MacArthur Bridge 1')
+  macarthur(q); gantry(q, M.maishuai - 66, '麥帥一橋　松山', 'MacArthur Bridge 1')
   q.fence(g.from + 4, M.maishuai - 4, 0.25); q.crowd(g.from, M.maishuai - 6, 0.3); signals(q.casting, q.group, M.maishuai - 44, 8.3, '南京東路六段', 'Sec. 6, Nanjing E. Rd.')
   q.reserve((BEND.east + BEND.west) / 2, top + 264, (BEND.east - BEND.west) / 2 + 8, 270); q.reserve(BEND.east + 20, top + 100, 26, 110)
   q.blocks({ from: M.lequn, to: M.nanjing, tall: 1.15, only: (x, z) => x > -262 && (z < top - 34 || x > BEND.east + 4) }); return q.finish()

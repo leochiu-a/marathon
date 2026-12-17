@@ -114,7 +114,7 @@ function half(): Race {
     id: 'half', name: '半馬', label: '21K', km: 21.0975, start: '清晨 7:00', blurb: '跑完 21.0975 公里，衝過南京東路的終點。', finish: '南京東路四段', steady: 320, day: [[1, 0], [13, 1]],
     pieces: pen.pieces, marks: m, stages,
     height: [[m.bridge - 25, 0], [m.bridge + 38, 6], [m.bridge + 62, 6], [m.dazhi + 20, 0], [m.maishuai - 4, 0], [m.maishuai + 55, 6.5], [m.nanjing - 62, 6.5], [m.nanjing - 4, 0]],
-    width: [[m.memorial + 20, 7], [m.memorial + 60, 6.6], [m.uturn - 24, 6.6], [m.uturn - 4, 5.2], [m.back + 4, 5.2], [m.back + 24, 6.6], [m.zhongshan, 6.6], [m.dazhi, 6.2], [m.tiding, 6.2], [m.maishuai, 6.4]],
+    width: [[m.memorial + 20, 7], [m.memorial + 60, 6.6], [m.uturn - 24, 6.6], [m.uturn - 4, 5.2], [m.back + 4, 5.2], [m.back + 24, 6.6], [m.zhongshan, 6.6], [m.dazhi, 6.2], [m.tiding, 6.2], [m.maishuai, 6.2], [m.maishuai + 24, 5.3], [m.nanjing - 24, 5.3], [m.nanjing, 6.4]],
     aid: [3.05, 6.75, 8.6, 13.2, 17.75],
     eggs: {
       chant: { s: m.aiguo + 44, d: -8.6, half: 3.5 }, prince: { s: m.zhongshan + 100, d: -8.9, half: 3.5 }, auntie: NOWHERE,
