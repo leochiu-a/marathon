@@ -19,11 +19,11 @@ export function sky(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
         float toSun = max(dot(normalize(d.xz), normalize(uSun.xz)), -1.)*.5+.5;
         vec3 low = mix(vec3(.84,.82,.88), vec3(1.16,.92,.78), toSun*toSun);
         vec3 mid = mix(vec3(.68,.72,.84), vec3(.86,.82,.86), toSun);
-        vec3 top = mix(vec3(.44,.53,.72), vec3(.16,.37,.8), uDay);
-        low = mix(low, vec3(.74,.88,1.04), uDay); mid = mix(mid, vec3(.42,.64,.98), uDay);
+        vec3 top = mix(vec3(.44,.53,.72), vec3(.1,.31,.8), uDay);
+        low = mix(low, vec3(.74,.88,1.04), uDay); mid = mix(mid, vec3(.3,.56,.98), uDay);
         vec3 c = mix(uHaze, low, smoothstep(0.,.09,y)); c = mix(c, mid, smoothstep(.06,.26,y)); c = mix(c, top, smoothstep(.14,.62,y));
         vec2 q = d.xz/(y+.16);
-        float cl = smoothstep(mix(.28,.46,uDay), mix(.7,.8,uDay), fbm(q*vec2(.9,1.7)+3.)) * smoothstep(.03,.2,y) * (1.-smoothstep(.6,1.,y)*.5);
+        float cl = smoothstep(mix(.28,.56,uDay), mix(.7,.86,uDay), fbm(q*vec2(.9,1.7)+3.)) * smoothstep(.03,.2,y) * (1.-smoothstep(.6,1.,y)*.5);
         c = mix(c, mix(mix(vec3(.82,.83,.88), vec3(1.1,.98,.9), toSun*toSun), vec3(1.3,1.3,1.32), uDay), cl*mix(.8,.6,uDay));
         float s = max(dot(d, uSun), 0.);
         c += mix(vec3(.6,.42,.28), vec3(.5,.45,.35), uDay)*(pow(s,8.)*.2 + pow(s,90.)*.5) + vec3(1.,.9,.75)*smoothstep(.9993,.9997,s)*mix(1.2,6.,uDay);

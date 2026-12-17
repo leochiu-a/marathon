@@ -146,7 +146,7 @@ export function renaiTrees() {
       // Royal palms line both sides at either end; between them camphors take over the right-hand strip.
       const shade = k > 0 && s > 200 && s < 440
       g.add(shade ? 'camphor' : 'palm', place(s + r.range(-0.4, 0.4), k * 11.3), shade ? r.range(0.95, 1.12) : r.range(0.94, 1.1))
-      if (Math.round(s / 6.2) % 2) g.add('camphor', place(s + 3, k * 20.4), r.range(0.9, 1.15))
+      g.add('camphor', place(s + 3, k * 20.4), r.range(1, 1.25))
     }
   }
   for (let s = 10; s < 588; s += 2.35) for (const k of [-1, 1]) if (inMedian(s - 1) && inMedian(s + 1)) { const p = place(s, k * 10.15); g.add('hedge', p, r.range(0.95, 1.1), 0.14, p.heading) }

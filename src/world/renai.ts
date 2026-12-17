@@ -21,6 +21,10 @@ export function renaiCity() {
   for (let a = 0; a < 360; a += 17) {
     if ([0, 90, 180, 270, 360].some(q => Math.abs(q - a) < 24)) continue
     const t = (a * Math.PI) / 180, R = 62; if (clearance(ringCentre.x + Math.cos(t) * R, ringCentre.z + Math.sin(t) * R, 0, 590) < 28) continue
+    if (a === 136) { // the round bank tower with its stacked balconies
+      const m = at(ringCentre.x + Math.cos(t) * 66, 0, ringCentre.z + Math.sin(t) * 66), disc = (R: number, h: number, y: number, c: number) => b.add(solid, new THREE.CylinderGeometry(R, R, h, 40).translate(0, y + h / 2, 0), m, c)
+      disc(10, 46, 0, 0x4a5358); for (let i = 0; i < 12; i++) disc(12, 1.7, 4 + i * 3.6, 0xcdbfa8); b.box(solid, m, 5, 50, 12, 10, 25, 6, 0xc7b89f); continue
+    }
     building(b, at(ringCentre.x + Math.cos(t) * R, 0, ringCentre.z + Math.sin(t) * R, Math.PI - t), 17, 16, Math.round(r.range(9, 15)), r.pick([0, 4, 3, 1]), 0.4)
   }
   // City behind, softened by haze

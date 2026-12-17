@@ -7,16 +7,16 @@ import { facades, roof, TILE } from './kit'
 export function eastGate(b: Batch, m: THREE.Matrix4) {
   b.add(solid, new THREE.CylinderGeometry(24, 24, 0.5, 48).translate(0, 0.25, 0), m, 0xc5bdb0); b.add(new THREE.MeshStandardMaterial({ color: 0x7c9a52, roughness: 1, vertexColors: true }), new THREE.CylinderGeometry(22.5, 22.5, 0.1, 48).translate(0, 0.52, 0), m)
   // Local +Z is west; the side facing the runners is -Z.
-  const S = 0xd8cbb6
+  const S = 0xd6d4cc
   b.box(solid, m, 6.4, 5.4, 11, -5.6, 3.2, 0, S); b.box(solid, m, 6.4, 5.4, 11, 5.6, 3.2, 0, S); b.box(solid, m, 17.6, 1.6, 11, 0, 6.7, 0, S); b.box(solid, m, 4.9, 5, 6, 0, 3, 1.5, 0x3a2c28)
   const arch = new THREE.TorusGeometry(2.45, 0.35, 8, 20, Math.PI).translate(0, 3.6, -5.5); b.add(solid, arch, m, 0xbfb19b)
-  b.box(solid, m, 18.4, 0.9, 11.8, 0, 7.9, 0, 0xc8baa4)
-  b.box(solid, m, 14, 4, 7.6, 0, 10.2, 0, 0x93382b)
+  b.box(solid, m, 18.4, 0.9, 11.8, 0, 7.9, 0, 0xe2e0d8)
+  b.box(solid, m, 14, 4, 7.6, 0, 10.2, 0, 0x7a3026)
   for (let i = 0; i < 6; i++) b.box(solid, m, 0.5, 4, 0.5, -7.2 + i * 2.88, 10.2, -4.7, 0x9d3f30)
   for (let i = 0; i < 5; i++) b.box(solid, m, 1.7, 2, 0.1, -5.76 + i * 2.88, 10.1, -3.86, 0x3f6f5c)
-  const r1 = roof(20, 13.5, 3.2, 1.5, 0.62); r1.translate(0, 12, 0); b.add(solid, r1, m, 0xc9752e)
-  b.box(solid, m, 9.5, 2.4, 5.6, 0, 15.6, 0, 0x93382b)
-  const r2 = roof(15, 9.6, 4, 1.7, 0.4); r2.translate(0, 16.6, 0); b.add(solid, r2, m, 0xd07f33); b.box(solid, m, 6, 0.6, 0.6, 0, 20.6, 0, 0x3f7a5c)
+  const r1 = roof(20, 13.5, 3.2, 1.5, 0.62); r1.translate(0, 12, 0); b.add(solid, r1, m, 0x2f6a4c)
+  b.box(solid, m, 9.5, 2.4, 5.6, 0, 15.6, 0, 0x7a3026)
+  const r2 = roof(15, 9.6, 4, 1.7, 0.4); r2.translate(0, 16.6, 0); b.add(solid, r2, m, 0x347454); b.box(solid, m, 6, 0.6, 0.6, 0, 20.6, 0, 0xb08a3c)
   b.box(solid, m, 3.4, 1.2, 0.2, 0, 13.6, -6.4, 0x1f3f78)
 }
 

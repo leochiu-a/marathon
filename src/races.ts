@@ -57,7 +57,7 @@ function full(): Race {
   opening(pen)
   // 愛國東路 closes the loop round the memorial hall; then 愛國西路, 中華路, 忠孝西路, 重慶南路, 凱達格蘭大道
   line(50); arc(16, RIGHT); mark('aiguo'); line(80)
-  mark('palace'); line(100); arc(16, RIGHT); mark('zhonghua'); line(80); arc(16, RIGHT); mark('zhongxiao'); line(44); arc(16, RIGHT); mark('chongqing'); line(36); arc(16, LEFT); mark('kaidao'); line(64)
+  mark('palace'); line(100); arc(16, RIGHT); mark('zhonghua'); line(136); arc(16, RIGHT); mark('zhongxiao'); line(44); arc(16, RIGHT); mark('chongqing'); line(92); arc(16, LEFT); mark('kaidao'); line(64)
   arc(22, LEFT); north(pen)
   // 環東高架, 經貿一路折返
   mark('viaduct'); line(40); arc(110, 25); line(70); arc(110, -50); line(60); arc(110, 25); line(45); mark('nangang'); line(34); mark('uturn'); arc(UTURN, -180); mark('back'); line(26); arc(12, RIGHT); line(8); arc(12, LEFT)
@@ -78,7 +78,7 @@ function full(): Race {
     stage('finish', '南京東路到終點', m.tayou, m.finish, 38.6, 42.195, 360, '回到市區，衝進田徑場'),
   ]
   return {
-    id: 'full', name: '全馬', label: '42K', km: 42.195, start: '清晨 6:30', blurb: '跑完 42.195 公里，進臺北田徑場。', finish: '臺北田徑場', steady: 340, dawn: [5, 20],
+    id: 'full', name: '全馬', label: '42K', km: 42.195, start: '清晨 6:30', blurb: '跑完 42.195 公里，進臺北田徑場。', finish: '臺北田徑場', steady: 340, dawn: [20, 8],
     pieces: pen.pieces, marks: m, stages,
     height: [[m.bridge - 25, 0], [m.bridge + 38, 6], [m.bridge + 62, 6], [m.dazhi + 20, 0], [m.viaduct - 6, 0], [m.viaduct + 78, VIADUCT_Y], [m.nangang - 78, VIADUCT_Y], [m.nangang - 4, 0], [m.river - 4, 0], [m.river + 24, 1], [m.floodgate - 16, 1], [m.floodgate + 4, 0]],
     width: [[m.memorial + 20, 7], [m.memorial + 60, 6.6], [m.zhongshan, 6.6], [m.dazhi, 6.2], [m.viaduct - 20, 6.2], [m.viaduct + 30, 6.4], [m.nangang - 30, 6.4], [m.nangang + 12, 4.4], [m.river, 4.4], [m.tayou - 10, 4.4], [m.tayou + 18, 6.4], [m.stadium - 12, 6.4], [m.stadium + 12, 4.8]],

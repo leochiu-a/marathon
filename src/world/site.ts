@@ -97,7 +97,7 @@ export class Site {
   /** A cross street at s. */
   cross(s: number, len = 150) { const f = frameAt(s); this.still.add(asphalt, new THREE.PlaneGeometry(12, len).rotateX(-Math.PI / 2), at(f.x, 0, f.z, f.heading + Math.PI / 2)); this.reserve(f.x, f.z, Math.abs(f.hx) > 0.5 ? 7 : len / 2, Math.abs(f.hx) > 0.5 ? len / 2 : 7) }
 
-  row(s0: number, s1: number, k: number, d: number, o: { floors?: [number, number]; tall?: [number, number]; mix?: number; styles?: number[]; talls?: number[]; gaps?: number[]; w?: [number, number]; depth?: [number, number]; gap?: number; busy?: number } = {}) {
+  row(s0: number, s1: number, k: number, d: number, o: { floors?: [number, number]; tall?: [number, number]; mix?: number; styles?: number[]; talls?: number[]; gaps?: number[]; w?: [number, number]; depth?: [number, number]; gap?: number; busy?: number; shops?: boolean } = {}) {
     const r = this.r, gap = o.gap ?? d - 0.8
     this.taken.push(...this.row_.splice(0))
     for (let s = s0; s < s1 - 6;) {
@@ -106,7 +106,7 @@ export class Site {
       const ok = [[-0.5, -0.5], [-0.5, 0.5], [-0.5, 0], [0, 0.5], [0, -0.5], [-1, -0.5], [-1, 0.5]].every(([u, v]) => { const X = u * depth, Z = v * w; return this.free(p.x + Math.cos(h) * X + Math.sin(h) * Z, p.z - Math.sin(h) * X + Math.cos(h) * Z, gap) })
       if (!ok || (o.gaps ?? []).some(q => q > s - 6 && q < s + w + 6)) { s += 2.5; continue }
       const big = r.chance(o.mix ?? 0.35)
-      building(this.still, at(p.x, 0, p.z, h), w - 0.3, depth, Math.round(big ? r.range(...(o.tall ?? [9, 14])) : r.range(...(o.floors ?? [4, 7]))), r.pick(big ? o.talls ?? [3, 4, 2, 0, 3] : o.styles ?? [0, 0, 1, 3]), o.busy)
+      building(this.still, at(p.x, 0, p.z, h), w - 0.3, depth, Math.round(big ? r.range(...(o.tall ?? [9, 14])) : r.range(...(o.floors ?? [4, 7]))), r.pick(big ? o.talls ?? [3, 4, 2, 0, 3] : o.styles ?? [0, 0, 1, 3]), o.busy, o.shops)
       const c0 = { x: p.x - Math.cos(h) * depth / 2, z: p.z + Math.sin(h) * depth / 2 }, along = Math.abs(Math.cos(h)) > 0.7; this.row_.push({ ...c0, hx: (along ? depth : w) / 2, hz: (along ? w : depth) / 2 })
       s += w
     }

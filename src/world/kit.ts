@@ -42,7 +42,7 @@ export const STYLES: Style[] = [
     g.fillStyle = '#b7b5b0'; g.fillRect(x, y, 26, 256); g.fillStyle = 'rgba(40,40,44,.3)'; g.fillRect(x + 26, y, 7, 256); slider(g, r, x + 56, y + 44, 168, 158, '#6f7477'); g.fillStyle = 'rgba(60,60,64,.35)'; g.fillRect(x + 33, y + 226, 223, 9)
   } },
 ]
-const WORDS = ['牛肉麵', '永和豆漿', '早餐店', '健保藥局', '咖啡', '書局', '水餃湯包', '牙醫診所', '便當', '眼鏡', '參茸行', '茶行', '補習班', '機車行', '洗衣', '不動產', '當舖', '鐘錶', '刻印影印', '五金行', '滷肉飯', '髮廊', '旅社', '小兒科', '銀行', '通訊行', '素食', '鍋貼', '佛具', '電器', '自助餐', '按摩']
+const WORDS = ['牛肉麵', '永和豆漿', '早餐店', '健保藥局', '咖啡', '書局', '水餃湯包', '牙醫診所', '便當', '眼鏡', '參茸行', '茶行', '補習班', '機車行', '洗衣', '不動產', '當舖', '鐘錶', '刻印影印', '五金行', '滷肉飯', '髮廊', '旅社', '小兒科', '銀行', '通訊行', '素食', '鍋貼', '文具', '電器', '自助餐', '書城']
 const SIGN_BG = ['#b3261e', '#f1efe8', '#1c6b45', '#e6b422', '#1b4b8c', '#f1efe8', '#a3223a', '#2a8d95', '#f1efe8', '#5c3a86', '#d65a1f']
 const ink = (bg: string, i: number) => bg === '#f1efe8' ? ['#b3261e', '#1b4b8c', '#1d1d1d'][i % 3] : bg === '#e6b422' ? '#8f1d14' : '#fff'
 const lettering = (g: G, size: number) => { g.font = `900 ${size}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle' }
@@ -110,12 +110,23 @@ function fitted(b: Batch, m: THREE.Matrix4, part: 0 | 1 | 2, w: number, h: numbe
   const g = new THREE.BoxGeometry(w, h, d).translate(x, y, z), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, (part + 0.01 + u.getX(i) * 0.98) / 3); b.add(fittings, g, m, color)
 }
 const picture = (b: Batch, mat: THREE.Material, m: THREE.Matrix4, g: THREE.BufferGeometry, i: number, cols: number, rows: number) => { const u = g.attributes.uv; for (let j = 0; j < u.count; j++) u.setXY(j, ((i % cols) + u.getX(j)) / cols, 1 - (Math.floor(i / cols) + 1 - u.getY(j)) / rows); b.add(mat, g, m) }
+/** A tower going up, wrapped in blue netting over its scaffold. */
+const netting = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, map: canvasTexture(256, 256, g => {
+  g.fillStyle = '#2f74b8'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 60; i++) { g.fillStyle = r.chance(0.5) ? 'rgba(255,255,255,.07)' : 'rgba(0,20,50,.1)'; g.fillRect(r.range(0, 256), r.range(0, 256), r.range(20, 70), r.range(20, 70)) }
+  g.fillStyle = 'rgba(20,40,70,.6)'; for (let i = 0; i < 256; i += 32) g.fillRect(i, 0, 3, 256); for (let i = 0; i < 256; i += 51) g.fillRect(0, i, 256, 4)
+}) })
+export function scaffold(b: Batch, m: THREE.Matrix4, w: number, h: number, d: number) {
+  b.box(netting, m, w, h, d, 0, h / 2, 0, 0xffffff, TILE); b.box(solid, m, w * 0.7, 5, d * 0.7, 0, h + 2.5, 0, 0x8e8c87)
+  for (const x of [0, 9]) b.box(solid, m, 1, 16 - x, 1, w * 0.2 + x * 0.2, h + 8 - x / 2, 0, 0xd8a12c); b.box(solid, m, 26, 1, 1, w * 0.2 + 5, h + 15, 0, 0xd8a12c)
+}
 const SHEET = [0x4f7f68, 0x5f86a0, 0xa9b0b0, 0x9a5a48, 0xb9bcb8]
 
 /** Street building. Local +X faces the road, Z runs along it. busy: 0..1, how thick the signs hang. */
-export function building(b: Batch, m: THREE.Matrix4, w: number, depth: number, floors: number, style: number, busy = 0.45) {
+export function building(b: Batch, m: THREE.Matrix4, w: number, depth: number, floors: number, style: number, busy = 0.45, shops = true) {
   const st = STYLES[style], mat = facades[style], tint = r.pick(st.tints), h = floors * CELL, G = 4.4, old = (st.cage ?? 0) > 0
   b.box(mat, m, depth, h, w, -depth / 2, G + h / 2, 0, tint, TILE)
+  if (!shops) { b.box(mat, m, depth - 0.2, G, w - 0.2, -depth / 2, G / 2, 0, new THREE.Color(tint).multiplyScalar(0.75).getHex(), TILE); b.box(solid, m, 2.2, 0.25, 4, 0.9, 3.3, 0, 0x8d8a83) }
+  else {
   // Arcade: shopfronts set back behind columns
   b.box(solid, m, depth - 3.2, G, w, -depth / 2 - 1.6, G / 2, 0, 0x8d8a83); b.box(solid, m, 3.2, 0.1, w, -1.6, G - 0.05, 0, 0x8d8b85)
   const bays = Math.max(1, Math.round(w / 4.2)), bw = w / bays
@@ -134,6 +145,7 @@ export function building(b: Batch, m: THREE.Matrix4, w: number, depth: number, f
     if (r.chance(0.28)) b.add(solid, new THREE.BoxGeometry(1.4, 0.07, bw - 0.5).rotateZ(-0.22).translate(0.6, G - 0.6, z), m, r.pick([0x8f3a32, 0x2f6a50, 0x2f5878, 0xc9c5ba]))
   }
   for (let i = 0; i <= bays; i++) b.box(solid, m, 0.65, G, 0.65, -0.33, G / 2, Math.max(-w / 2 + 0.33, Math.min(w / 2 - 0.33, -w / 2 + i * bw)), r.pick([0xb4b1a9, 0x9f9b93, 0x8d7f76]))
+  }
   for (let f = 0; f < Math.min(floors, 12); f++) for (let z = -w / 2 + CELL / 2, i = 0; z < w / 2 - 1; z += CELL, i++) {
     const y = G + f * CELL
     if (st.balcony && i % 2 && r.chance(0.75)) {

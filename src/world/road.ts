@@ -78,7 +78,8 @@ export function renaiRoad() {
   // Lane markings
   const WHITE = 0xf2efe8, YELLOW = 0xe9b03a, RED = 0xc8402f, Y = 0.006
   const clear = (s: number) => !CROSSINGS.some(c => Math.abs(c - s) < 10)
-  for (const d of [-3.4, 0, 3.4]) for (let s = -200; s < 590; s += 10) if (clear(s + 2)) b.add(paint, ribbon(s, s + 4, d - 0.07, d + 0.07, Y), null, WHITE)
+  for (const d of [-0.14, 0.14]) for (const [s0, s1] of spans) b.add(paint, ribbon(s0, s1, d - 0.06, d + 0.06, Y), null, WHITE)
+  for (const d of [-3.4, 3.4]) for (let s = -200; s < 590; s += 10) if (clear(s + 2)) b.add(paint, ribbon(s, s + 4, d - 0.07, d + 0.07, Y), null, WHITE)
   for (const d of [-6.65, 6.65]) b.add(paint, ribbon(-200, 590, d - 0.07, d + 0.07, Y), null, d < 0 ? YELLOW : WHITE)
   for (const [s0, s1] of spans) for (const k of [-1, 1]) {
     b.add(paint, ribbon(s0, s1, k * 18.1 - 0.06, k * 18.1 + 0.06, Y), null, RED)
