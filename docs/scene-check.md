@@ -139,3 +139,20 @@
 | 終6 | 輕微 | 對向車道當時有半馬跑者往同方向跑 | 看不到 | [D 52:40–54:40](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3160s) | 無（新增） | 終1 完成後再考慮 | 未修 |
 | 終7 | 輕微 | 最後一段南京東路左側是連續紫色布條、紫色氣球和人潮 | 一般護欄 | [D 57:50–58:20](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3470s) | `stages.ts:584` | 最後 40 m 改布條 | 未修 |
 | 終8 | 輕微 | 田徑場外看到中低樓和遠山 | 一圈高樓，像在市中心盆地 | [D 59:00](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3540s)、[D 1:00:00](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3600s) | `stages.ts:585` `q.blocks(...)` | 這一段把 `tall` 降到約 0.7 | 未修 |
+
+## 半馬
+
+仁愛路與全馬相同，見「一」。
+
+### 九、中正紀念堂到中山南路（s 604–1277）
+
+做得像的：杭州南路折返的規模與分隔、沿途三角錐、愛國東路圍牆。
+
+| 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
+|---|---|---|---|---|---|---|---|
+| 半紀1 | 錯誤 | 折返後往北，前方是街道與公園樹，右邊不會有音樂廳擋住路底 | 紅柱橘頂的音樂廳在杭州南路正前方（s 962–1006） | [B 3:44–3:49](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=224s)、M2 | 同紀1，`stages.ts:116` | 同紀1 | 未修 |
+| 半紀2 | 錯誤 | 中山南路這一段右側是園區白牆、花圃與廣場入口 | 自由廣場牌樓放在信義路，這裡反而沒有 | M2、[B 4:24–4:39](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=264s)。影片中只拍到牆和花圃，牌樓本身沒入鏡 | `stages.ts:99-107` | 牌樓移到 `M.south + 50` 右側，退到樹和花圃後面 | 未修 |
+| 半紀3 | 錯誤 | 景福門在正前方遠處一路看得到，最後從左邊通過 | 直到 s≈1248 才在左邊突然出現，前方是一棟綠玻璃塔 | [B 4:36–4:46](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=276s)、[C 28:20](https://www.youtube.com/watch?v=C45YezjcORI&t=1700s) | `stages.ts:59`、`stages.ts:71` 的 `open`、`west.ts:192` | 左側最後幾排樹拿掉，門往路的軸線靠近。和仁1 一起調 | 未修 |
+| 半紀4 | 明顯 | 中山南路兩側是高大椰子樹，右側還有紅花圃和低白牆 | 左側密集樟樹，右側樟樹和公車 | [B 4:24–4:42](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=264s)、[C 29:20–32:30](https://www.youtube.com/watch?v=C45YezjcORI&t=1760s) | `stages.ts:122`、`west.ts:192` | `M.south` 以北改種椰子 | 未修 |
+| 半紀5 | 輕微 | 補給站一轉進中山南路就到，約 6 km，在右側 | 設在 6.75 km，位置往後約 20 m | [B 4:24–4:30](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=264s) | `races.ts:119` 的 `aid` | 往前移一點即可 | 未修 |
+| 半紀6 | 輕微 | 戲劇院在愛國東路尾端右側，屋簷很大，離路很近 | 沒有 | [B 4:10](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=250s) | 同紀3 | 同紀3，半馬效果更明顯 | 未修 |
