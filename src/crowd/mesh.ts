@@ -138,14 +138,26 @@ function depthMaterial() {
 }
 
 const clip = new THREE.Matrix4()
+/** A soft dark patch under someone's feet: what contact shading gives a stronger device, for two triangles a person. */
+function footprint() {
+  const g = new THREE.PlaneGeometry(0.95, 1.35).rotateX(-Math.PI / 2).translate(0, 0.02, 0.03)
+  const m = new THREE.MeshBasicMaterial({ color: 0x0b0d14, transparent: true, depthWrite: false })
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 iMisc; varying vec3 vSpot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSpot = vec3(uv*2. - 1., iMisc.z);')
+      // Compared as if a little nearer, so that a sloping road does not cut through it
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvec4 nearer = projectionMatrix*vec4(mvPosition.xyz*.94, 1.); gl_Position.z = nearer.z/nearer.w*gl_Position.w;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot;').replace('#include <color_fragment>', 'float soft = max(0., 1. - dot(vSpot.xy, vSpot.xy)); diffuseColor.a = .62*soft*soft*vSpot.z;')
+  }
+  return { g, m }
+}
 /** Draws any number of posed people in view, with three levels of detail. Refilled every frame. */
 export class PeopleMesh {
   readonly group = new THREE.Group()
-  private lods: { mesh: THREE.InstancedMesh; shade?: THREE.InstancedMesh; attrs: THREE.InstancedBufferAttribute[]; n: number }[]
+  private lods: { mesh: THREE.InstancedMesh; shade?: THREE.InstancedMesh; patch?: THREE.InstancedMesh; attrs: THREE.InstancedBufferAttribute[]; n: number }[]
   private view = new THREE.Frustum(); private eye = new THREE.Vector3(); private ball = new THREE.Sphere(new THREE.Vector3(), 5) // wide enough to keep the shadow of someone just out of the picture
   constructor(private capacity: number, private reach: number[]) {
     uniforms.uDigits.value ??= digitAtlas()
-    const mat = material(), depth = depthMaterial(), figure = runnerGeometry('far')
+    const mat = material(), depth = depthMaterial(), figure = runnerGeometry('far'), foot = QUALITY.effects ? undefined : footprint()
     this.lods = (['high', 'low', 'far'] as const).map(detail => {
       const geo = detail === 'far' ? figure : runnerGeometry(detail)
       const attrs = ['iPose', 'iMisc', 'iColA', 'iColB'].map(name => {
@@ -158,7 +170,11 @@ export class PeopleMesh {
       this.group.add(mesh)
       let shade: THREE.InstancedMesh | undefined
       if (QUALITY.simpleShadows && mesh.castShadow) { const g = figure.clone(); for (const k of ['iPose', 'iMisc']) g.setAttribute(k, geo.getAttribute(k)); shade = castAs(mesh, g) }
-      return { mesh, shade, attrs, n: 0 }
+      let patch: THREE.InstancedMesh | undefined
+      if (foot) { // shares the people's own places, so it costs no memory or upload
+        const g = foot.g.clone(); g.setAttribute('iMisc', attrs[1]); patch = new THREE.InstancedMesh(g, foot.m, 0); patch.instanceMatrix = mesh.instanceMatrix; patch.frustumCulled = false; this.group.add(patch)
+      }
+      return { mesh, shade, patch, attrs, n: 0 }
     })
   }
   static tick(time: number) { uniforms.uTime.value = time }
@@ -179,7 +195,7 @@ export class PeopleMesh {
   }
   end() {
     for (const l of this.lods) {
-      l.mesh.count = l.n; l.mesh.visible = l.n > 0; if (l.shade) l.shade.count = l.n
+      l.mesh.count = l.n; l.mesh.visible = l.n > 0; if (l.shade) l.shade.count = l.n; if (l.patch) l.patch.count = l.n
       for (const a of [l.mesh.instanceMatrix, ...l.attrs]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * a.itemSize); a.needsUpdate = true }
     }
   }
