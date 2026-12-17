@@ -7,7 +7,6 @@ import { CARS, Convoy } from './crowd/convoy'
 import { ACC } from './crowd/geometry'
 import type { Look, PeopleMesh, Pose } from './crowd/mesh'
 import type { Crowd, Runner } from './crowd/sim'
-import type { Voice } from './voices'
 import { at, Batch, metal, solid } from './world/batch'
 
 const base: Look = { shirt: 0xd98a1e, shorts: 0x6b3f1f, skin: 0xe8b48c, hair: 0x2b2420, shoe: 0x3a2d25, leg: 0x6b3f1f, sleeve: 0xd98a1e, accent: 0xf2c230, bib: 0, acc: (1 << ACC.cap) | (1 << ACC.ponytail), scale: 0.95, seed: 0.62 }
@@ -16,7 +15,7 @@ const AUNTIE: Look = { ...base, shirt: 0xd9487a, sleeve: 0xd9487a, shorts: 0x3a3
 const GRANNY: Look = { ...base, shirt: 0x7b5aa6, sleeve: 0x7b5aa6, shorts: 0x2f2f38, leg: 0x2f2f38, hair: 0xd9d6d2, acc: 0, scale: 0.88, seed: 0.95 }
 const HUSBAND: Look = { ...base, shirt: 0x2f7fb8, sleeve: 0x2f7fb8, shorts: 0x22252c, leg: 0xe8b48c, shoe: 0xf7d038, hair: 0x17130f, acc: 0, bib: 520, scale: 1.04, seed: 0.3 }
 const WIFE: Look = { ...base, shirt: 0xe86a9a, sleeve: 0xe86a9a, shorts: 0x22252c, leg: 0xf0c29c, skin: 0xf0c29c, shoe: 0xf5f5f5, bib: 521, acc: 1 << ACC.ponytail, scale: 0.94, seed: 0.9 }
-const LINES: [Voice, string][] = [['where', '老婆～妳在哪裡？'], ['coat', '老婆！雨衣我帶來了！'], ['excuse', '借過借過，我找我老婆！'], ['cold', '老婆，妳會不會冷啊？']]
+const LINES = ['老婆～妳在哪裡？', '老婆！雨衣我帶來了！', '借過借過，我找我老婆！', '老婆，妳會不會冷啊？']
 
 /** The street singer's parked bicycle. */
 function bicycle() {
@@ -86,7 +85,7 @@ export class Eggs {
   /** How many there are to find in this race. */
   get total() { return 1 + Object.values(EGG).filter(e => e.s < Infinity).length + Number(RACE.convoy < Infinity) }
   reset() { this.met.clear(); this.cues = []; this.called = this.ridden = this.boost = 0; this.ready = false; this.husband = null; this.speech = null; this.line = 0; this.reunion = -1; this.coat.visible = false; this.hush() }
-  hush() { this.sound.level('chant', 0); this.sound.level('techno', 0) }
+  hush() { this.sound.techno(0) }
   lookFor(a: Runner) { return a === this.husband ? HUSBAND : null }
 
   /** The runner sticks out their tongue. Only counts in front of the students. */
@@ -99,29 +98,29 @@ export class Eggs {
   step(dt: number, crowd: Crowd, body: Body, before: number, finished: boolean, time: number): Encounter | null {
     const p = crowd.player; let met: Encounter | null = null
     const near = (q: { s: number; d: number }, range: number) => Math.max(0, 1 - Math.abs(q.s - p.s) / range) ** 1.4, pan = (d: number) => Math.max(-0.8, Math.min(0.8, (d - p.d) / 9))
-    this.sound.level('chant', near(EGG.chant, 75) * 0.9, pan(EGG.chant.d)); this.sound.level('techno', near(EGG.prince, 80) * 0.75, pan(EGG.prince.d))
+    this.sound.techno(near(EGG.prince, 80) * 0.75, pan(EGG.prince.d))
     const meet = (e: Encounter) => { if (!this.met.has(e.name)) { this.met.add(e.name); met = e } }
     if (Math.abs(p.s - EGG.chant.s) < 5) meet({ name: '阿彌陀佛', text: '阿彌陀佛，心靜自然快，體力 +3', stamina: 3, heart: -10 })
     if (Math.abs(p.s - EGG.prince.s) < 5) meet({ name: '電音三太子', text: '電音三太子加持，體力 +3', stamina: 3, heart: 0 })
 
     const passing = (s: number) => !finished && before < s && p.s >= s, cue = (wait: number, go: () => void) => this.cues.push({ wait, go })
-    const call = (e: { s: number; d: number }, v: Voice, text: string, h = 2.3) => this.say(v, text, 1, (e.d - p.d) / 8, () => above(e.s, e.d, h))
+    const call = (e: { s: number; d: number }, text: string, h = 2.3) => this.say(text, () => above(e.s, e.d, h))
     if (passing(EGG.auntie.s - 24)) {
-      call(EGG.auntie, 'only30', '還有 30 公里而已！'); cue(2.3, () => call(EGG.auntie, 'jiayou', '加油加油！'))
+      call(EGG.auntie, '還有 30 公里而已！'); cue(2.3, () => call(EGG.auntie, '加油加油！'))
       cue(4.1, () => { // whoever is just ahead answers for everybody
         const a = crowd.runners.reduce<Runner | null>((b, q) => q !== p && !q.pacer && q.s - p.s > 3 && q.s - p.s < 14 && Math.abs(q.d - p.d) < 4 && (!b || q.s < b.s) ? q : b, null)
-        if (a) this.say('despair', '聽了好絕望喔…', 0.9, (a.d - p.d) / 8, () => above(a.s, a.d, 2.2)); meet({ name: '還有 30 公里而已', text: '阿姨說得很輕鬆', stamina: 0, heart: 0 })
+        if (a) this.say('聽了好絕望喔…', () => above(a.s, a.d, 2.2)); meet({ name: '還有 30 公里而已', text: '阿姨說得很輕鬆', stamina: 0, heart: 0 })
       })
     }
-    if (passing(EGG.troupe.s - 46)) this.cues.push({ wait: 0, go: () => this.sound.say('crew', 0.45, -0.5) }, { wait: 3.6, go: () => call({ s: EGG.troupe.s - 6, d: EGG.troupe.d }, 'crew', '加油！加油！加油！') })
+    if (passing(EGG.troupe.s - 46)) cue(3.6, () => call({ s: EGG.troupe.s - 6, d: EGG.troupe.d }, '加油！加油！加油！'))
     if (passing(EGG.troupe.s - EGG.troupe.half - 22)) meet({ name: '變裝加油團', text: '變裝加油團！靠左可以一路擊掌', stamina: 0, heart: 0 })
     if (passing(EGG.granny.s - 24)) {
       const tired = body.stamina < 35 || p.v < speedForPace(400)
-      call(EGG.granny, 'granny', '自己報的馬，含淚也要跑完！', 3.5); if (tired) cue(3, () => call(EGG.granny, 'dontstop', '不要停下來，是你自己選的！', 3.5))
+      call(EGG.granny, '自己報的馬，含淚也要跑完！', 3.5); if (tired) cue(3, () => call(EGG.granny, '不要停下來，是你自己選的！', 3.5))
       cue(3.2, () => meet(tired ? { name: '舉牌阿嬤', text: '被阿嬤念了，體力 +4', stamina: 4, heart: 0 } : { name: '舉牌阿嬤', text: '阿嬤點點頭，繼續跑', stamina: 0, heart: 0 }))
     }
-    if (passing(EGG.tongue.s - 30)) { this.ready = true; call(EGG.tongue, 'tongue', '吐舌頭會跑更快喔！', 3.5); this.tell('按 T 吐舌頭', 4) }
-    if (this.boost === 5) { this.speech = { text: '😛', at: () => above(p.s, p.d, 2.15) }; this.spoke = 1.4; meet({ name: '吐舌頭跑更快', text: '吐舌頭！加速 5 秒，體力 +2', stamina: 2, heart: 0 }); cue(1.5, () => call(EGG.tongue, 'faster', '有效！真的變快了！', 3.5)) }
+    if (passing(EGG.tongue.s - 30)) { this.ready = true; call(EGG.tongue, '吐舌頭會跑更快喔！', 3.5); this.tell('按 T 吐舌頭', 4) }
+    if (this.boost === 5) { this.speech = { text: '😛', at: () => above(p.s, p.d, 2.15) }; this.spoke = 1.4; meet({ name: '吐舌頭跑更快', text: '吐舌頭！加速 5 秒，體力 +2', stamina: 2, heart: 0 }); cue(1.5, () => call(EGG.tongue, '有效！真的變快了！', 3.5)) }
     this.boost = Math.max(0, this.boost - dt)
     if (passing(EGG.tongue.s + 5) && this.ready) { this.ready = false; meet({ name: '吐舌頭跑更快', text: '舌頭沒吐出來，下次試試', stamina: 0, heart: 0 }) }
 
@@ -129,9 +128,9 @@ export class Eggs {
     if (passing(RACE.convoy)) crowd.dispatch(p.target > Convoy.speed ? p.s + 40 : p.s - 52, p.d > 0 ? p.d - 1.5 : p.d + 1.5)
     const c = crowd.convoy
     if (c && !finished) {
-      const at = () => above(c.head.s, c.head.d, 2.2), pan = (c.head.d - p.d) / 8, gap = c.head.s - p.s
-      if (this.called === 0 && gap > -24) { this.called = 1; this.sound.whistle(); this.say('train', '破三列車來了，借過借過！', 1, pan, at); meet({ name: '破三列車', text: gap > 0 ? '破三列車在前面！追上去比較省力' : '破三列車來了！跟在後面比較省力', stamina: 0, heart: 0 }) }
-      if (this.called === 1 && gap > 1 && gap < 12) { this.called = 2; this.sound.whistle(); this.say('board', '要上車的，跟緊囉！', 1, pan, at) }
+      const at = () => above(c.head.s, c.head.d, 2.2), gap = c.head.s - p.s
+      if (this.called === 0 && gap > -24) { this.called = 1; this.sound.whistle(); this.say('破三列車來了，借過借過！', at); meet({ name: '破三列車', text: gap > 0 ? '破三列車在前面！追上去比較省力' : '破三列車來了！跟在後面比較省力', stamina: 0, heart: 0 }) }
+      if (this.called === 1 && gap > 1 && gap < 12) { this.called = 2; this.sound.whistle(); this.say('要上車的，跟緊囉！', at) }
       if (this.aboard(crowd)) { this.ridden += kmAt(p.s) - kmAt(before); if (this.ridden > 1) meet({ name: '搭上破三列車', text: '跟著列車跑了 1 公里，體力 +3', stamina: 3, heart: 0 }) }
     }
     for (const c of this.cues.splice(0)) if ((c.wait -= dt) > 0) this.cues.push(c); else if (!finished) c.go()
@@ -146,11 +145,11 @@ export class Eggs {
     if (h && !finished) {
       const ahead = h.s - p.s; h.target = ahead < 6 ? p.v * 1.3 + 0.5 : ahead < 20 ? p.v * 1.12 : Math.max(p.v * 1.35, 6)
       this.wait -= dt
-      if (this.wait < 0 && !this.speech && ahead > -22 && ahead < 30) { const [v, text] = LINES[this.line++ % LINES.length]; this.say(v, text, Math.max(0.25, 1 - Math.abs(ahead) / 36), (h.d - p.d) / 8, () => above(h.s, h.d, 2.5)); this.wait = 4.2; if (ahead > -6) meet({ name: '找老婆', text: '有人在找老婆', stamina: 0, heart: 0 }) }
+      if (this.wait < 0 && !this.speech && ahead > -22 && ahead < 30) { this.say(LINES[this.line++ % LINES.length], () => above(h.s, h.d, 2.5)); this.wait = 4.2; if (ahead > -6) meet({ name: '找老婆', text: '有人在找老婆', stamina: 0, heart: 0 }) }
     }
     if (finished && this.met.has('找老婆')) {
       if (this.reunion < 0) this.reunion = time
-      if (time - this.reunion > 1.6 && this.reunion < 1e8) { this.say('wife', '老公，我早就跑完啦！', 1, -0.3, () => above(FINISH_S + 12, -3.6, 2.3)); this.reunion = 1e9 }
+      if (time - this.reunion > 1.6 && this.reunion < 1e8) { this.say('老公，我早就跑完啦！', () => above(FINISH_S + 12, -3.6, 2.3)); this.reunion = 1e9 }
     }
     if (this.speech && (this.spoke -= dt) < 0) this.speech = null
     if (!this.speech && !finished && EGG.chant.s - p.s > -2 && EGG.chant.s - p.s < 45) { this.speech = { text: '♪ 阿～彌～陀～佛～', at: () => above(EGG.chant.s - 0.5, EGG.chant.d, 2.3) }; this.spoke = 0.5 }
@@ -158,7 +157,7 @@ export class Eggs {
   }
   /** Is a runner at (s, d) within reach of the costumed crew? */
   handAt(s: number, d: number) { return d < 0 && Math.abs(s - EGG.troupe.s) < EGG.troupe.half && Math.abs(EGG.troupe.d - d) < 2.4 }
-  private say(v: Voice, text: string, gain: number, pan: number, at: () => Spot) { this.sound.say(v, gain, Math.max(-0.8, Math.min(0.8, pan))); this.speech = { text, at }; this.spoke = 2.6 }
+  private say(text: string, at: () => Spot) { this.speech = { text, at }; this.spoke = 2.6 }
 
   draw(mesh: PeopleMesh, cam: THREE.Vector3, crowd: Crowd, time: number) {
     const s = crowd.player.s
