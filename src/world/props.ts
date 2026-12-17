@@ -80,7 +80,8 @@ export function lamp(b: Batch, s: number, k: number, d: number, { kind = 'single
   }
   if (flies) { const g = new THREE.PlaneGeometry(2.1, 1.4, 6, 1), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const u = q.getX(i) / 2.1 + 0.5; q.setZ(i, Math.sin(u * 5 + s) * 0.12 * u); q.setY(i, q.getY(i) - u * u * 0.35) } if (k < 0) g.rotateY(Math.PI).translate(0, 0, 0); g.computeVertexNormals(); b.add(flag, g.translate(1.15, 6.3, 0), m) }
 }
-const plates = new Map<string, THREE.Material>()
+/** Street name plates of the race being laid out. */
+export const plates = new Map<string, THREE.Material>()
 /** Round and blue traffic signs, four on one sheet: no left turn, 40, straight on, scooters keep out. */
 const roadSigns = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, transparent: true, alphaTest: 0.5, map: canvasTexture(1024, 256, g => {
   g.textAlign = 'center'; g.textBaseline = 'middle'; const disc = (x: number) => { g.fillStyle = '#c8202c'; g.beginPath(); g.arc(x, 128, 122, 0, 7); g.fill(); g.fillStyle = '#f7f7f4'; g.beginPath(); g.arc(x, 128, 94, 0, 7); g.fill() }
