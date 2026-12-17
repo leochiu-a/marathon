@@ -36,15 +36,15 @@ describe.each(RACES)('$name course', race => {
   it('names where the runner is', () => { expect(streetAt(0)).toBe('市民廣場'); expect(streetAt(FINISH_S)).toBe(race.finish) })
 })
 describe('body', () => {
-  const finish = (pace: number) => { const b = new Body(); let km = 0; while (km < 42.195 && b.stamina > 0) { b.step({ v: speedForPace(pace), draft: 0, km: 0.1, raceSeconds: pace / 10 }); km += 0.1 } return km }
-  it('lasts the distance at 5:40 and hits the wall around 20K at 5:00', () => {
-    expect(finish(340)).toBeGreaterThan(42); expect(finish(300)).toBeGreaterThan(16); expect(finish(300)).toBeLessThan(26)
-  })
-})
-describe('body over the half', () => {
-  it('has enough for 5:20 but not for 4:40', () => {
-    const left = (pace: number) => { const b = new Body(); for (let km = 0; km < 21.1; km += 0.1) b.step({ v: speedForPace(pace), draft: 0, km: 0.1, raceSeconds: pace / 10 }); return b.stamina }
-    expect(left(320)).toBeGreaterThan(20); expect(left(280)).toBe(0)
+  const run = (b: Body, pace: number, km: number) => { for (let k = 0; k < km && b.stamina > 0; k += 0.1) b.step({ v: speedForPace(pace), draft: 0, km: 0.1, raceSeconds: pace / 10 }); return b.stamina }
+  it('lasts a full marathon at 5:40 but not at 5:00', () => { expect(run(new Body(), 340, 42.2)).toBeGreaterThan(5); expect(run(new Body(), 300, 26)).toBeGreaterThan(5); expect(run(new Body(), 300, 42.2)).toBe(0) })
+  it('lasts a half at 4:50 but not at 4:20', () => { expect(run(new Body(), 290, 21.1)).toBeGreaterThan(10); expect(run(new Body(), 260, 21.1)).toBe(0) })
+  it('recovers at an easy jog, up to full', () => { const b = new Body(); run(b, 280, 18); const tired = b.stamina; run(b, 450, 3); expect(b.stamina).toBeGreaterThan(tired + 12); run(b, 450, 40); expect(b.stamina).toBe(100) })
+  it('suggests a pace that really reaches the finish, and forecasts the rest', () => {
+    const b = new Body(); run(b, 290, 10); const left = 32.2, o = b.outlook(speedForPace(290), left)
+    expect(o.lasts).toBeLessThan(left); expect(o.even).toBeGreaterThan(340)
+    const s = b.stamina; run(b, 290, o.lasts - 0.5); expect(b.stamina).toBeGreaterThan(0); expect(b.stamina).toBeLessThan(5)
+    const c = new Body(); c.stamina = s; run(c, o.even + 1, left); expect(c.stamina).toBeGreaterThanOrEqual(0); expect(c.stamina).toBeLessThan(4)
   })
 })
 describe('crowd', () => {

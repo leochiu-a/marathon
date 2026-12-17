@@ -26,16 +26,17 @@ class CourseMap {
 }
 
 export class Hud {
-  private map = new CourseMap(); private el = Object.fromEntries(['pace', 'target', 'heart', 'stamina', 'staminaText', 'draft', 'km', 'place', 'clock', 'rank', 'pop', 'count'].map(k => [k, $(k)])) as Record<string, HTMLElement>
+  private map = new CourseMap(); private el = Object.fromEntries(['pace', 'target', 'heart', 'stamina', 'staminaText', 'advice', 'draft', 'km', 'place', 'clock', 'rank', 'pop', 'count'].map(k => [k, $(k)])) as Record<string, HTMLElement>
   private until = 0; private beat = 0
   /** Set up for the race about to be run. */
   load() { this.map.load(); $('total').textContent = `/ ${RACE.km} 公里` }
   show(on: boolean) { $('hud').hidden = !on }
-  update(s: { v: number; pace: number; target: number; heart: number; stamina: number; draft: boolean; km: number; place: string; clock: number; rank: number; dt: number }) {
+  update(s: { v: number; pace: number; target: number; heart: number; stamina: number; advice: { text: string; mood: 'good' | 'low' | 'rest' }; draft: boolean; km: number; place: string; clock: number; rank: number; dt: number }) {
     const e = this.el
     e.pace.textContent = s.v < 0.6 ? '--:--' : mmss(Math.min(s.pace, 1199)); e.target.textContent = mmss(s.target)
     e.heart.textContent = String(Math.round(s.heart)); e.staminaText.textContent = String(Math.round(s.stamina))
     e.stamina.style.transform = `scaleX(${s.stamina / 100})`; e.stamina.style.background = s.stamina > 50 ? '#27b3ac' : s.stamina > 25 ? '#ffc45e' : '#ff6f4d'
+    if (e.advice.textContent !== s.advice.text) e.advice.textContent = s.advice.text; e.advice.dataset.mood = s.advice.mood
     e.draft.classList.toggle('on', s.draft); e.km.textContent = s.km >= RACE.km ? String(RACE.km) : (Math.floor(s.km * 100) / 100).toFixed(2); e.place.textContent = s.place; e.clock.textContent = hms(s.clock); e.rank.textContent = String(s.rank)
     this.beat += (s.dt * s.heart) / 60; (e.heart.previousElementSibling as HTMLElement).style.transform = `scale(${1 + 0.28 * Math.max(0, 1 - (this.beat % 1) * 4)})`
     this.map.draw(s.km)

@@ -87,16 +87,29 @@ function finish() {
 const option = (text: string, small: string, id: string, go: () => void) => { const b = document.createElement('button'), k = document.createElement('small'); b.type = 'button'; b.dataset.id = id; b.disabled = true; k.textContent = small; b.append(text, k); b.onclick = go; return b }
 for (const q of RACES) $('races').append(option(q.name, `${q.km}K`, q.id, () => { if (q !== RACE) void prepare(q) }))
 $('start').onclick = $('again').onclick = begin; $('menu').onclick = menu
+const UP = ['ArrowUp', 'KeyW'], DOWN = ['ArrowDown', 'KeyS']
+/** One tap moves the target to the next five seconds per km; holding the key glides. */
+const nudge = (by: number) => { targetPace = clampPace(Math.round(targetPace / 5) * 5 + by); gliding = 0 }
+const clampPace = (p: number) => Math.min(540, Math.max(paceForSpeed(FASTEST), p))
+let gliding = 0
 addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && (mode === 'race' || mode === 'countdown')) e.preventDefault()
   if (!e.repeat && e.code === 'KeyM') sound.toggle()
   if (!e.repeat && e.code === 'KeyP' && (mode === 'race' || mode === 'countdown')) { paused = !paused; $('paused').hidden = !paused; sound.pause(paused) }
+  if (!e.repeat && mode === 'race') { if (UP.includes(e.code)) nudge(-5); if (DOWN.includes(e.code)) nudge(5) }
   if (!e.repeat && e.code === 'KeyT' && mode === 'race') eggs.tongue()
   keys.add(e.code)
 })
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear())
 const held = (...k: string[]) => k.some(q => keys.has(q))
 
+/** What the stamina left means for the rest of the race at speed v. */
+function advise(v: number, left: number) {
+  const o = body.outlook(v, left)
+  if (o.resting) return { text: '放慢中，體力慢慢回復', mood: 'rest' as const }
+  if (o.lasts >= left) return { text: '照這配速撐得到終點', mood: 'good' as const }
+  return { text: `約撐 ${Math.max(1, Math.round(o.lasts))} 公里，建議 ${mmss(Math.ceil(o.even / 5) * 5)}`, mood: 'low' as const }
+}
 const CHEER: Record<string, number> = { renai: 0.62, memorial: 0.5, palace: 0.6, zhongshan: 0.72, dazhi: 0.35, viaduct: 0.3, river: 0.25, tiding: 0.35, finish: 0.95 }
 function update(dt: number) {
   time += dt; tickWind(time); PeopleMesh.tick(time); confetti.step(dt)
@@ -109,7 +122,7 @@ function update(dt: number) {
       if (sinceGun >= 0) { mode = 'race'; sound.gun(); confetti.fire(-1); hud.count(''); hud.pop('起跑！跟著人群慢慢往前', 3); heat = 1.2 }
     }
     const racing = mode === 'race', steer = racing ? Number(held('ArrowRight', 'KeyD')) - Number(held('ArrowLeft', 'KeyA')) : 0
-    if (racing) targetPace = Math.min(540, Math.max(paceForSpeed(FASTEST), targetPace + (Number(held('ArrowDown', 'KeyS')) - Number(held('ArrowUp', 'KeyW'))) * 45 * dt))
+    if (racing) { const way = Number(held(...DOWN)) - Number(held(...UP)); gliding = way ? gliding + dt : 0; if (gliding > 0.35) targetPace = clampPace(targetPace + way * 40 * dt) }
     const sprint = racing && held('Space', 'ShiftLeft', 'ShiftRight') && body.stamina > 3
     p.target = mode === 'done' ? (p.s < FINISH_S + 28 ? SLOWEST * 0.8 : 0) : Math.min(body.topSpeed, sprint ? Math.max(FASTEST, speedForPace(targetPace)) : speedForPace(targetPace))
     if (racing) p.target = eggs.spur(p.target)
@@ -131,11 +144,11 @@ function update(dt: number) {
       if (p.d ** 2 > 0 && clapWait < 0 && p.v > 1 && world.handAt(p.s, p.d)) { clapWait = 1.5; body.recover(0.3); sound.clap(); heat = Math.min(1.4, heat + 0.2); hud.pop('擊掌！', 0.9) }
       if (clapWait < 1.05 && p.v > 1 && eggs.handAt(p.s, p.d)) { clapWait = 1.5; body.recover(0.4); sound.clap(); heat = Math.min(1.4, heat + 0.1); hud.pop(`一路擊掌 ×${++row}`, 1.2) }
       bumpWait -= dt; if (ahead && p.s > 20 && p.v < p.target * 0.72 && bumpWait < 0) { bumpWait = 25; hud.pop('前面塞住了，往兩側找空隙', 2) }
-      if (!warned && body.stamina < 25) { warned = true; hud.pop('撞牆了，腳步變重。放慢並跟著人跑', 3.5) }
+      if (!warned && body.stamina < 25) { warned = true; hud.pop('體力快沒了。放慢到 6:30 以後會慢慢回復', 3.5) }
       const km = kmAt(p.s); if (km >= splitKm + 5 && km < RACE.km) { const each = (raceClock - splitClock) / 5; splits.push(each); splitKm += 5; splitClock = raceClock; hud.pop(`${splitKm} 公里　平均 ${mmss(each)}`, 2.8); sound.beep() }
       if (p.s >= FINISH_S) { sound.beep(true); sound.gun(); confetti.fire(FINISH_S + 13); hud.pop(`完賽！${RACE.km} 公里`, 4); heat = 1.4; finish() }
-      hud.update({ v: p.v, pace: paceForSpeed(p.v), target: targetPace, heart: body.heart, stamina: body.stamina, draft: draft > 0.3 && p.v > 2, km: kmAt(p.s), place: streetAt(p.s), clock: passedLineAt < 0 ? 0 : raceClock - passedLineAt, rank: crowd.rank(), dt })
-    } else if (mode === 'countdown') hud.update({ v: 0, pace: 0, target: targetPace, heart: body.heart, stamina: 100, draft: false, km: 0, place: '市民廣場', clock: 0, rank: crowd.rank(), dt })
+      hud.update({ v: p.v, pace: paceForSpeed(p.v), target: targetPace, heart: body.heart, stamina: body.stamina, advice: advise(sprint ? p.target : speedForPace(targetPace), RACE.km - kmAt(p.s)), draft: draft > 0.3 && p.v > 2, km: kmAt(p.s), place: streetAt(p.s), clock: passedLineAt < 0 ? 0 : raceClock - passedLineAt, rank: crowd.rank(), dt })
+    } else if (mode === 'countdown') hud.update({ v: 0, pace: 0, target: targetPace, heart: body.heart, stamina: 100, advice: advise(speedForPace(targetPace), RACE.km), draft: false, km: 0, place: '市民廣場', clock: 0, rank: crowd.rank(), dt })
     heat += (CHEER[stage.id] * (p.s < 60 ? 1.5 : 1) - heat) * dt * 0.25
     sound.ambience(0.5 + heat * 0.3, heat, p.v > 1 ? Math.max(0, Math.sin(p.phase / 2)) * Math.max(0, (body.heart - 130) / 60) : 0)
   }
