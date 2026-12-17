@@ -1,7 +1,8 @@
 import * as THREE from 'three'
+import { QUALITY } from '../device'
 import { rng } from '../rng'
 
-const COUNT = 5200, RINGS = 170, BOX = new THREE.Vector3(26, 14, 26)
+const RINGS = 170, BOX = new THREE.Vector3(26, 14, 26)
 const quads = (n: number, seed: number) => {
   const g = new THREE.InstancedBufferGeometry(), r = rng(seed); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3])
   g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(Array.from({ length: n * 4 }, () => r.next())), 4)); g.instanceCount = n; return g
@@ -13,7 +14,7 @@ export class Rain {
   private u = { uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uBox: { value: BOX }, uGround: { value: new THREE.Vector3() }, uAmount: { value: 1 } }
   constructor() {
     const material = (vertexShader: string, fragmentShader: string) => new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute vec4 aSeed; uniform float uTime; uniform vec3 uCam, uBox, uGround; varying vec2 vUv; varying float vA;\n' + vertexShader, fragmentShader: 'uniform float uAmount; varying vec2 vUv; varying float vA;\n' + fragmentShader })
-    const drops = new THREE.Mesh(quads(COUNT, 31), material(/* glsl */ `
+    const drops = new THREE.Mesh(quads(QUALITY.drops, 31), material(/* glsl */ `
       void main(){
         vec3 fall = normalize(vec3(.2, -1., .1)); float speed = 3.6 + 1.4*aSeed.w;
         vec3 p = aSeed.xyz*uBox + fall*speed*uTime; p = mod(p - uCam, uBox) - uBox*.5 + uCam;

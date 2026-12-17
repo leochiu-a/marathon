@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { Sound } from './audio'
+import { TOUCH } from './device'
 import { type Body, FASTEST } from './body'
 import { cardboardTrain, placard, troupe } from './costumes'
 import { EGG, FINISH_S, kmAt, place, RACE, speedForPace } from './course'
@@ -77,7 +78,7 @@ export class Eggs {
   /** What somebody is saying right now and where, for the speech bubble. */
   speech: { text: string; at: () => Spot } | null = null
   husband: Runner | null = null
-  private bike = bicycle(); private prince = prince(); private coat = raincoat(); private sign = placard('自己報的馬', '含淚也要跑完'); private crew = troupe(); private hint = placard('據研究指出', '吐舌頭會跑更快！'); private train = cardboardTrain(CARS); private called = 0; private ridden = 0; private boost = 0; private ready = false; private cues: { wait: number; go: () => void }[] = []; private line = 0; private wait = 0; private spoke = 0; private reunion = -1
+  private bike = bicycle(); private prince = prince(); private coat = raincoat(); private sign = placard('自己報的馬', '含淚也要跑完'); private crew = troupe(); private hint = placard('據研究指出', '吐舌頭會跑更快！'); private train = cardboardTrain(CARS); private called = 0; private ridden = 0; private boost = 0; ready = false; private cues: { wait: number; go: () => void }[] = []; private line = 0; private wait = 0; private spoke = 0; private reunion = -1
   constructor(private sound: Sound, private tell: (text: string, seconds: number) => void) {
     this.coat.visible = false; this.group.add(this.bike, this.prince.root, this.coat, this.sign, this.hint, ...[...this.crew, ...this.train].map(q => q.model))
     for (const [sign, e] of [[this.sign, EGG.granny], [this.hint, EGG.tongue]] as const) { const g = place(e.s, e.d), h = g.heading + 0.8 * Math.PI * Math.sign(e.d); sign.position.set(g.x + Math.sin(h) * 0.3, g.y, g.z + Math.cos(h) * 0.3); sign.rotation.y = h }
@@ -116,7 +117,7 @@ export class Eggs {
       call(EGG.granny, '自己報的馬，含淚也要跑完！', 3.5); if (tired) cue(3, () => call(EGG.granny, '不要停下來，是你自己選的！', 3.5))
       cue(3.2, () => meet(tired ? { name: '舉牌阿嬤', text: '被阿嬤念了，體力 +4', stamina: 4, heart: 0 } : { name: '舉牌阿嬤', text: '阿嬤點點頭，繼續跑', stamina: 0, heart: 0 }))
     }
-    if (passing(EGG.tongue.s - 30)) { this.ready = true; call(EGG.tongue, '吐舌頭會跑更快喔！', 3.5); this.tell('按 T 吐舌頭', 4) }
+    if (passing(EGG.tongue.s - 30)) { this.ready = true; call(EGG.tongue, '吐舌頭會跑更快喔！', 3.5); this.tell(TOUCH ? '點「吐舌頭」' : '按 T 吐舌頭', 4) }
     if (this.boost === 5) { this.speech = { text: '😛', at: () => above(p.s, p.d, 2.15) }; this.spoke = 1.4; meet({ name: '吐舌頭跑更快', text: '吐舌頭！加速 5 秒，體力 +2', stamina: 2, heart: 0 }); cue(1.5, () => call(EGG.tongue, '有效！真的變快了！', 3.5)) }
     this.boost = Math.max(0, this.boost - dt)
     if (passing(EGG.tongue.s + 5) && this.ready) { this.ready = false; meet({ name: '吐舌頭跑更快', text: '舌頭沒吐出來，下次試試', stamina: 0, heart: 0 }) }
@@ -156,11 +157,11 @@ export class Eggs {
   handAt(s: number, d: number) { return d < 0 && Math.abs(s - EGG.troupe.s) < EGG.troupe.half && Math.abs(EGG.troupe.d - d) < 2.4 }
   private say(text: string, at: () => Spot) { this.speech = { text, at }; this.spoke = 2.6 }
 
-  draw(mesh: PeopleMesh, cam: THREE.Vector3, crowd: Crowd, time: number) {
+  draw(mesh: PeopleMesh, crowd: Crowd, time: number) {
     const s = crowd.player.s
     this.bike.visible = Math.abs(s - EGG.chant.s) < 150; this.prince.root.visible = Math.abs(s - EGG.prince.s) < 150; if (this.prince.root.visible) this.prince.dance(time)
-    if (this.bike.visible) { const p = place(EGG.chant.s - 0.5, EGG.chant.d); Object.assign(pose, { x: p.x, y: p.y + 0.17, z: p.z, heading: p.heading + Math.PI / 2 * Math.sign(EGG.chant.d) + Math.sin(time * 0.9) * 0.3, phase: 0, run: 0, cheer: 0.12 + 0.12 * Math.sin(time * 6.07), lean: Math.sin(time * 6.07) * 0.06, fade: 1 }); mesh.add(SINGER, pose, cam) }
-    const stand = (look: Look, e: { s: number; d: number }, turn: number, cheer: number, lean = 0, lift = 0) => { const p = place(e.s, e.d); mesh.add(look, Object.assign(pose, { x: p.x, y: p.y + lift, z: p.z, heading: p.heading + turn * Math.PI * Math.sign(e.d), phase: 0, run: 0, cheer, lean, fade: 1 }), cam); return p }
+    if (this.bike.visible) { const p = place(EGG.chant.s - 0.5, EGG.chant.d); Object.assign(pose, { x: p.x, y: p.y + 0.17, z: p.z, heading: p.heading + Math.PI / 2 * Math.sign(EGG.chant.d) + Math.sin(time * 0.9) * 0.3, phase: 0, run: 0, cheer: 0.12 + 0.12 * Math.sin(time * 6.07), lean: Math.sin(time * 6.07) * 0.06, fade: 1 }); mesh.add(SINGER, pose) }
+    const stand = (look: Look, e: { s: number; d: number }, turn: number, cheer: number, lean = 0, lift = 0) => { const p = place(e.s, e.d); mesh.add(look, Object.assign(pose, { x: p.x, y: p.y + lift, z: p.z, heading: p.heading + turn * Math.PI * Math.sign(e.d), phase: 0, run: 0, cheer, lean, fade: 1 })); return p }
     if (Math.abs(s - EGG.auntie.s) < 150) stand(AUNTIE, EGG.auntie, 0.72, 0.75 + 0.25 * Math.sin(time * 5), Math.sin(time * 3) * 0.04)
     this.sign.visible = Math.abs(s - EGG.granny.s) < 150; if (this.sign.visible) { stand(GRANNY, EGG.granny, 0.8, 1); this.sign.rotation.z = Math.sin(time * 2.2) * 0.05 }
     this.hint.visible = Math.abs(s - EGG.tongue.s) < 150
@@ -176,11 +177,11 @@ export class Eggs {
       const a = crowd.convoy?.cars[i]; q.model.visible = !!a; if (!a) return
       // Not between the camera and the player.
       const p = place(a.s, a.d), behind = s - a.s, heading = p.heading - Math.atan2(a.vd, a.v) * 0.7; if (behind > 0.5 && behind < 6.5 && Math.abs(a.d - crowd.player.d) < 0.9) { q.model.visible = false; return }
-      mesh.add({ ...base, shorts: 0x22252c, leg: 0xe8b48c, shoe: 0xf7d038, ...q.look, scale: 1, seed: 0.1 + i * 0.12 }, Object.assign(pose, { x: p.x, y: p.y, z: p.z, heading, phase: a.phase, run: 1, cheer: 0, lean: 0, fade: 1 }), cam)
+      mesh.add({ ...base, shorts: 0x22252c, leg: 0xe8b48c, shoe: 0xf7d038, ...q.look, scale: 1, seed: 0.1 + i * 0.12 }, Object.assign(pose, { x: p.x, y: p.y, z: p.z, heading, phase: a.phase, run: 1, cheer: 0, lean: 0, fade: 1 }))
       q.model.position.set(p.x, p.y - 0.022 - 0.034 * Math.cos(2 * a.phase + 0.5), p.z); q.model.rotation.y = heading
     })
     const wife = place(FINISH_S + 12, -3.6)
-    if (this.met.has('找老婆') && s > FINISH_S - 40) { Object.assign(pose, { x: wife.x, y: wife.y + 0.1, z: wife.z, heading: wife.heading + Math.PI, phase: 0, run: 0, cheer: 1, lean: 0, fade: 1 }); mesh.add(WIFE, pose, cam) }
+    if (this.met.has('找老婆') && s > FINISH_S - 40) { Object.assign(pose, { x: wife.x, y: wife.y + 0.1, z: wife.z, heading: wife.heading + Math.PI, phase: 0, run: 0, cheer: 1, lean: 0, fade: 1 }); mesh.add(WIFE, pose) }
     const h = this.husband; this.coat.visible = !!h
     if (h) {
       const q = place(h.s, h.d), c = Math.cos(q.heading), n = Math.sin(q.heading), lx = 0.34, lz = 0.24

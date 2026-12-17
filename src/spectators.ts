@@ -23,7 +23,7 @@ export class Spectators {
       const dx = f.pose.x - cam.x, dz = f.pose.z - cam.z; if (dx * dx + dz * dz > 150 * 150) continue
       const near = Math.max(0, 1 - Math.abs(f.s - focusS - 5) / 45), want = heat * (0.35 + near) > f.keen * 1.1 + 0.25 * Math.sin(time * 0.6 + f.s) ? 1 : 0
       f.pose.cheer += (want - f.pose.cheer) * 0.06
-      mesh.add(f.look, f.pose, cam)
+      mesh.add(f.look, f.pose)
     }
   }
   /** Is someone standing within arm's reach of a runner at (s, d)? */

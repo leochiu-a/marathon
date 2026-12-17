@@ -6,7 +6,7 @@
 <title>跑・台北 42K</title>
 <meta name="description" content="瀏覽器裡的 3D 台北馬拉松。和一千名電腦跑者從市民廣場出發，跑完全馬或半馬。">
 <meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:url" content="https://leochiu-a.github.io/marathon/">
-<meta property="og:title" content="跑・台北｜3D 台北馬拉松遊戲"><meta property="og:description" content="和一千名電腦跑者從市民廣場出發，跑完全馬或半馬。電腦瀏覽器打開就能玩。">
+<meta property="og:title" content="跑・台北｜3D 台北馬拉松遊戲"><meta property="og:description" content="和一千名電腦跑者從市民廣場出發，跑完全馬或半馬。瀏覽器打開就能玩。">
 <meta property="og:image" content="https://leochiu-a.github.io/marathon/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="仁愛路起跑，一千名跑者擠在起跑拱門前">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="瀏覽器 3D 馬拉松跑步遊戲。玩家和一千名電腦跑者從台北市民廣場起跑，用方向鍵控制配速與位置，管理體力，可以選全馬 42.195 公里或半馬 21.0975 公里，沿台北馬拉松各自的路線跑。全馬經過中正紀念堂、北門、總統府、中山橋、環東高架、河濱公園，進臺北田徑場；半馬在杭州南路折返，經景福門、中山橋、堤頂大道、麥帥一橋，終點在南京東路。沿途有阿彌陀佛、電音三太子、找老婆、變裝加油團、吐舌頭加速、破三列車、舉牌阿嬤等彩蛋。可以從任一賽段開始。寫實比例的低多邊形風格，天色從清晨到上午。3D running game, crowd simulation, three.js.">
@@ -33,6 +33,9 @@
   <section class="rank"><span>名次</span><b id="rank">–</b><small>/ 1,000</small></section>
   <section class="map"><canvas id="map" width="400" height="300"></canvas></section>
   <section class="keys"><kbd>↑</kbd><kbd>↓</kbd> 配速　<kbd>←</kbd><kbd>→</kbd> 移動　<kbd>空白</kbd> 衝刺　<kbd>C</kbd> 回頭看　<kbd>M</kbd> 聲音　<kbd>P</kbd> 暫停</section>
+  <section class="tools touch"><button data-key="KeyC">回頭</button><button data-key="KeyM">聲音</button><button data-key="KeyP">暫停</button></section>
+  <section class="steer touch"><button data-key="ArrowLeft" aria-label="往左">←</button><button data-key="ArrowRight" aria-label="往右">→</button></section>
+  <section class="drive touch"><button data-key="KeyT" id="tongue" hidden>吐舌頭</button><button data-key="ArrowUp">加速</button><button data-key="Space" class="sprint">衝刺</button><button data-key="ArrowDown">減速</button></section>
 </div>
 <div id="pop" aria-live="polite"></div>
 <div id="count"></div>
@@ -46,7 +49,7 @@
   <fieldset id="weathers"><legend>天氣</legend></fieldset>
   <fieldset id="stages"><legend>從哪裡開始</legend></fieldset>
   <p class="tip" id="stageNote"></p>
-  <p class="tip">↑↓ 調配速，左上角會告訴你體力撐不撐得到終點。快沒力就放慢，體力會回來。</p>
+  <p class="tip"><span class="mouse">↑↓ </span><span class="touch">加速、減速</span>調配速，<span class="mouse">左</span>上<span class="mouse">角</span><span class="touch">面</span>會告訴你體力撐不撐得到終點。快沒力就放慢，體力會回來。</p>
 </main>
 <main id="result" class="panel" hidden>
   <p class="eyebrow" id="rTitle"></p>
@@ -57,7 +60,7 @@
   <p id="rNote"></p>
   <button id="again">再跑一次</button><button id="menu" class="quiet">回標題</button>
 </main>
-<div id="paused" hidden>暫停中，按 P 繼續</div>
+<div id="paused" data-key="KeyP" hidden><span class="mouse">暫停中，按 P 繼續</span><span class="touch">暫停中，點一下繼續</span></div>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

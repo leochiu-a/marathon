@@ -30,6 +30,8 @@
 | M | 聲音 |
 | P | 暫停 |
 
+手機上會改成螢幕按鈕，畫質也會調低來保持順暢（設定在 `src/device.ts`）。
+
 ## 開發
 
 使用 TypeScript、three.js 和 Vite，需要 Node.js 和 pnpm。

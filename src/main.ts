@@ -11,8 +11,10 @@ import { Rain } from './world/rain'
 import { PACER_LOOK, PLAYER_LOOK, runnerLook } from './crowd/looks'
 import { PeopleMesh, type Look } from './crowd/mesh'
 import { Crowd } from './crowd/sim'
+import { QUALITY, TOUCH } from './device'
 import { $, hms, Hud, mmss } from './hud'
 import { rng } from './rng'
+import { touchKeys } from './touch'
 import { Confetti } from './world/props'
 import { sky } from './world/sky'
 import { tickWind } from './world/trees'
@@ -22,10 +24,10 @@ const FIELD = 1000, PLAYER_START = -24, COUNTDOWN = 7, SIP = 2 // SIP: stamina p
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view') as HTMLCanvasElement, antialias: false, powerPreference: 'high-performance', stencil: false })
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
-let dpr = Math.min(devicePixelRatio, 1.75)
+let dpr = Math.min(devicePixelRatio, QUALITY.pixels)
 renderer.setPixelRatio(dpr)
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(55, 1, 0.25, 1600)
-const light = sky(scene, renderer), confetti = new Confetti(), people = new PeopleMesh(FIELD + 2000), rain = new Rain()
+const light = sky(scene, renderer), confetti = new Confetti(), people = new PeopleMesh(FIELD + 2000, QUALITY.people), rain = new Rain()
 scene.add(people.group, confetti.mesh, rain.group)
 let weather = WEATHERS[0], dry = 1
 const hud = new Hud(), sound = new Sound()
@@ -36,12 +38,16 @@ const balloons = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 18, 14).
 balloons.castShadow = true; balloons.frustumCulled = false; scene.add(balloons)
 for (let i = 0; i < 9; i++) balloons.setColorAt(i, new THREE.Color([0xff5fa2, 0xffc45e, 0x27b3ac][i % 3]))
 
-const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType })
+const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: QUALITY.effects ? 0 : 4 })
 composer.addPass(new RenderPass(scene, camera))
-const ao = new N8AOPostPass(scene, camera); ao.configuration.aoRadius = 1.6; ao.configuration.distanceFalloff = 1; ao.configuration.intensity = 2.6; ao.configuration.color = new THREE.Color(0x2a1a2e); ao.configuration.halfRes = true; ao.setQualityMode('Medium')
-ao.autoDetectTransparency = false // its extra passes for see-through things walk the whole scene twice a frame, for a few panes and nets
-composer.addPass(ao)
-composer.addPass(new EffectPass(camera, new SMAAEffect(), new BloomEffect({ intensity: 0.55, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, mipmapBlur: true }), new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), new HueSaturationEffect({ saturation: 0.12 }), new VignetteEffect({ darkness: 0.36, offset: 0.28 })))
+// Contact shading, edge smoothing and glow each read the whole picture several times, which phones cannot afford
+if (QUALITY.effects) {
+  const ao = new N8AOPostPass(scene, camera); ao.configuration.aoRadius = 1.6; ao.configuration.distanceFalloff = 1; ao.configuration.intensity = 2.6; ao.configuration.color = new THREE.Color(0x2a1a2e); ao.configuration.halfRes = true; ao.setQualityMode('Medium')
+  ao.autoDetectTransparency = false // its extra passes for see-through things walk the whole scene twice a frame, for a few panes and nets
+  composer.addPass(ao)
+}
+const fine = QUALITY.effects ? [new SMAAEffect(), new BloomEffect({ intensity: 0.55, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, mipmapBlur: true })] : []
+composer.addPass(new EffectPass(camera, ...fine, new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), new HueSaturationEffect({ saturation: 0.12 }), new VignetteEffect({ darkness: 0.36, offset: 0.28 })))
 const resize = () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); composer.setSize(innerWidth, innerHeight) }
 addEventListener('resize', resize); resize()
 
@@ -51,6 +57,7 @@ let crowd: Crowd, looks: Look[], body: Body, targetPace = RACE.steady, sips = 0,
 let from = STAGES[0] // where the next race starts
 const camD = { v: 0.4, y: 0 }, eye = new THREE.Vector3(), look = new THREE.Vector3()
 const keys = new Set<string>()
+touchKeys()
 const late = () => from !== STAGES[0]
 
 function reset() {
@@ -145,7 +152,7 @@ function update(dt: number) {
       const draft = eggs.aboard(crowd) ? 2 : crowd.draft(); body.step({ v: p.v, draft, climb, wind, km: p.s > 0 ? kmAt(p.s) - kmAt(Math.max(0, s0)) : 0, raceSeconds: dt * rate })
       if (Math.floor(ph0 / Math.PI) !== Math.floor(p.phase / Math.PI)) sound.step(p.v / FASTEST, weather.wet)
       const now = stageAt(Math.max(0, p.s)); if (now !== stage) { stage = now; hud.pop(`${now.name}　${now.note}`, 4) }
-      if (p.s > MARK.kaidao + 18 && s0 <= MARK.kaidao + 18) hud.pop('按住 C 回頭看，總統府在身後', 3)
+      if (p.s > MARK.kaidao + 18 && s0 <= MARK.kaidao + 18) hud.pop(`按住${TOUCH ? '「回頭」' : ' C '}回頭看，總統府在身後`, 3)
       sipWait -= dt; const aid = aidNear(p.s)
       if (aid && p.d > aid.d - 2.3 && sips < 2 && sipWait < 0) { sips++; sipWait = 2; body.recover(SIP); sound.water(); hud.pop(`喝到水了，體力 +${SIP}`, 1.6) }
       if (AID.some(a => p.s > a.from - 40 && s0 <= a.from - 40)) { sips = 0; hud.pop('前方補給站，靠右側跑', 3) }
@@ -164,7 +171,10 @@ function update(dt: number) {
   else if (late()) { // the title page follows the pack through the chosen stage
     p.target = speedForPace(RACE.steady); crowd.step(dt, sinceGun, 0); if (p.s > Math.min(from.to, FINISH_S - 30)) reset()
   }
-  const still = mode === 'title' && !late()
+}
+/** Puts the camera, scenery and people where the race now is. Once per picture, however many steps the race took. */
+function stageView(dt: number) {
+  const p = crowd.player, still = mode === 'title' && !late()
   moveCamera(dt); light.setDay(dayAt(p.s))
   world.update(p.s, time, camera.position, light.day, light.haze, weather.cloud); fillPeople()
   dry += (Number(RACE.cover.some(([a, b]) => p.s > a && p.s < b)) - dry) * Math.min(1, dt * 2); const road = place(p.s, p.d); rain.update(time, camera.position, road, weather.rain * (1 - dry))
@@ -205,7 +215,7 @@ function bubble() {
 }
 const pose = { x: 0, y: 0, z: 0, heading: 0, phase: 0, run: 0, cheer: 0, fade: 1, lean: 0 }, M = new THREE.Matrix4(), balloon = new THREE.Vector3()
 function fillPeople() {
-  people.begin()
+  camera.updateMatrixWorld(); people.begin(camera); $('tongue').hidden = !eggs.ready
   const p = crowd.player, chasing = mode !== 'countdown' && (mode !== 'title' || late()), back = held('KeyC') && mode === 'race'
   let pacer = 0
   crowd.runners.forEach((a, i) => {
@@ -218,7 +228,7 @@ function fillPeople() {
       const behind = back ? a.s - p.s : p.s - a.s, side = Math.abs(a.d - camD.v)
       if (behind > 0.5 && behind < 6.2 && side < 1.25) pose.fade = Math.max(0, Math.min(1, (side - 0.62) / 0.6)); if (pose.fade < 0.15) pose.fade = 0
     }
-    const guise = eggs.lookFor(a); if (guise) pose.cheer = 1; people.add(guise ?? looks[i], pose, camera.position)
+    const guise = eggs.lookFor(a); if (guise) pose.cheer = 1; people.add(guise ?? looks[i], pose)
     if (a.pacer) for (let k = 0; k < 3; k++) {
       const sway = Math.sin(time * 1.7 + k * 2 + pacer) * 0.09; balloon.set(q.x + (k - 1) * 0.27 + sway, q.y + 2.3 + (k === 1 ? 0.3 : 0) + Math.abs(Math.sin(a.phase)) * 0.05 * a.run, q.z + sway + (k === 1 ? 0.16 : 0))
       const size = THREE.MathUtils.smoothstep(balloon.distanceTo(camera.position), 1, 2.6); M.makeScale(size, size, size).setPosition(balloon) // gone before one can fill the screen
@@ -226,7 +236,7 @@ function fillPeople() {
     }
   })
   balloons.count = pacer * 3; balloons.instanceMatrix.needsUpdate = true
-  eggs.draw(people, camera.position, crowd, time); bubble()
+  eggs.draw(people, crowd, time); bubble()
   world.drawFans(people, camera.position, Math.max(0, p.s), mode === 'title' ? 0.7 : heat, time)
   people.end()
 }
@@ -254,15 +264,15 @@ async function prepare(race: typeof RACE) {
   for (const at of world.build()) await show(at / 2)
   setWeather(weather)
   // Draw every stage once so that shaders and textures are ready before the race reaches them. The loading screen covers the canvas meanwhile.
-  for (const [i, q] of STAGES.entries()) { await show((1 + i / STAGES.length) / 2); from = q; reset(); update(0.001); composer.render() }
+  for (const [i, q] of STAGES.entries()) { await show((1 + i / STAGES.length) / 2); from = q; reset(); update(0.001); stageView(0.001); composer.render() }
   for (const b of document.querySelectorAll<HTMLButtonElement>('fieldset button')) b.disabled = false
-  go.disabled = false; choose(STAGES[0]); go.focus(); update(0.001); composer.render(); await show(1); document.body.classList.remove('loading'); last = performance.now(); renderer.setAnimationLoop(frame)
+  go.disabled = false; choose(STAGES[0]); go.focus(); update(0.001); stageView(0.001); composer.render(); await show(1); document.body.classList.remove('loading'); last = performance.now(); renderer.setAnimationLoop(frame)
 }
 let last = 0
 function frame(now: number) {
   const ms = now - last; last = now; if (document.hidden) return
-  if (!paused) { let dt = Math.min(0.1, ms / 1000); while (dt > 0) { const h = Math.min(dt, 1 / 40); update(h); dt -= h } if (mode !== 'title') adapt(Math.min(ms, 100)) }
+  if (!paused) { const dt = Math.min(0.1, ms / 1000); for (let left = dt; left > 0; left -= 1 / 40) update(Math.min(left, 1 / 40)); stageView(dt); adapt(Math.min(ms, 100)) }
   composer.render()
 }
 await prepare(RACES[0])
-if (import.meta.env.DEV) Object.assign(window, { game: { light, course: await import('./course'), get crowd() { return crowd }, get mode() { return mode }, get body() { return body }, get dpr() { return dpr }, get clock() { return raceClock }, renderer, camera, keys, begin, scene, get world() { return world }, get eggs() { return eggs }, race: (i: number) => prepare(RACES[i]), startAt: (i: number) => { choose(STAGES[i]); begin() }, stop: () => renderer.setAnimationLoop(null), draw: () => composer.render(), advance: (t: number) => { for (let q = 0; q < t; q += 1 / 40) update(1 / 40); composer.render() } } })
+if (import.meta.env.DEV) Object.assign(window, { game: { light, course: await import('./course'), get crowd() { return crowd }, get mode() { return mode }, get body() { return body }, get dpr() { return dpr }, get clock() { return raceClock }, renderer, camera, keys, begin, scene, get world() { return world }, get eggs() { return eggs }, race: (i: number) => prepare(RACES[i]), startAt: (i: number) => { choose(STAGES[i]); begin() }, stop: () => renderer.setAnimationLoop(null), draw: () => composer.render(), advance: (t: number) => { for (let q = 0; q < t; q += 1 / 40) { update(1 / 40); stageView(1 / 40) } composer.render() } } })

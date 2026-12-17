@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { QUALITY } from '../device'
 import type { Weather } from '../weather'
 import { worn } from './east'
 import { asphalt, soak } from './road'
@@ -49,7 +50,7 @@ export function sky(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
   scene.fog = new THREE.Fog(HAZE, 60, 700)
 
   const sun = new THREE.DirectionalLight(0xffdcc0, 2.6)
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; sun.shadow.radius = 3
+  sun.castShadow = true; sun.shadow.mapSize.set(QUALITY.shadowMap, QUALITY.shadowMap); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; sun.shadow.radius = 3
   const c = sun.shadow.camera, R = 44; c.left = -R; c.right = R; c.top = R; c.bottom = -R; c.near = 1; c.far = 240
   const fill = new THREE.HemisphereLight(DAWN.above, DAWN.below, 1.15), fog = scene.fog as THREE.Fog
   scene.add(sun, sun.target, fill)
@@ -70,7 +71,7 @@ export function sky(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
     },
     /** Keeps the crisp shadow area around the action, snapped to texels so edges don't shimmer. */
     follow(x: number, y: number, z: number) {
-      const step = (2 * R) / 2048 * 8
+      const step = (2 * R) / QUALITY.shadowMap * 8
       sun.target.position.set(Math.round(x / step) * step, y, Math.round(z / step) * step)
       sun.position.copy(sun.target.position).addScaledVector(SUN, 120)
     },

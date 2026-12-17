@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { QUALITY } from '../device'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { clearance, place, RING_S, ringCentre } from '../course'
 import { rng, type Rng } from '../rng'
@@ -59,7 +60,6 @@ function leafBall(r: Rng, centre: THREE.Vector3, rad: THREE.Vector3, count: numb
 }
 
 /** Where the detail of a planting drops: metres from the camera to the middle of its 90 m chunk. */
-const FAR = 120
 /** A street tree as they grow in Taipei: dark sinuous stems forking low, and a high loose crown with sky showing through it. */
 function camphor(seed: number, near: boolean) {
   const r = rng(seed), leaf = rng(seed + 50), parts: THREE.BufferGeometry[] = [], wood: THREE.BufferGeometry[] = [], V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), mid = V(0, 7.6, 0)
@@ -140,7 +140,7 @@ export class Grove {
         const spots = c.map(p => M.clone().compose(new THREE.Vector3(p.x, p.y, p.z).sub(mid), Q.setFromAxisAngle(up, p.turn ?? r.range(0, 6.28)), new THREE.Vector3(p.k, p.k * r.range(0.94, 1.08), p.k)))
         shapes![kind][i].forEach((shape, far) => {
           const mesh = new THREE.InstancedMesh(shape, shapes!.m, c.length); mesh.customDepthMaterial = shapes!.d; mesh.castShadow = kind === 'camphor' || kind === 'palm'; mesh.receiveShadow = true
-          spots.forEach((s, j) => mesh.setMatrixAt(j, s)); mesh.computeBoundingSphere(); lod.addLevel(mesh, far * FAR)
+          spots.forEach((s, j) => mesh.setMatrixAt(j, s)); mesh.computeBoundingSphere(); lod.addLevel(mesh, far * QUALITY.trees)
         })
         group.add(lod)
       }

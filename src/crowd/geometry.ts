@@ -11,7 +11,11 @@ export const ACC = { none: 0, headband: 1, cap: 2, ponytail: 3, poncho: 4, umbre
 interface Ring { y: number; rx: number; rz: number; cx?: number; cz?: number }
 type P3 = [number, number, number]
 
+/** high: up close. low: across the road. far: a figure a few pixels tall. */
+export type Detail = 'high' | 'low' | 'far'
+
 class Builder {
+  constructor(private coarse: boolean) {}
   pos: number[] = []; info: number[] = []; uv: number[] = []
   tri(a: P3, b: P3, c: P3, part: number, slot: number, acc: number, bend: (p: P3) => [number, number], uvs = [0, 0, 0, 0, 0, 0]) {
     for (const p of [a, b, c]) {
@@ -21,6 +25,7 @@ class Builder {
     this.uv.push(...uvs)
   }
   loft(rings: Ring[], segs: number, part: number, slot: number | ((x: number, y: number, z: number) => number), o: { acc?: number; bend?: (p: P3) => [number, number]; capTop?: boolean; capBottom?: boolean; square?: number } = {}) {
+    if (this.coarse) { segs = Math.min(segs, 4); if (rings.length > 3) rings = [rings[0], rings[rings.length >> 1], rings[rings.length - 1]] }
     const bend = o.bend ?? (() => [0, 0] as [number, number]), acc = o.acc ?? 0, e = o.square ?? 1
     const sp = (v: number) => Math.sign(v) * Math.abs(v) ** e
     const pt = (r: Ring, i: number): P3 => {
@@ -60,9 +65,9 @@ const smooth = (a: number, b: number, x: number) => { const t = Math.min(Math.ma
 // Joint heights must match the pivots in shader.ts.
 export const JOINT = { hipX: 0.088, hipY: 0.9, knee: 0.49, ankle: 0.09, shX: 0.198, shY: 1.385, elbow: 1.12, neck: 1.46 }
 
-export function runnerGeometry(detail: 'high' | 'low') {
-  const hi = detail === 'high', b = new Builder(), S = SLOT, J = JOINT
-  const n = hi ? 12 : 6
+export function runnerGeometry(detail: Detail) {
+  const hi = detail === 'high', far = detail === 'far', b = new Builder(far), S = SLOT, J = JOINT
+  const n = hi ? 12 : far ? 4 : 6
   const thin = <T,>(l: T[]) => hi ? l : l.filter((_, i) => i === 0 || i === l.length - 1 || i % 2 === 1)
 
   // Pelvis and torso
@@ -92,7 +97,7 @@ export function runnerGeometry(detail: 'high' | 'low') {
   }
   // Hair: a shell whose lower edge runs from forehead to nape
   {
-    const rows = hi ? 5 : 2
+    const rows = hi ? 5 : far ? 1 : 2
     const pt = (i: number, k: number): P3 => {
       const a = ((i + 0.5) / n) * Math.PI * 2, front = Math.cos(a)
       const y0 = front > 0.25 ? 1.672 : 1.535 + 0.137 * smooth(-0.5, 0.25, front)
@@ -148,5 +153,5 @@ export function runnerGeometry(detail: 'high' | 'low') {
       else { b.tri(a, d, c, PART.torso, S.bib, 0, z, [u0, 0, u1, 1, u1, 0]); b.tri(a, e, d, PART.torso, S.bib, 0, z, [u0, 0, u0, 1, u1, 1]) }
     }
   }
-  return b.build(hi ? 0.62 : 0.9)
+  return b.build(hi ? 0.62 : far ? 2 : 0.9)
 }

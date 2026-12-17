@@ -135,14 +135,16 @@ function depthMaterial() {
   return m
 }
 
-/** Draws any number of posed people with two levels of detail. Refilled every frame. */
+const clip = new THREE.Matrix4()
+/** Draws any number of posed people in view, with three levels of detail. Refilled every frame. */
 export class PeopleMesh {
   readonly group = new THREE.Group()
   private lods: { mesh: THREE.InstancedMesh; attrs: THREE.InstancedBufferAttribute[]; n: number }[]
-  constructor(private capacity: number, private nearDistance = 21) {
+  private view = new THREE.Frustum(); private eye = new THREE.Vector3(); private ball = new THREE.Sphere(new THREE.Vector3(), 5) // wide enough to keep the shadow of someone just out of the picture
+  constructor(private capacity: number, private reach: number[]) {
     uniforms.uDigits.value ??= digitAtlas()
     const mat = material(), depth = depthMaterial()
-    this.lods = (['high', 'low'] as const).map(detail => {
+    this.lods = (['high', 'low', 'far'] as const).map(detail => {
       const geo = runnerGeometry(detail)
       const attrs = ['iPose', 'iMisc', 'iColA', 'iColB'].map(name => {
         const a = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); a.setUsage(THREE.DynamicDrawUsage)
@@ -150,16 +152,16 @@ export class PeopleMesh {
       })
       const mesh = new THREE.InstancedMesh(geo, mat, capacity)
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false
-      mesh.castShadow = mesh.receiveShadow = true; mesh.customDepthMaterial = depth
+      mesh.castShadow = detail !== 'far'; mesh.receiveShadow = true; mesh.customDepthMaterial = depth
       this.group.add(mesh)
       return { mesh, attrs, n: 0 }
     })
   }
   static tick(time: number) { uniforms.uTime.value = time }
-  begin() { for (const l of this.lods) l.n = 0 }
-  add(look: Look, p: Pose, cam: THREE.Vector3) {
-    const dx = p.x - cam.x, dz = p.z - cam.z, dy = p.y - cam.y
-    const l = this.lods[dx * dx + dy * dy + dz * dz < this.nearDistance ** 2 ? 0 : 1]
+  begin(cam: THREE.PerspectiveCamera) { for (const l of this.lods) l.n = 0; this.eye.copy(cam.position); this.view.setFromProjectionMatrix(clip.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)) }
+  add(look: Look, p: Pose) {
+    this.ball.center.set(p.x, p.y + 1, p.z); if (!this.view.intersectsSphere(this.ball)) return
+    const away = this.eye.distanceTo(this.ball.center), l = this.lods[away < this.reach[0] ? 0 : away < this.reach[1] ? 1 : 2]
     if (l.n >= this.capacity) return
     const i = l.n++, o = i * 4, m = l.mesh.instanceMatrix.array as Float32Array, k = i * 16
     const c = Math.cos(p.heading) * look.scale, s = Math.sin(p.heading) * look.scale
@@ -173,8 +175,8 @@ export class PeopleMesh {
   }
   end() {
     for (const l of this.lods) {
-      l.mesh.count = l.n; l.mesh.instanceMatrix.needsUpdate = true
-      for (const a of l.attrs) a.needsUpdate = true
+      l.mesh.count = l.n; l.mesh.visible = l.n > 0
+      for (const a of [l.mesh.instanceMatrix, ...l.attrs]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * a.itemSize); a.needsUpdate = true }
     }
   }
 }
