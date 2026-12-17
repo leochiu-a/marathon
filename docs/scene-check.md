@@ -1,0 +1,43 @@
+# 賽道場景核對
+
+逐段比對遊戲畫面與真實賽道。這份文件只記錄差異，沒有改動任何場景程式。
+
+**怎麼比的**：遊戲用預設天氣（雨）、1440×900，從跑者視角每 22 m 截一張，重要地標再往左右各看一次。真實畫面在瀏覽器裡逐格看影片，位置關係再用地圖確認。程式行號以提交 `4ca524c` 為準。
+
+**參考來源**
+
+| 代號 | 來源 | 用途 |
+|---|---|---|
+| A | [2026 全馬路線官方影片](https://www.youtube.com/watch?v=kVUnZzGX390) | 全馬全程 |
+| B | [2026 半馬路線官方影片](https://www.youtube.com/watch?v=AZuWVHg2qQk) | 半馬全程 |
+| C | [2025 半馬跑者實跑](https://www.youtube.com/watch?v=C45YezjcORI) | 比賽當天的人潮、三角錐；畫面上有坡度 |
+| D | [2025 全馬跑者實跑](https://www.youtube.com/watch?v=jPgWgYw6xeg) | 比賽當天、濕路面、田徑場內 |
+| E | [2025 電視直播](https://www.youtube.com/watch?v=l8DRLmNKNYo) | 比賽當天的遠景 |
+| M1 | [開放街圖：北門、臺北車站](https://www.openstreetmap.org/#map=17/25.04750/121.51150) | 地標位置 |
+| M2 | [開放街圖：中正紀念堂、景福門](https://www.openstreetmap.org/#map=17/25.03650/121.51900) | 地標位置 |
+| M3 | [開放街圖：南京東路、田徑場](https://www.openstreetmap.org/#map=17/25.05120/121.55000) | 地標位置 |
+| N | 共用筆記 `video-trees-and-lamps.md` | 逐街的樹種與路燈，時間同 A |
+
+**嚴重度**：錯誤＝東西放錯地方或根本不存在；明顯＝一眼就不像；輕微＝細看才發現。
+
+**分支欄**：本機分支 `claude/trees-lamps-600540`（`c9e54c3`）已改善多少。這是讀它的差異內容判斷的，沒有實際跑過那個分支。它和目前的基準在 `stages.ts`、`trees.ts` 會有合併衝突。
+
+`s` 是遊戲裡離起點的公尺數。真實距離約縮成十分之一，所以「路太短」「坡太陡」有一部分是刻意取捨，遇到時會註明。
+
+## 全馬
+### 一、仁愛路（s 0–604，半馬相同）
+
+做得像的：圓環的弧面古銅大樓、圓塔和條紋大樓（[A 0:28–0:34](https://www.youtube.com/watch?v=kVUnZzGX390&t=28s)）、西段兩側椰林、國旗、公車專用道字樣、綠籬。
+
+| 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
+|---|---|---|---|---|---|---|---|
+| 仁1 | 錯誤 | 景福門偏在路的左側，路底正前方是開闊天空，遠處是總統府中央塔 | 景福門正對路中央，最後約 200 m 都擋在眼前，也遮住總統府 | [A 1:36–1:49](https://www.youtube.com/watch?v=kVUnZzGX390&t=96s)、M2（門在道路軸線左邊約 45 m） | `stages.ts:59` `jingfu()` | 門往左（南）移約 20–25 m，總統府留在軸線上。全、半馬的位置各設一次 | 未修（只讓周圍的樹變少） |
+| 仁2 | 錯誤 | 路口左前方的綠屋頂就是景福門本身，旁邊沒有另一座劇院 | 左側路邊有一棟綠屋頂、紅柱、黃藍簷的「劇院」（s≈545 往左看） | [A 1:45–1:49](https://www.youtube.com/watch?v=kVUnZzGX390&t=105s) 看不到這棟；M2 該處是一般大樓 | `west.ts:181-185` `eastGateCorner()` | 刪除。仁1 修好後，左邊的綠屋頂由景福門本身呈現 | 未修 |
+| 仁3 | 明顯 | 第一個補給站在信義路，兩側都有，已過 4 km | 設在 3.05 km，落在仁愛路（s 409–431） | [A 1:49–1:57](https://www.youtube.com/watch?v=kVUnZzGX390&t=109s)（字幕寫明即將進入第一個補給站） | `races.ts:86`、`races.ts:119` 的 `aid` | 移到信義路。其他站見「跨段問題」 | 未修 |
+| 仁4 | 明顯 | 椰子葉深綠、葉束厚，樹幹灰白 | 葉子亮黃綠，像羽毛 | [A 1:14–1:44](https://www.youtube.com/watch?v=kVUnZzGX390&t=74s)、[D 11:30](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=690s) | `trees.ts:83` `palm()` | 降低亮度與飽和度，葉片加寬、下垂 | 部分 |
+| 仁5 | 明顯 | 四段右側是半禿、淺色樹幹的大樹；三段右側才是深色樟樹 | 全線同一種圓胖深色樹 | [A 0:12–0:34](https://www.youtube.com/watch?v=kVUnZzGX390&t=12s)、[A 0:36–1:06](https://www.youtube.com/watch?v=kVUnZzGX390&t=36s)、N | `trees.ts:153` `renaiTrees()` | 依路段換樹種 | 部分 |
+| 仁6 | 明顯 | 樹下是草和泥土，外緣有連續矮綠籬和高路緣 | 路緣內側先鋪一條淺色磚面，人站在上面 | [A 0:42–1:06](https://www.youtube.com/watch?v=kVUnZzGX390&t=42s)、[A 1:22–1:30](https://www.youtube.com/watch?v=kVUnZzGX390&t=82s)、[C 10:00](https://www.youtube.com/watch?v=C45YezjcORI&t=600s) | `road.ts:83` `renaiRoad()` 的 `paving` | 這條窄磚面改成草或土，綠籬連續種 | 未修 |
+| 仁7 | 明顯 | 二段到一段左側是雙黃線，線外還有一條對向車道；中間單條白虛線 | 全線中央雙白線，左緣一條黃線 | [A 1:14–1:45](https://www.youtube.com/watch?v=kVUnZzGX390&t=74s)、[C 16:50–18:20](https://www.youtube.com/watch?v=C45YezjcORI&t=1010s) | `road.ts:89` 起 `renaiRoad()` 的 Lane markings | 圓環以西改為左雙黃、中央單虛線、右側雙白 | 未修 |
+| 仁8 | 輕微 | 三、四段雙白線偏右，不在正中央 | 在正中央 | [A 0:12–1:06](https://www.youtube.com/watch?v=kVUnZzGX390&t=12s)、[E 45:00](https://www.youtube.com/watch?v=l8DRLmNKNYo&t=2700s) | 同上 | 往右移約 1 m | 未修 |
+| 仁9 | 輕微 | 圓環中間是低草坪、修剪矮籬和少數樹 | 樹偏多偏高，擋住對面大樓 | [A 0:28–0:34](https://www.youtube.com/watch?v=kVUnZzGX390&t=28s) | `trees.ts:153` `renaiTrees()` | 減少島上的樹 | 部分 |
+| 仁10 | 輕微 | 建國高架是青綠鋼梁，上面有粉褐與白色隔音牆；新生高架有玻璃隔音牆和成排藍色指標 | 兩座都是素色板，沒有隔音牆和標誌 | [A 0:38](https://www.youtube.com/watch?v=kVUnZzGX390&t=38s)、[A 0:54](https://www.youtube.com/watch?v=kVUnZzGX390&t=54s) | `stages.ts:33` `overpass()`、`stages.ts:45` | `overpass()` 加可選的隔音牆，橋上掛藍牌 | 未修 |
