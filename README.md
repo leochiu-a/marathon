@@ -2,7 +2,7 @@
 
 瀏覽器裡的 3D 台北馬拉松。和一千名電腦跑者從市民廣場出發，控制配速、管理體力，跑完全馬或半馬。
 
-**線上試玩：https://leochiu-a.github.io/marathon/**（需要鍵盤）
+[**▶ 線上試玩**](https://leochiu-a.github.io/marathon/)（需要鍵盤）
 
 [![仁愛路起跑，前方是擠滿跑者的起跑拱門](docs/start.jpg)](https://leochiu-a.github.io/marathon/)
 
