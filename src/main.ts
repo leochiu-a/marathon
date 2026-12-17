@@ -152,7 +152,7 @@ function update(dt: number) {
       const draft = eggs.aboard(crowd) ? 2 : crowd.draft(); body.step({ v: p.v, draft, climb, wind, km: p.s > 0 ? kmAt(p.s) - kmAt(Math.max(0, s0)) : 0, raceSeconds: dt * rate })
       if (Math.floor(ph0 / Math.PI) !== Math.floor(p.phase / Math.PI)) sound.step(p.v / FASTEST, weather.wet)
       const now = stageAt(Math.max(0, p.s)); if (now !== stage) { stage = now; hud.pop(`${now.name}　${now.note}`, 4) }
-      if (p.s > MARK.kaidao + 18 && s0 <= MARK.kaidao + 18) hud.pop(`按住${TOUCH ? '「回頭」' : ' C '}回頭看，總統府在身後`, 3)
+      if (!TOUCH && p.s > MARK.kaidao + 18 && s0 <= MARK.kaidao + 18) hud.pop('按住 C 回頭看，總統府在身後', 3)
       sipWait -= dt; const aid = aidNear(p.s)
       if (aid && p.d > aid.d - 2.3 && sips < 2 && sipWait < 0) { sips++; sipWait = 2; body.recover(SIP); sound.water(); hud.pop(`喝到水了，體力 +${SIP}`, 1.6) }
       if (AID.some(a => p.s > a.from - 40 && s0 <= a.from - 40)) { sips = 0; hud.pop('前方補給站，靠右側跑', 3) }
