@@ -124,3 +124,18 @@
 | 河5 | 輕微 | 迎風段回程有兩面牆夾著的下凹步道，一側是綠紅相間的圍籬 | 沒有 | [A 15:44–15:48](https://www.youtube.com/watch?v=kVUnZzGX390&t=944s)、[D 43:00](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=2580s) | `stages.ts:426-431` | 加 20 m 圍籬 | 未修 |
 | 河6 | 輕微 | 遠處有 101 和山脈天際線 | 看不到 101，山很淡 | [A 16:54–17:04](https://www.youtube.com/watch?v=kVUnZzGX390&t=1014s)、[A 15:28–15:40](https://www.youtube.com/watch?v=kVUnZzGX390&t=928s) | `hills.ts`、`stages.ts:450` | 折返後的遠景加 101 剪影 | 未修 |
 | 河7 | 輕微 | 步道邊是短白柱加藍色底座的燈，另一段是灰柱雙短臂燈 | 單一種路燈 | [A 14:36–14:48](https://www.youtube.com/watch?v=kVUnZzGX390&t=876s)、[D 35:20](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=2120s)、N | `stages.ts:454` | 依段換燈 | 部分 |
+
+### 八、南京東路到終點（s 3380–3825）
+
+做得像的：塔悠路青綠高架（[A 17:38–17:46](https://www.youtube.com/watch?v=kVUnZzGX390&t=1058s)）、田徑場入口順序、A 入口、藍色跑道、看臺在右側、終點門、兩側布條（[D 58:30–1:00:00](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3510s)）。小巨蛋在轉彎前位於左前方、轉進通道後在右側，位置正確（M3、[A 18:55–19:04](https://www.youtube.com/watch?v=kVUnZzGX390&t=1135s)）。
+
+| 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
+|---|---|---|---|---|---|---|---|
+| 終1 | 明顯 | 南京東路很寬：右側先是分隔島或匝道牆，再是對向車道，右邊建築約 30 m 外 | 沒有分隔島，兩側店面夾成窄街 | [A 18:06–18:55](https://www.youtube.com/watch?v=kVUnZzGX390&t=1086s)、[D 52:40–57:20](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3160s) | `stages.ts:558` `finale()`、`stages.ts:571`、`stages.ts:578` | 右側加分隔島與三條對向車道，右邊建築從 14.2 移到約 30 | 未修 |
+| 終2 | 明顯 | 小巨蛋是深色大圓盤屋頂外挑，下面玻璃和斜柱。進通道後屋簷就在右手邊頭上 | 直條紋圓筒加圓錐頂，被樹擋住 | [A 18:55–19:04](https://www.youtube.com/watch?v=kVUnZzGX390&t=1135s)、[D 58:20–58:40](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3500s) | `stages.ts:500-504` `arena()` | 改成外挑的扁平深色屋頂，通道右側的樹在中段後拿掉。招牌用一般字樣 | 未修 |
+| 終3 | 明顯 | 終點看臺屋頂是深色外露鋼桁架，往跑道上方彎曲 | 一片淺白色薄板 | [D 59:00–1:00:00](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3540s) | `stadium.ts:59` 起（White steel roof） | 加桁架線條，顏色改灰；弧度加大 | 未修 |
+| 終4 | 明顯 | 塔悠路右側是寬植栽帶，樹高且密，中間夾椰子，建築很遠 | 右側較空，後段店面貼近 | [A 17:16–17:38](https://www.youtube.com/watch?v=kVUnZzGX390&t=1036s)、[D 46:50–49:30](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=2810s) | `stages.ts:573-580` | 右側種兩排高樹，後段店面外移 | 已修（樹；店面未動） |
+| 終5 | 明顯 | 轉進田徑場前，左側是一排密而整齊的瘦樹，後面白色長建築 | 樹稀疏，左邊白帳篷和店面 | [A 18:52–18:55](https://www.youtube.com/watch?v=kVUnZzGX390&t=1132s)、[D 57:50–58:10](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3470s) | `stages.ts:581-582` | 密排瘦樹，帳篷移到右側 | 部分（樹） |
+| 終6 | 輕微 | 對向車道當時有半馬跑者往同方向跑 | 看不到 | [D 52:40–54:40](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3160s) | 無（新增） | 終1 完成後再考慮 | 未修 |
+| 終7 | 輕微 | 最後一段南京東路左側是連續紫色布條、紫色氣球和人潮 | 一般護欄 | [D 57:50–58:20](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3470s) | `stages.ts:584` | 最後 40 m 改布條 | 未修 |
+| 終8 | 輕微 | 田徑場外看到中低樓和遠山 | 一圈高樓，像在市中心盆地 | [D 59:00](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3540s)、[D 1:00:00](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=3600s) | `stages.ts:585` `q.blocks(...)` | 這一段把 `tall` 降到約 0.7 | 未修 |
