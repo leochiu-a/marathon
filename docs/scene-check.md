@@ -172,3 +172,17 @@
 | 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
 |---|---|---|---|---|---|---|---|
 | 半直1 | 輕微 | 樂群一路的低橋像短箱涵，柱子漆黃黑斜紋，路從下面鑽過去 | 一般高架橋 | [B 10:48–10:50](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=648s) | `stages.ts:289` 第二個 `overpass(...)` | 柱子移近路邊、橋面壓低一點 | 未修 |
+
+### 十二、堤頂大道與麥帥一橋（s 1987–2524）
+
+做得像的：橘色鋼柱、左側綠色防眩板、白色門架、下坡右側波浪隔音牆、河邊高壓電塔。使用者先前說「上橋怪怪的」，以下麥1 到麥3 是對照後找到的原因。
+
+| 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
+|---|---|---|---|---|---|---|---|
+| 麥1 | 明顯 | 上坡時高架橋在左上方，右半邊完全是天空和樹，過了白門架才移到正上方 | 高架在約 60 m 內就移到頭頂，兩座白門架端正地跨在路中央，像走進隧道 | [B 14:14–14:20](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=854s)、[C 1:19:50–1:20:30](https://www.youtube.com/watch?v=C45YezjcORI&t=4790s) | `macarthur.ts:26` `side()`、`macarthur.ts:67` White portals | `side()` 的移動延後到 u≈40–66；前兩座門架左腳再往左，右腳貼路肩 | 未修 |
+| 麥2 | 明顯 | 上坡平緩，實跑畫面顯示約 5%，橋頂接近平 | 59 m 升 6.5 m（約 11%） | [C 1:19:50–1:22:10](https://www.youtube.com/watch?v=C45YezjcORI&t=4790s) | `races.ts:117` 的 `height`（`m.maishuai - 4` 到 `m.maishuai + 55`） | 起點提前到 `maishuai - 30`，高度降到約 5 m。高架底部 `level()` 跟著降 | 未修 |
+| 麥3 | 明顯 | 上坡前是迴轉匝道，先從高架下繞進去，再接上坡 | 從堤頂大道直角右轉就上坡 | [B 14:06–14:14](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=846s) | `races.ts:104` `mark('maishuai')` 前的 `arc(22, RIGHT)` | 轉彎半徑加大到約 35，轉彎中就看得到左側高架 | 未修 |
+| 麥4 | 明顯 | 鋼結構是明亮黃橘色，柱子垂直粗大 | 暗褐橘色 | [B 14:20–14:22](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=860s)、[C 1:21:10](https://www.youtube.com/watch?v=C45YezjcORI&t=4870s) | `macarthur.ts:19` `ORANGE` | 顏色調亮調黃，例如 `0xe09a2c` | 未修 |
+| 麥5 | 輕微 | 下坡時上方是好幾條交疊的彎匝道 | 一條彎橋加一座直橋 | [B 14:26](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=866s) | `stages.ts:541` 的 `overpass(...)` | 換成彎匝道（可用分支的 `flyover.ts`） | 未修 |
+| 麥6 | 輕微 | 堤頂大道的跨越橋是淡灰綠色 | 飽和翠綠 | [B 12:36](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=756s)、[B 12:52](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=772s)、[C 1:18:00](https://www.youtube.com/watch?v=C45YezjcORI&t=4680s) | `stages.ts:511` | 改 `0x9fb3a8` 一類的灰綠 | 未修 |
+| 麥7 | 輕微 | 堤頂大道後段左側一直有高架橋與綠籬分隔島，右側黑牆與樹 | 高架只在最後一段出現 | [C 1:16:40–1:18:00](https://www.youtube.com/watch?v=C45YezjcORI&t=4600s)、[B 13:36](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=816s) | `stages.ts:518` `deck(...)` | 起點提前約 60 m | 未修 |
