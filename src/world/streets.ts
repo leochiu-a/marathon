@@ -16,7 +16,7 @@ export const CHONGQING: { left: Lot[]; right: Lot[] } = {
   { w: 12, floors: 6, style: 1, tint: 0xc98e72, name: ['茶葉', GREEN, YELLOW], up: [['中醫診所', WHITE, GREEN]] },
 ],
  right: [
-  { w: 13, floors: 9, style: 3, tint: 0xd3d6d8, front: [0x1b315f, 1], name: ['日光旅店', NAVY, '#f0c060'], up: [['旅店', NAVY, WHITE], ['咖啡', GREEN, WHITE]], columns: 0x8f9092 },
+  { w: 13, floors: 9, style: 2, tint: 0x6fb59a, front: [0xe6e4da, 2], name: ['日光旅店', NAVY, '#f0c060'], up: [['旅店', NAVY, WHITE], ['咖啡', GREEN, WHITE]], columns: 0x8f9092 },
   { w: 11, floors: 8, style: 4, tint: 0xe6e0d6, name: ['眼鏡行', WHITE, BLACK], up: [['眼鏡', BLACK, WHITE]], banner: 'portrait' },
   { w: 9, floors: 6, style: 0, tint: 0xa5a39b, name: ['排骨麵', RED, WHITE], up: [['排骨麵', WHITE, RED], ['國華書局', WHITE, BLACK], ['體育用品', RED, WHITE]] },
   { w: 8, floors: 7, style: 0, tint: 0xd9d2c4, front: [0x5b3690, 1], name: ['驗光配鏡', PURPLE, WHITE], up: [['當舖', YELLOW, BLACK], ['驗光', PURPLE, YELLOW], ['補習班', RED, WHITE]] },
@@ -83,3 +83,31 @@ export const ZHONGSHAN: { left: Lot[]; right: Lot[] } = {
   { w: 14, floors: 11, style: 2, tint: 0x66737c, name: ['餐酒館', BLACK, RED], up: [['燒肉', RED, WHITE]] },
  ],
 }
+
+/** Only the right-hand side: on the left a wooded strip and the opposite lanes lie between. */
+export const ZHONGHUA: Lot[] = [
+  { w: 12, floors: 6, style: 0, tint: 0xe0dcd2, name: ['牙醫診所', TEAL, WHITE], up: [['牙醫', TEAL, WHITE], ['中醫', GREEN, WHITE]] },
+  { w: 15, floors: 14, style: 2, tint: 0x8fd0c4, ribs: 0xcfe0dc },
+  { w: 17, floors: 8, style: 3, tint: 0xfff6e2, ribs: 0xe6dcc6, name: ['百貨公司', '#efe9dc', '#7a5a2c'] },
+  { w: 14, floors: 12, style: 2, tint: 0x9aaab4, round: true },
+  { w: 13, floors: 7, style: 2, tint: 0x3c444c, front: [0x17181b, 2], name: ['影城', BLACK, WHITE], banner: 'pink' },
+  { w: 12, floors: 9, style: 4, tint: 0xc8c6c0, name: ['鐘錶行', NAVY, YELLOW], up: [['鐘錶', NAVY, YELLOW], ['皮鞋', RED, WHITE]] },
+]
+
+/** 忠孝西路: the stone post office, then offices over a grey stone base. */
+export const ZHONGXIAO: Lot[] = [
+  { w: 18, floors: 4, style: 4, tint: 0xb3a88e },
+  { w: 16, floors: 13, style: 4, tint: 0xb9b6ae, front: [0x77736a, 2], name: ['補習班大樓', '#77736a', WHITE], up: [['升學補習', RED, WHITE], ['公職', BLUE, WHITE], ['留學', NAVY, WHITE]] },
+]
+
+/** 明水路, left: old walk-ups by the bridge, then flats in brown-pink tile round an orange warehouse. */
+export const MINGSHUI: Lot[] = [
+  { w: 13, floors: 4, style: 0, tint: 0xd9d0bb },
+  { w: 12, floors: 5, style: 0, tint: 0xe4dcc8 },
+  { w: 16, floors: 14, style: 4, tint: 0xd9a08e },
+  { w: 22, floors: 2, style: 3, tint: 0xd98a52, front: [0xc9753f, 2], ribs: 0xe9e2d4 },
+  { w: 14, floors: 15, style: 4, tint: 0x5a5e66, ribs: 0x44484f },
+  { w: 15, floors: 12, style: 4, tint: 0xd6a49c },
+  { w: 12, floors: 7, style: 4, tint: 0xf2f0ea },
+  { w: 17, floors: 13, style: 4, tint: 0xc99a88 },
+]

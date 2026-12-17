@@ -10,7 +10,7 @@ import { rng } from '../rng'
 import { shopfronts } from './shopfronts'
 import { band, Site } from './site'
 import { bus, mailboxes, metro } from './street'
-import { CHONGQING, NANJING, ZHONGSHAN } from './streets'
+import { CHONGQING, MINGSHUI, NANJING, ZHONGHUA, ZHONGSHAN, ZHONGXIAO } from './streets'
 import { renaiTrees } from './trees'
 
 const two = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide })
@@ -105,7 +105,29 @@ function memorial() {
   signals(q.casting, q.group, M.hangzhou - 30, 8.3, '信義路一段', "Sec. 1, Xinyi Rd."); signals(q.casting, q.group, half ? gaps[0] + 8 : M.aiguo - 28, 8.3, '杭州南路', 'Hangzhou S. Rd.')
   if (half) signals(q.casting, q.group, M.south - 30, 8.3, '愛國東路', 'Aiguo E. Rd.')
   q.reserve(-656, 0, 30, 36); q.reserve(-820, 0, 160, 20)
-  q.blocks({ from: M.memorial - 130, to: M.zhongshan, only: (x, z) => z > 20 || (!half && x < -600) }); return q.finish()
+  q.reserve(-765, 158, 34, 26); q.blocks({ from: M.memorial - 130, to: M.zhongshan, only: (x, z) => z > 20 || (!half && x < -600) }); return q.finish()
+}
+
+/** 中華路: a wooded strip and the opposite lanes on the left, a footbridge near the end, and the roads either side of it. */
+function zhonghua(q: Site) {
+  const b = q.still, s0 = M.zhonghua + 2, s1 = M.zhongxiao - 27
+  { // 小南門, in the trees of 愛國西路
+    const p = place(M.palace + 70, -26); eastGate(q.casting, at(p.x, 0, p.z, p.heading + Math.PI / 4, 0.62)); q.reserve(p.x, p.z, 13, 13); const e = place(M.palace + 54, -17); q.reserve(e.x, e.z, 20, 9)
+  }
+  { // Pink flats with a tall hoarding close the view along 愛國西路
+    const m = at(-779, 0, 158); q.reserve(-786, 158, 9, 18); building(b, m, 34, 14, 11, 4, 0.2, true, 0xdda596)
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(10, 17), board(600, 1020, '#2aa7cf', g => { g.fillStyle = '#fff'; g.font = `900 190px ${FONT}`; g.fillText('臺北', 300, 300); g.fillText('起跑', 300, 520); g.font = `700 64px ${FONT}`; g.fillText('一步一步跑', 300, 760) })); t.position.set(-777.8, 25, 163); t.rotation.y = Math.PI / 2; q.group.add(t)
+  }
+  b.add(asphalt, ribbon(s0, s1, -27.5, -15.5, 0.014), null); b.add(paving, ribbon(s0, s1, -31, -27.5, 0.1), null); b.add(grass, ribbon(s0, s1, -15.5, -11.5, 0.12), null)
+  for (const [s, c] of [[18, 0xd9a021], [52, 0x2f8a5c], [84, 0x2f6fb0]]) { const p = place(s0 + s, -20), z = place(s0 + s, -21.5); bus(q.casting, at(p.x, 0, p.z, p.heading + Math.PI), c); q.reserve(z.x, z.z, 1, 1) }
+  { const p = place((s0 + s1) / 2, -21.5); q.reserve(p.x, p.z, 6, (s1 - s0) / 2) }
+  q.trees('camphor', s0 + 4, s1, 14.4, 6.5, [1, 1.3], [-1])
+  // Footbridge with a glass hood over its stairs
+  const c = M.zhongxiao - 48; overpass(q, c, { y: 6.6, w: 4.4, len: 50, color: 0x557566, girder: true })
+  { const p = place(c, 19), m = at(p.x, 0, p.z, p.heading); b.add(glass, new THREE.CylinderGeometry(4.6, 4.6, 11, 28, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).translate(0, 7, 0), m, 0xa9c6c6); for (const x of [-4.3, 4.3]) b.box(solid, m, 0.4, 7, 11, x, 3.5, 0, 0x4b5a55); for (let i = -2; i <= 2; i++) b.add(solid, new THREE.TorusGeometry(4.65, 0.14, 6, 24, Math.PI).translate(0, 7, i * 2.7), m, 0x43524d) }
+  scaffold(b, at(-690, 0, -104), 17, 58, 18); q.reserve(-690, -104, 11, 12)
+  shopfronts(q, [], ZHONGHUA, s0 + 8, { to: M.zhongxiao - 37, d: 14.2, depth: 12, check: true })
+  shopfronts(q, [], ZHONGXIAO, M.zhongxiao, { to: M.chongqing - 8, d: 13.6, depth: 11 })
 }
 
 /** North Gate (承恩門): a small brick fort under a swallowtail roof. */
@@ -129,9 +151,9 @@ function palace() {
     const t = roof(54, 42, 9, 1.5, 0.55); t.translate(0, 21, 0); b.add(solid, t, m, 0xb5563a); b.box(solid, m, 0.6, 5, 24, -25.4, 8, 0, 0x4a5560)
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(16, 3), board(768, 144, '#f3ede2', g => { g.fillStyle = '#21407a'; g.font = `900 92px ${FONT}`; g.fillText('臺北車站', 384, 76) })); sign.position.set(-613.6, 15.5, -34); sign.rotation.y = -Math.PI / 2; q.group.add(sign)
   }
+  zhonghua(q)
   for (const d of [16, 21.5]) q.trees('camphor', g.from + 2, M.zhonghua - 22, d, 7.5, [0.95, 1.25]) // 愛國西路 runs through a small wood
-  { const p = place(M.zhonghua + 92, -34), m = at(p.x, 0, p.z, p.heading); scaffold(q.still, m, 17, 58, 18); q.reserve(p.x, p.z, 11, 12) }
-  q.row(M.zhonghua - 20, M.zhongxiao, -1, 14.2, { mix: 0.75, tall: [11, 17], talls: [4, 3, 1, 0], busy: 0.75 }); q.row(M.zhonghua, M.zhongxiao, 1, 14.2, { mix: 0.6, talls: [4, 3, 1], busy: 0.75 }); q.row(M.zhongxiao - 4, M.chongqing, -1, 14.2, { mix: 0.5, tall: [9, 14], talls: [0, 3, 1], busy: 1 }); q.row(M.zhongxiao, M.chongqing, 1, 14.2, { busy: 1 }); q.reserve(-585, 99, 22, 46)
+  q.row(M.zhonghua + 24, M.zhongxiao - 20, -1, 31, { mix: 0.5, tall: [11, 16], styles: [1, 4, 0], talls: [4, 1], busy: 0.3 }); q.row(M.zhonghua, M.zhongxiao, 1, 14.2, { mix: 0.6, talls: [4, 3, 1], busy: 0.75 }); q.row(M.zhongxiao - 4, M.chongqing, -1, 14.2, { mix: 0.5, tall: [9, 14], talls: [0, 3, 1], busy: 1 }); q.row(M.zhongxiao, M.chongqing, 1, 14.2, { busy: 1 }); q.reserve(-585, 99, 22, 46)
   for (const k of [-1, 1]) q.bed(g.from + 6, M.zhonghua - 14, k); q.bed(M.zhonghua + 14, M.zhongxiao - 14, -1)
   mailboxes(q.casting, M.zhonghua + 34, 9.6); metro(q.still, q.casting, M.zhonghua - 40, 12.6); q.scooters(M.zhonghua + 12, M.chongqing - 14, 1); q.scooters(M.zhongxiao + 14, M.chongqing - 12, -1)
   q.trees('camphor', g.from, M.zhongxiao - 14, 10.4, 8, [0.85, 1.1]); q.trees('camphor', M.zhongxiao + 10, M.chongqing - 16, 10.4, 15, [0.7, 0.85]); q.lamps(g.from + 6, g.to, 9, 28)
@@ -210,18 +232,26 @@ const solidSign = (t: string) => board(640, 110, '#f4f3ef', g => { g.fillStyle =
 
 function dazhi() {
   const g = span('dazhi'), q = new Site(g.from, g.to, 73), b = q.still, a = M.dazhi + 16, gaps = [M.dazhi + 150], o = shift(), half = RACE.id === 'half', next = half ? M.tiding : M.viaduct
-  q.street(a, g.to + 4, { gaps }); overpass(q, M.dazhi + 30); overpass(q, M.lequn + 66, { color: 0x77756f, len: 60, w: 10, y: 6.8 })
+  q.street(a, g.to + 4, { gaps }); overpass(q, M.dazhi + 104); overpass(q, M.lequn + 66, { color: 0x77756f, len: 60, w: 10, y: 6.8 })
   { // Supporters hang a banner from the low bridge on 樂群一路; beyond it stand the glass towers of 大直
     const p = place(M.lequn + 60.7, 0), t = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.2), board(1000, 120, '#b3231f', c => { c.fillStyle = '#fff'; c.font = `900 84px ${FONT}`; c.fillText('全臺北　為你加油', 500, 64) })); t.applyMatrix4(at(p.x, 7.1, p.z, p.heading + Math.PI)); q.group.add(t)
-    const c = place(M.lequn + 92, -40), m = at(c.x, 0, c.z); towers(q); b.add(glass, new THREE.CylinderGeometry(15, 13, 50, 40, 1).translate(0, 25, 0), m, 0x4f8fae); for (let i = 1; i < 14; i++) b.add(solid, new THREE.CylinderGeometry(15.1, 15.1, 0.3, 40).translate(0, i * 3.5, 0), m, 0x9fc3d0)
-    const d = place(M.lequn + 88, -76), n = at(d.x, 0, d.z, d.heading); b.box(facades[2], n, 26, 66, 22, 0, 33, 0, 0x6d747c, TILE); b.box(solid, n, 27, 1.4, 23, 0, 66.5, 0, 0x55595e)
+    const c = place(M.lequn + 92, -40), m = at(c.x, 0, c.z); towers(q); b.add(glass, new THREE.CylinderGeometry(15, 13, 50, 40, 1).translate(0, 25, 0), m, 0x77838f); for (let i = 1; i < 14; i++) b.add(solid, new THREE.CylinderGeometry(15.1, 15.1, 0.3, 40).translate(0, i * 3.5, 0), m, 0xb4bcc4)
+    const d = place(M.lequn + 88, -76), n = at(d.x, 0, d.z, d.heading); b.box(facades[2], n, 26, 66, 22, 0, 33, 0, 0x6d747c, TILE); b.box(solid, n, 27, 1.4, 23, 0, 66.5, 0, 0x55595e); for (let x = -12.5; x <= 12.6; x += 2.5) for (const z of [-11.2, 11.2]) b.box(solid, n, 0.6, 66, 0.6, x, 33, z, 0xc3c7ca)
+    const e = place(M.lequn + 140, -50), u = at(e.x, 0, e.z); b.add(glass, new THREE.SphereGeometry(1, 40, 20, 0, 6.2832, 0, Math.PI / 2).scale(18, 40, 18), u, 0x4a7f90); for (let i = 1; i < 11; i++) { const y = i * 3.5, R = 18 * Math.sqrt(1 - (y / 40) ** 2) + 0.12; b.add(solid, new THREE.CylinderGeometry(R, R, 0.35, 40).translate(0, y, 0), u, 0xa8cdd4) } // the blue glass dome on 堤頂大道
   }
   for (const k of [-1, 1]) q.bed(a + 24, g.to, k, { gaps })
   // Keelung River on the right with a grassy bank
   // (on the half course it bends south just past the end of this stage)
   const sheet = (mat: THREE.Material, w: number, e: number, d: number, z: number, y: number) => b.add(mat, flat(e - w, d, mat === water ? 14 : 8), at((w + e) / 2, y, z + o.z))
   sheet(water, -1050 + o.x, half ? BEND.east : 450, 54, -190, 0.045); b.add(grass, band(M.dazhi + 4, g.to, 13.4, 0.16, 22, 0.05), null); sheet(grass, -1050 + o.x, half ? BEND.west : 450, 9, -160, 0.05); sheet(grass, -1050 + o.x, half ? BEND.east : 450, 9, -221, 0.05)
+  { // The slip road coming down from the bridge, then the flood wall that hides the river
+    const s0 = M.dazhi + 112, n = 12; for (let i = 0; i < n; i++) { const p = place(s0 + i * 4 + 2, 20); q.reserve(p.x, p.z, 3, 3); if (i < 8) b.box(solid, at(p.x, 0, p.z, p.heading), 5.2, 6.6 - i * 0.65, 0.5, 0, (6.6 - i * 0.65) / 2, 0, 0x77756e) }
+    const sloped = (d0: number, d1: number, low: number, high: number, color: number) => { const g = band(s0, s0 + n * 4, d0, 0, d1, 0), y = g.attributes.position; for (let i = 0; i < y.count; i++) { const h = 7.6 * (1 - Math.floor(i / 2) / (y.count / 2 - 1)); y.setY(i, i % 2 || d1 - d0 > 1 ? h + high : Math.max(0, h + low)) } g.computeVertexNormals(); b.add(two, g, null, color) }
+    sloped(17.5, 22.5, 0, 0, 0x6f6f70); for (const d of [17.5, 22.5]) { sloped(d, d, -9, 0, 0x85837b); sloped(d - 0.06, d - 0.06, -0.5, 1, 0xa9a69c) }
+    b.add(two, band(M.dazhi + 4, g.to, 25, 0, 25.4, 4.2), null, 0x7c8172); for (const s of [0, 6]) q.trees('camphor', a + 4 + s, g.to, 21.5, 12, [1.05, 1.35], [1])
+  }
   q.trees('camphor', a, g.to, 10.2, 7.4, [0.95, 1.2]); q.trees('camphor', a + 4, g.to, 17, 15, [0.7, 1], [1]); q.lamps(a, g.to, 9, 28)
+  shopfronts(q, MINGSHUI, [], M.dazhi + 115, { to: M.lequn - 4, d: 15.5, depth: 14, gaps, check: true })
   q.row(M.dazhi + 118, M.lequn - 8, -1, 15.5, { mix: 0.8, tall: [9, 15], styles: [4, 1], talls: [4, 1, 4], gaps, shops: false }) // 明水路 flats; before and after them only trees
   for (const d of [15.5, 21]) { q.trees('camphor', a + 30, M.dazhi + 116, d, 8, [1, 1.3], [-1]); q.trees('camphor', M.lequn, M.lequn + 56, d, 8, [1, 1.3], [-1]) }
   b.add(grass, flat(620, 230), at(-860 + o.x, -0.02, -336 + o.z)); for (let i = 0; i < 120; i++) { const x = q.r.range(-720, -552) + o.x, z = q.r.range(-330, -226) + o.z; if (clearance(x, z, M.bridge, M.dazhi + 30) > 16) q.grove.add('camphor', { x, z }, q.r.range(0.9, 1.4)) }
@@ -238,7 +268,7 @@ function dazhi() {
     for (const s of [-1, 1]) for (const e of [-9, 9]) { const u = at(p.x, 0, p.z, p.heading + Math.PI / 2); const f = (v: THREE.Vector3) => v.applyMatrix4(u); beam(b, metal, f(V(e, 19, s * 5)), f(V(0, 19 + R + 3, s * 2)), 0.5, 0xf3f1ec) }
   }
   { // 大直橋: white arch and stays across the river
-    const X = -330 + o.x, Z = -190 + o.z, W = 0xf6f5f1; for (const x of [-7, 7]) b.box(solid, at(X + x * 0.9, 9, Z), 1.2, 1.4, 92, 0, 0, 0, 0xd6d0c6); b.box(solid, at(X, 9, Z), 14, 0.8, 92, 0, 0, 0, 0xbab4aa)
+    const X = place(M.dazhi + 104, 0).x, Z = -190 + o.z, W = 0xf6f5f1; for (const x of [-7, 7]) b.box(solid, at(X + x * 0.9, 9, Z), 1.2, 1.4, 92, 0, 0, 0, 0xd6d0c6); b.box(solid, at(X, 9, Z), 14, 0.8, 92, 0, 0, 0, 0xbab4aa)
     const curve = new THREE.CatmullRomCurve3([V(-9, 0, 0), V(-7, 16, 0), V(0, 34, 0), V(7, 16, 0), V(9, 0, 0)]); b.add(solid, new THREE.TubeGeometry(curve, 40, 1, 10), at(X, 0, Z), W)
     for (let i = 1; i <= 8; i++) for (const s of [-1, 1]) beam(b, metal, V(X, 34 - i * 0.6, Z), V(X, 9.4, Z + s * i * 7), 0.1, 0xffffff)
   }
@@ -247,7 +277,7 @@ function dazhi() {
 }
 
 /** Ground taken by the glass towers at the end of 樂群一路. */
-function towers(q: Site) { for (const [s, d, h] of [[M.lequn + 92, -40, 16], [M.lequn + 88, -76, 15]]) { const p = place(s, d); q.reserve(p.x, p.z, h, h) } }
+function towers(q: Site) { for (const [s, d, h] of [[M.lequn + 92, -40, 16], [M.lequn + 88, -76, 15], [M.lequn + 140, -50, 19]]) { const p = place(s, d); q.reserve(p.x, p.z, h, h) } }
 
 /** Green direction sign on a frame over the road. */
 function gantry(q: Site, s: number, text: string, english: string) {
@@ -304,7 +334,7 @@ function viaduct() {
   jingmao(q)
   q.fence(M.nangang + 2, g.to - 2, 0.7, (s, k) => k < 0 && s > M.nangang + 20 && s < M.back + 22); q.crowd(M.nangang + 4, M.back, 0.9, [1]); q.crowd(M.back + 4, g.to - 4, 0.6)
   b.add(grass, flat(900, 210), at(60, -0.02, -372)); for (let i = 0; i < 260; i++) { const x = q.r.range(-330, 200), z = q.r.range(-400, -262); if (clearance(x, z, M.river - 40, M.tayou) > 21 && clearance(x, z, M.lequn, M.nangang) > 13 && q.free(x, z, 11)) q.grove.add('camphor', { x, z }, q.r.range(0.8, 1.3)) }
-  q.blocks({ from: M.lequn, to: M.river + 60, near: 28, tall: 1.15, only: (x, z) => z > -262 && !(x > 262 && z < -190) }); return q.finish()
+  q.blocks({ from: M.lequn, to: M.river + 60, near: 28, tall: 1.15, only: (x, z) => z > (x < -190 ? -150 : -262) && !(x > 262 && z < -190) }); return q.finish()
 }
 
 function river() {
@@ -425,7 +455,7 @@ const BEND = { west: -330, east: -215 }
 /** 堤頂大道 beside the river, then over it on 麥帥一橋. */
 function tiding() {
   const g = span('tiding'), q = new Site(g.from, g.to, 97), b = q.still, o = shift(), s0 = M.maishuai - 4, s1 = M.nanjing + 2, top = -217 + o.z, road = place(s1, 0).z
-  q.street(g.from + 2, s0 + 2); overpass(q, g.from + 64, { color: 0x4f8f78, girder: true, len: 62, w: 12 }); for (const k of [-1, 1]) q.bed(g.from + 4, M.maishuai - 24, k)
+  towers(q); q.street(g.from + 2, s0 + 2); overpass(q, g.from + 64, { color: 0x4f8f78, girder: true, len: 62, w: 12 }); for (const k of [-1, 1]) q.bed(g.from + 4, M.maishuai - 24, k)
   // River, with a grassy foreshore up to the road
   b.add(water, flat(BEND.east - BEND.west, 420, 14), at((BEND.east + BEND.west) / 2, 0.045, top + 54 + 210)); b.add(grass, flat(9, 400), at(BEND.west, 0.05, top + 63 + 200)); b.add(grass, flat(44, 116), at(BEND.east + 18, 0.03, top + 54 + 67))
   b.add(grass, flat(BEND.east - BEND.west + 24, 11), at((BEND.east + BEND.west) / 2 + 12, 0.06, top - 5)); for (let i = 0; i < 40; i++) { const x = q.r.range(BEND.east + 6, BEND.east + 36), z = q.r.range(top + 60, road - 24); q.grove.add('camphor', { x, z }, q.r.range(0.7, 1.05)) }
