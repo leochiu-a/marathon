@@ -67,6 +67,6 @@ fieldset button{margin:0;font-size:15px;font-weight:700;padding:10px 13px;border
   .pace b{font-size:30px}.pace span{font-size:13px;margin-left:3px}.row{margin:0;font-size:13px}.bar{width:100%;height:8px;margin-top:8px}#advice{margin-top:6px}
   .centre{left:auto;right:calc(var(--edge) + 14px);top:23px;transform:none;text-shadow:none}.km b{font-size:18px}.km::after{content:" 公里";font-size:13px}
   #pop{font-size:16px;white-space:normal;width:max-content;max-width:92vw;text-align:center;border-radius:18px;padding:7px 16px;top:112px}
-  .map{right:12px;top:66px;bottom:auto;width:88px;padding:3px;border-radius:12px}
+  .map{left:12px;right:auto;top:112px;bottom:auto;width:88px;padding:3px;border-radius:12px}
 }
-@media(pointer:coarse) and (orientation:portrait){.map{top:112px}#pop{top:186px}} /* clear of the card when advice makes it taller */
+@media(pointer:coarse) and (orientation:portrait){#pop{top:186px}} /* below the map */
