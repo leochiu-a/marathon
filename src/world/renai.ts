@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { place, ringCentre } from '../course'
+import { clearance, place, ringCentre } from '../course'
 import { rng } from '../rng'
 import { at, Batch, canvasTexture, solid } from './batch'
 import { building, CELL, facades, roof, STYLES, TILE } from './kit'
@@ -14,36 +14,33 @@ export function renaiCity() {
     const blocked = CROSSINGS.some(q => q > s - 8 && q < s + w + 8) || ringGap(s - 12) || ringGap(s + w + 12) || (k > 0 && s + w > 84 && s < 176)
     if (blocked) { s += 3; continue }
     const p = place(c, k * 25.2), tall = r.next()
-    building(b, at(p.x, 0, p.z, p.heading + (k > 0 ? 0 : Math.PI)), w - 0.4, r.range(15, 20), tall < 0.55 ? Math.round(r.range(5, 8)) : Math.round(r.range(9, 15)), tall < 0.6 ? r.pick([0, 1]) : r.pick([2, 3, 0, 2]))
+    building(b, at(p.x, 0, p.z, p.heading + (k > 0 ? 0 : Math.PI)), w - 0.4, r.range(15, 20), tall < 0.55 ? Math.round(r.range(5, 8)) : Math.round(r.range(9, 15)), tall < 0.6 ? r.pick([0, 1, 4]) : r.pick([2, 3, 4, 4]), 0.25)
     s += w
   }
   // Around the roundabout
   for (let a = 0; a < 360; a += 17) {
     if ([0, 90, 180, 270, 360].some(q => Math.abs(q - a) < 24)) continue
-    const t = (a * Math.PI) / 180, R = 62
-    building(b, at(ringCentre.x + Math.cos(t) * R, 0, ringCentre.z + Math.sin(t) * R, Math.PI - t), 17, 16, Math.round(r.range(9, 15)), r.pick([0, 2, 3, 1]))
+    const t = (a * Math.PI) / 180, R = 62; if (clearance(ringCentre.x + Math.cos(t) * R, ringCentre.z + Math.sin(t) * R, 0, 590) < 28) continue
+    building(b, at(ringCentre.x + Math.cos(t) * R, 0, ringCentre.z + Math.sin(t) * R, Math.PI - t), 17, 16, Math.round(r.range(9, 15)), r.pick([0, 4, 3, 1]), 0.4)
   }
   // City behind, softened by haze
   for (let i = 0; i < 420; i++) {
     const s = r.range(-200, 760), k = r.chance(0.5) ? 1 : -1, d = k * r.range(58, 260), f = place(Math.min(s, 590), 0), x = s > 590 ? f.x - (s - 590) : f.x, z = -d
     if (Math.abs(x - ringCentre.x) < 20 || (k > 0 && s > 60 && s < 200 && d < 210) || (s > 560 && Math.abs(d) < 110) || CROSSINGS.some(c => Math.abs(c - s) < 16)) continue
     if (s < 10 && Math.abs(d) < 100) continue
-    const style = r.pick([0, 1, 2, 3, 3, 0]), w = r.range(14, 30), dp = r.range(14, 26), h = r.range(5, 12) * CELL * (r.chance(0.18) ? 2.1 : 1)
+    const style = r.pick([0, 1, 2, 3, 4, 0, 4]), w = r.range(14, 30), dp = r.range(14, 26), h = r.range(5, 12) * CELL * (r.chance(0.18) ? 2.1 : 1)
     b.box(facades[style], at(x, 0, z, 0), w, h, dp, 0, h / 2, 0, r.pick(STYLES[style].tints), TILE)
-    b.box(solid, at(x, 0, z), w * 0.4, 3, dp * 0.4, r.range(-3, 3), h + 1.5, 0, 0xb5aaa0)
+    b.box(solid, at(x, 0, z), w * 0.4, 3, dp * 0.4, r.range(-3, 3), h + 1.5, 0, 0x9b9890)
   }
   landmarks(b)
   return b.build()
 }
 
-function landmarks(b: Batch) {
-  const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.4, map: canvasTexture(256, 256, g => {
-    g.fillStyle = '#5f9c97'; g.fillRect(0, 0, 256, 256)
-    for (let i = 0; i < 8; i++) { g.fillStyle = `rgba(210,240,235,${i % 2 ? 0.2 : 0.1})`; g.fillRect(i * 32, 0, 30, 256); g.fillStyle = 'rgba(20,60,64,.5)'; g.fillRect(0, i * 32 + 24, 256, 8) }
-  }) })
-  // Taipei 101: south of the plaza, so behind the runner's left shoulder at the start
-  {
-    const m = at(265, 0, 300, 0.12, 0.64), sq = (w0: number, w1: number, h: number, y: number, c: number, mat: THREE.Material = glass) => {
+/** Where it stands; the skyline uses this to know which way to look for it. */
+export const TOWER = { x: 265, z: 300 }
+/** 508 m tall at scale 1. */
+export function taipei101(b: Batch, m: THREE.Matrix4, glass: THREE.Material, solid: THREE.Material) {
+  const sq = (w0: number, w1: number, h: number, y: number, c: number, mat = glass) => {
       const g = new THREE.CylinderGeometry(w1 * 0.7071, w0 * 0.7071, h, 4, 1).toNonIndexed().rotateY(Math.PI / 4); g.computeVertexNormals()
       const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 14, (uv.getY(i) * h) / 12)
       g.translate(0, y + h / 2, 0); b.add(mat, g, m, c)
@@ -57,7 +54,13 @@ function landmarks(b: Batch) {
     }
     sq(34, 34, 16, 388, 0xffffff); sq(26, 22, 22, 404, 0xe6f2ee); sq(14, 9, 18, 426, 0xd6e4dc, solid); sq(5, 1.2, 64, 444, 0xd9dfe0, solid)
     b.box(glass, m, 120, 26, 70, -70, 13, -20, 0xdfeae6)
-  }
+}
+function landmarks(b: Batch) {
+  const glass = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.4, map: canvasTexture(256, 256, g => {
+    g.fillStyle = '#5f9c97'; g.fillRect(0, 0, 256, 256)
+    for (let i = 0; i < 8; i++) { g.fillStyle = `rgba(210,240,235,${i % 2 ? 0.2 : 0.1})`; g.fillRect(i * 32, 0, 30, 256); g.fillStyle = 'rgba(20,60,64,.5)'; g.fillRect(0, i * 32 + 24, 256, 8) }
+  }) })
+  taipei101(b, at(TOWER.x, 0, TOWER.z, 0.12, 0.64), glass, solid) // south of the plaza, so behind the runner's left shoulder at the start
   // City hall: broad stepped block just north-east of the start
   {
     const m = at(150, 0, -120)

@@ -37,7 +37,7 @@ const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloat
 composer.addPass(new RenderPass(scene, camera))
 const ao = new N8AOPostPass(scene, camera); ao.configuration.aoRadius = 1.6; ao.configuration.distanceFalloff = 1; ao.configuration.intensity = 2.6; ao.configuration.color = new THREE.Color(0x2a1a2e); ao.configuration.halfRes = true; ao.setQualityMode('Medium')
 composer.addPass(ao)
-composer.addPass(new EffectPass(camera, new SMAAEffect(), new BloomEffect({ intensity: 0.55, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, mipmapBlur: true }), new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), new HueSaturationEffect({ saturation: 0.16 }), new VignetteEffect({ darkness: 0.36, offset: 0.28 })))
+composer.addPass(new EffectPass(camera, new SMAAEffect(), new BloomEffect({ intensity: 0.55, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, mipmapBlur: true }), new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), new HueSaturationEffect({ saturation: 0.02 }), new VignetteEffect({ darkness: 0.36, offset: 0.28 })))
 const resize = () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); composer.setSize(innerWidth, innerHeight) }
 addEventListener('resize', resize); resize()
 

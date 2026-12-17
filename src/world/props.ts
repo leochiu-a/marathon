@@ -56,23 +56,46 @@ export function slogan(b: Batch, s: number, k: number, d: number, y = 0.64, n = 
   for (let j = 0; j < 4; j++) uv.setX(j, (n + uv.getX(j)) / 6)
   b.add(fabric, g, at(p.x, p.y + y, p.z, p.heading + (k > 0 ? Math.PI / 2 : -Math.PI / 2)))
 }
-export function lamp(b: Batch, s: number, k: number, d: number, pennant = true) {
-  const p = place(s, k * d), m = at(p.x, p.y + 0.1, p.z, p.heading + (k > 0 ? 0 : Math.PI))
-  b.add(metal, new THREE.CylinderGeometry(0.07, 0.13, 8.4, 8).translate(0, 4.2, 0), m, 0x6f767c)
-  b.add(metal, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 8.3, 0), new THREE.Vector3(0.2, 9.3, 0), new THREE.Vector3(2.6, 9.4, 0)), 10, 0.055, 6), m, 0x6f767c)
-  b.box(metal, m, 0.95, 0.13, 0.3, 2.8, 9.38, 0, 0x878e94); b.box(glow, m, 0.7, 0.03, 0.22, 2.8, 9.3, 0, 0xffdfae)
-  if (pennant) { b.box(solid, m, 0.75, 2.1, 0.03, 0.5, 5.6, 0, [0x0e7c86, 0xe8573a, 0xf2b134][Math.abs(Math.round(s / 26)) % 3]); b.box(solid, m, 0.5, 0.5, 0.04, 0.5, 5.9, 0, 0xfaf4e8) }
+/** The national flag, hung from lamp posts along the ceremonial streets. */
+const flag = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide, map: canvasTexture(384, 256, g => {
+  g.fillStyle = '#c8202c'; g.fillRect(0, 0, 384, 256); g.fillStyle = '#1b2f7a'; g.fillRect(0, 0, 192, 128); g.translate(96, 64); g.fillStyle = '#fff'
+  for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, -50); g.lineTo(10, -28); g.lineTo(-10, -28); g.fill() } g.beginPath(); g.arc(0, 0, 25, 0, 7); g.fill()
+}) })
+export type Hanging = 'pennant' | 'flag' | null
+export function lamp(b: Batch, s: number, k: number, d: number, hang: Hanging = 'pennant') {
+  const p = place(s, k * d), m = at(p.x, p.y + 0.1, p.z, p.heading + (k > 0 ? 0 : Math.PI)), GREY = 0xb4babc
+  b.add(metal, new THREE.CylinderGeometry(0.07, 0.13, 8.4, 8).translate(0, 4.2, 0), m, GREY)
+  b.add(metal, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 8.3, 0), new THREE.Vector3(0.2, 9.5, 0), new THREE.Vector3(2.8, 9.7, 0)), 10, 0.055, 6), m, GREY)
+  b.box(metal, m, 0.95, 0.11, 0.26, 3, 9.7, 0, 0x9aa1a4); b.box(glow, m, 0.7, 0.03, 0.2, 3, 9.63, 0, 0xffe2b0)
+  if (hang === 'pennant') { b.box(solid, m, 0.75, 2.1, 0.03, 0.5, 5.6, 0, [0x0e7c86, 0xb8403a, 0x2b4f8a][Math.abs(Math.round(s / 26)) % 3]); b.box(solid, m, 0.5, 0.5, 0.04, 0.5, 5.9, 0, 0xfaf4e8) }
+  if (hang === 'flag') { const g = new THREE.PlaneGeometry(2.1, 1.4, 6, 1), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const u = q.getX(i) / 2.1 + 0.5; q.setZ(i, Math.sin(u * 5 + s) * 0.12 * u); q.setY(i, q.getY(i) - u * u * 0.35) } if (k < 0) g.rotateY(Math.PI).translate(0, 0, 0); g.computeVertexNormals(); b.add(flag, g.translate(1.15, 6.3, 0), m) }
 }
 const plates = new Map<string, THREE.Material>()
-/** Horizontal signals with a street-name plate, on both sides. */
+/** Round and blue traffic signs, four on one sheet: no left turn, 40, straight on, scooters keep out. */
+const roadSigns = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, transparent: true, alphaTest: 0.5, map: canvasTexture(1024, 256, g => {
+  g.textAlign = 'center'; g.textBaseline = 'middle'; const disc = (x: number) => { g.fillStyle = '#c8202c'; g.beginPath(); g.arc(x, 128, 122, 0, 7); g.fill(); g.fillStyle = '#f7f7f4'; g.beginPath(); g.arc(x, 128, 94, 0, 7); g.fill() }
+  const slash = (x: number) => { g.strokeStyle = '#c8202c'; g.lineWidth = 22; g.beginPath(); g.moveTo(x - 68, 60); g.lineTo(x + 68, 196); g.stroke() }
+  disc(128); g.strokeStyle = '#1a1a1a'; g.lineWidth = 24; g.beginPath(); g.moveTo(160, 190); g.lineTo(160, 112); g.lineTo(92, 112); g.stroke(); g.fillStyle = '#1a1a1a'; g.beginPath(); g.moveTo(52, 112); g.lineTo(100, 74); g.lineTo(100, 150); g.fill(); slash(128)
+  disc(384); g.fillStyle = '#1a1a1a'; g.font = '900 120px Arial'; g.fillText('40', 384, 134)
+  g.fillStyle = '#1c5fb0'; g.fillRect(524, 12, 232, 232); g.fillStyle = '#fff'; g.fillRect(622, 110, 36, 110); g.beginPath(); g.moveTo(640, 34); g.lineTo(696, 122); g.lineTo(584, 122); g.fill()
+  disc(896); g.fillStyle = '#1a1a1a'; g.font = `900 72px ${FONT}`; g.fillText('機車', 896, 130); slash(896)
+}) })
+/** Signals on pale masts whose arms curve out over the road, with street names and signs hung beside the lights. */
 export function signals(b: Batch, group: THREE.Group, s: number, d: number, zh: string, en: string) {
-  if (!plates.has(zh)) plates.set(zh, board(512, 128, '#12613f', g => { g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(8, 8, 496, 112); g.fillStyle = '#fff'; g.font = `800 58px ${FONT}`; g.fillText(zh, 256, 50, 470); g.font = '600 28px Arial'; g.fillText(en, 256, 98, 470) }))
+  if (!plates.has(zh)) plates.set(zh, board(512, 128, '#1a7350', g => { g.strokeStyle = '#fff'; g.lineWidth = 6; g.strokeRect(8, 8, 496, 112); g.fillStyle = '#fff'; g.font = `800 58px ${FONT}`; g.fillText(zh, 256, 50, 470); g.font = '600 28px Arial'; g.fillText(en, 256, 98, 470) }))
+  if (!plates.has(zh + '|')) plates.set(zh + '|', board(128, 512, '#1a7350', g => { g.strokeStyle = '#fff'; g.lineWidth = 5; g.strokeRect(6, 6, 116, 500); g.fillStyle = '#fff'; const h = Math.min(100, 460 / zh.length); g.font = `800 ${h * 0.86}px ${FONT}`; [...zh].forEach((c, i) => g.fillText(c, 64, 256 + (i - (zh.length - 1) / 2) * h)) }))
+  const POLE = 0xb7bfbb, V = (x: number, y: number) => new THREE.Vector3(x, y, 0)
   for (const k of [-1, 1]) {
     const p = place(s, k * d), m = at(p.x, p.y, p.z, p.heading + (k > 0 ? 0 : Math.PI)), face = k > 0 ? -1 : 1
-    b.add(metal, new THREE.CylinderGeometry(0.09, 0.12, 6.2, 8).translate(0, 3.1, 0), m, 0x4f6a58); b.box(metal, m, 4.4, 0.1, 0.1, 2.1, 6, 0, 0x4f6a58)
-    b.box(solid, m, 1.5, 0.48, 0.26, 3.6, 5.95, 0, 0x23282a)
-    ;[0x4a1512, 0x57431a, 0x35ff9a].forEach((col, i) => b.add(glow, new THREE.CylinderGeometry(0.16, 0.16, 0.04, 16).rotateX(Math.PI / 2).translate(3.15 + i * 0.45, 5.95, face * 0.15), m, col))
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.5), plates.get(zh)!); sign.applyMatrix4(m.clone().multiply(new THREE.Matrix4().makeTranslation(1.3, 5.45, 0)).multiply(new THREE.Matrix4().makeRotationY(face < 0 ? Math.PI : 0))); group.add(sign)
+    const plate = (mat: THREE.Material, w: number, h: number, x: number, y: number, u?: number) => { const g = new THREE.PlaneGeometry(w, h); if (u !== undefined) { const q = g.attributes.uv; for (let i = 0; i < 4; i++) q.setX(i, (u + q.getX(i)) / 4) } g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(12).fill(1), 3)); const sign = new THREE.Mesh(g, mat); sign.applyMatrix4(m.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, face * 0.12)).multiply(new THREE.Matrix4().makeRotationY(face < 0 ? Math.PI : 0))); group.add(sign) }
+    b.add(metal, new THREE.CylinderGeometry(0.1, 0.14, 7, 10).translate(0, 3.5, 0), m, POLE)
+    for (const [y0, reach] of [[5, 5.4], [5, -2.2]]) b.add(metal, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, y0), V(Math.sign(reach) * 0.35, 6), V(Math.sign(reach) * 1.2, 6.45), V(reach, 6.5)]), 14, 0.065, 7), m, POLE)
+    for (const x of [4.8, -1.6]) { // lamp housings
+      b.box(solid, m, 1.36, 0.46, 0.24, x, 6.45, 0, 0x1f5a44)
+      ;[0x3a1210, 0x4a3a14, 0x46ffb0].forEach((col, i) => b.add(glow, new THREE.CylinderGeometry(0.16, 0.16, 0.04, 16).rotateX(Math.PI / 2).translate(x + (i - 1) * 0.43 * -face, 6.45, face * 0.14), m, col))
+    }
+    plate(plates.get(zh)!, 1.9, 0.48, 1.7, 6.1); plate(roadSigns, 0.8, 0.8, 3.1, 6.05, k > 0 ? 1 : 0); plate(roadSigns, 0.8, 0.8, 3.95, 6.05, k > 0 ? 2 : 3); plate(plates.get(zh + '|')!, 0.42, 1.68, 0, 4.1)
+    for (let i = 0; i < 6; i++) b.add(solid, new THREE.CylinderGeometry(0.15, 0.15, 0.24, 10).translate(0, 0.3 + i * 0.24, 0), m, i % 2 ? 0xe0a21b : 0x1c1c1c)
   }
 }
 export function kmBoards(b: Batch, group: THREE.Group, from: number, to: number) {
@@ -105,7 +128,7 @@ export function car(b: Batch, m: THREE.Matrix4, color: number) {
   for (const x of [-0.6, 0.6]) { b.box(glow, m, 0.35, 0.14, 0.04, x, 0.7, 2.21, 0xfff4d8); b.box(glow, m, 0.35, 0.14, 0.04, x, 0.75, -2.21, 0xb02018) }
 }
 export const TAXI = 0xf2b417
-export const CARS = [TAXI, TAXI, 0xe9e9e6, 0x3a4450, 0x8c2f2a, 0xa7b0b6]
+export const CARS = [TAXI, TAXI, 0xe9e9e6, 0x2a2e33, 0xe9e9e6, 0xa7b0b6, 0x6d7479]
 
 /** Marquee with a table inside, on side k of the road. */
 export function tent(b: Batch, p: { x: number; z: number; heading: number }, k: number, c: number) {
@@ -121,9 +144,9 @@ export function renaiProps() {
   const group = new THREE.Group(), b = new Batch(), r = rng(31)
   group.add(arch(0, `跑・台北 ${RACE.label}`, 'START　市民廣場', [0xe8573a, 0xf2b134, 0x1f9aa0, 0xf5f1e6, 0x2b6cb0]))
   const median = (s: number) => s > 0 && inMedian(s)
-  barriers(group, -150, 600, s => CROSSINGS.some(c => Math.abs(c - s) < 1) ? null : { d: median(s) ? 7.46 : 7.1, y: median(s) ? 0.16 : 0 })
-  for (const k of [-1, 1]) for (let s = -90; s < 595; s += 2.42 * 3) if (!CROSSINGS.some(c => Math.abs(c - s) < 10) && r.chance(0.65)) slogan(b, s, k, median(s) ? 7.4 : 7.04, median(s) ? 0.8 : 0.64)
-  for (let s = -140; s < 590; s += 26) for (const k of [-1, 1]) if (!ringGap(s) && !CROSSINGS.some(c => Math.abs(c - s) < 9)) lamp(b, s + 6, k, 9.9)
+  barriers(group, -150, 600, s => (s > 96 && s < 500 && Math.sin(s * 0.052) < 0.55) || CROSSINGS.some(c => Math.abs(c - s) < 1) ? null : { d: median(s) ? 7.46 : 7.1, y: median(s) ? 0.16 : 0 })
+  for (const k of [-1, 1]) for (let s = -90; s < 595; s += 2.42 * 3) if (!CROSSINGS.some(c => Math.abs(c - s) < 10) && r.chance(0.65) && (s < 96 || s > 500 || Math.sin(s * 0.052) > 0.62)) slogan(b, s, k, median(s) ? 7.4 : 7.04, median(s) ? 0.8 : 0.64)
+  for (let s = -140; s < 590; s += 26) for (const k of [-1, 1]) if (!ringGap(s) && !CROSSINGS.some(c => Math.abs(c - s) < 9)) lamp(b, s + 6, k, 9.5, s < 200 || s > 430 ? 'flag' : null)
   for (const c of CROSSINGS) signals(b, group, c + 7.6, 8.4, c < 240 ? '仁愛路四段' : '仁愛路三段', `Sec. ${c < 240 ? 4 : 3}, Ren'ai Rd.`)
   // Marquees on the plaza
   for (let i = 0; i < 9; i++) for (const k of [-1, 1]) {

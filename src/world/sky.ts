@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
-const DAWN = { sun: new THREE.Vector3(0.8, 0.4, 0.5).normalize(), haze: new THREE.Color(1.05, 0.66, 0.5), light: new THREE.Color(0xffbf80), above: new THREE.Color(0xb4c2f4), below: new THREE.Color(0x9a7460) }
-const DAY = { sun: new THREE.Vector3(0.42, 0.72, 0.62).normalize(), haze: new THREE.Color(0.72, 0.86, 0.98), light: new THREE.Color(0xfff0d6), above: new THREE.Color(0xaccdf6), below: new THREE.Color(0x8f8b78) }
+const DAWN = { sun: new THREE.Vector3(0.8, 0.4, 0.5).normalize(), haze: new THREE.Color(0.74, 0.75, 0.82), light: new THREE.Color(0xffdcc0), above: new THREE.Color(0xc3cde2), below: new THREE.Color(0x77757a) }
+const DAY = { sun: new THREE.Vector3(0.42, 0.72, 0.62).normalize(), haze: new THREE.Color(0.7, 0.8, 0.9), light: new THREE.Color(0xfff1dc), above: new THREE.Color(0xb4cdee), below: new THREE.Color(0x82827c) }
 
 export function sky(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
   const SUN = DAWN.sun.clone(), HAZE = DAWN.haze.clone()
@@ -17,16 +17,16 @@ export function sky(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
       void main(){
         vec3 d = normalize(vDir); float y = max(d.y, 0.);
         float toSun = max(dot(normalize(d.xz), normalize(uSun.xz)), -1.)*.5+.5;
-        vec3 low = mix(vec3(1.45,.8,.55), vec3(1.5,.9,.45), toSun);
-        vec3 mid = mix(vec3(1.1,.72,.78), vec3(1.3,.9,.7), toSun);
-        vec3 top = mix(vec3(.36,.52,.9), vec3(.13,.36,.86), uDay);
-        low = mix(low, vec3(.66,.86,1.06), uDay); mid = mix(mid, vec3(.36,.64,1.02), uDay);
+        vec3 low = mix(vec3(.84,.82,.88), vec3(1.16,.92,.78), toSun*toSun);
+        vec3 mid = mix(vec3(.68,.72,.84), vec3(.86,.82,.86), toSun);
+        vec3 top = mix(vec3(.44,.53,.72), vec3(.16,.37,.8), uDay);
+        low = mix(low, vec3(.74,.88,1.04), uDay); mid = mix(mid, vec3(.42,.64,.98), uDay);
         vec3 c = mix(uHaze, low, smoothstep(0.,.09,y)); c = mix(c, mid, smoothstep(.06,.26,y)); c = mix(c, top, smoothstep(.14,.62,y));
         vec2 q = d.xz/(y+.16);
-        float cl = smoothstep(.48,.82, fbm(q*vec2(.9,1.7)+3.)) * smoothstep(.03,.2,y) * (1.-smoothstep(.6,1.,y)*.5);
-        c = mix(c, mix(mix(vec3(1.5,.95,.74), vec3(1.6,1.2,.85), toSun), vec3(1.5,1.5,1.5), uDay), cl*.6);
+        float cl = smoothstep(mix(.28,.46,uDay), mix(.7,.8,uDay), fbm(q*vec2(.9,1.7)+3.)) * smoothstep(.03,.2,y) * (1.-smoothstep(.6,1.,y)*.5);
+        c = mix(c, mix(mix(vec3(.82,.83,.88), vec3(1.1,.98,.9), toSun*toSun), vec3(1.3,1.3,1.32), uDay), cl*mix(.8,.6,uDay));
         float s = max(dot(d, uSun), 0.);
-        c += mix(vec3(1.,.62,.3), vec3(.5,.45,.35), uDay)*(pow(s,8.)*.22 + pow(s,90.)*.6) + vec3(1.,.85,.6)*smoothstep(.9993,.9997,s)*6.;
+        c += mix(vec3(.6,.42,.28), vec3(.5,.45,.35), uDay)*(pow(s,8.)*.2 + pow(s,90.)*.5) + vec3(1.,.9,.75)*smoothstep(.9993,.9997,s)*mix(1.2,6.,uDay);
         gl_FragColor = vec4(c,1.);
       }`,
   })
@@ -36,13 +36,13 @@ export function sky(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
   const pm = new THREE.PMREMGenerator(renderer)
   let env: THREE.WebGLRenderTarget | null = null
   const relight = () => { const old = env; dome.position.set(0, 0, 0); probe.add(dome); env = pm.fromScene(probe, 0.03, 1, 2000); scene.environment = env.texture; scene.add(dome); old?.dispose() }
-  scene.environmentIntensity = 0.5; relight()
+  scene.environmentIntensity = 0.72; relight()
   scene.fog = new THREE.Fog(HAZE, 60, 700)
 
-  const sun = new THREE.DirectionalLight(0xffbf80, 6.2)
+  const sun = new THREE.DirectionalLight(0xffdcc0, 2.6)
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; sun.shadow.radius = 3
   const c = sun.shadow.camera, R = 44; c.left = -R; c.right = R; c.top = R; c.bottom = -R; c.near = 1; c.far = 240
-  const fill = new THREE.HemisphereLight(DAWN.above, DAWN.below, 0.75), fog = scene.fog as THREE.Fog
+  const fill = new THREE.HemisphereLight(DAWN.above, DAWN.below, 1.15), fog = scene.fog as THREE.Fog
   scene.add(sun, sun.target, fill)
   let day = 0, lit = 0
   return {
@@ -52,7 +52,7 @@ export function sky(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
       if (Math.abs(t - day) < 0.0005) return
       day = t; mat.uniforms.uDay.value = t
       SUN.copy(DAWN.sun).lerp(DAY.sun, t).normalize(); HAZE.copy(DAWN.haze).lerp(DAY.haze, t); fog.color.copy(HAZE); fog.far = 700 + 350 * t; fog.near = 60 + 50 * t
-      sun.color.copy(DAWN.light).lerp(DAY.light, t); sun.intensity = 6.2 - 1.2 * t; fill.color.copy(DAWN.above).lerp(DAY.above, t); fill.groundColor.copy(DAWN.below).lerp(DAY.below, t)
+      sun.color.copy(DAWN.light).lerp(DAY.light, t); sun.intensity = 2.6 + 2.2 * t; fill.color.copy(DAWN.above).lerp(DAY.above, t); fill.groundColor.copy(DAWN.below).lerp(DAY.below, t)
       if (Math.abs(t - lit) > 0.06) { lit = t; relight() }
     },
     /** Keeps the crisp shadow area around the action, snapped to texels so edges don't shimmer. */

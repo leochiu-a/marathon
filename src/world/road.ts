@@ -27,16 +27,16 @@ export function ribbon(s0: number, s1: number, d0: number, d1: number, y: number
 const r = rng(5)
 const grain = (base: string, dots: number, spread: number) => canvasTexture(512, 512, g => {
   g.fillStyle = base; g.fillRect(0, 0, 512, 512)
-  for (let i = 0; i < 70; i++) { const x = r.range(0, 512), y = r.range(0, 512), q = r.range(30, 120), k = g.createRadialGradient(x, y, 0, x, y, q), v = r.chance(0.5) ? 255 : 0; k.addColorStop(0, `rgba(${v},${v},${v},.05)`); k.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = k; g.fillRect(0, 0, 512, 512) }
+  for (let i = 0; i < 70; i++) { const X = r.range(0, 512), Y = r.range(0, 512), q = r.range(30, 120), v = r.chance(0.5) ? 255 : 0; for (const x of [X - 512, X, X + 512]) for (const y of [Y - 512, Y, Y + 512]) { const k = g.createRadialGradient(x, y, 0, x, y, q); k.addColorStop(0, `rgba(${v},${v},${v},.05)`); k.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = k; g.fillRect(x - q, y - q, q * 2, q * 2) } }
   for (let i = 0; i < dots; i++) { const v = r.chance(0.5) ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},${r.range(0.02, spread)})`; g.fillRect(r.range(0, 512), r.range(0, 512), r.range(1, 2.6), r.range(1, 2.6)) }
 })
-const asphaltTex = grain('#75706f', 20000, 0.085)
+const asphaltTex = grain('#65676a', 20000, 0.1)
 export const asphalt = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.88, vertexColors: true })
 export const paving = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, map: canvasTexture(256, 256, g => {
-  g.fillStyle = '#b9aea4'; g.fillRect(0, 0, 256, 256)
-  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const v = r.range(-14, 14); g.fillStyle = `rgb(${182 + v},${170 + v},${160 + v})`; g.fillRect(x * 32 + 1 + (y % 2) * 16, y * 32 + 1, 30, 30); g.fillRect(x * 32 + 1 + (y % 2) * 16 - 256, y * 32 + 1, 30, 30) }
+  g.fillStyle = '#8f8e8a'; g.fillRect(0, 0, 256, 256)
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const v = r.range(-14, 14); g.fillStyle = `rgb(${164 + v},${161 + v},${155 + v})`; g.fillRect(x * 32 + 1 + (y % 2) * 16, y * 32 + 1, 30, 30); g.fillRect(x * 32 + 1 + (y % 2) * 16 - 256, y * 32 + 1, 30, 30) }
 }) })
-export const grass = new THREE.MeshStandardMaterial({ map: grain('#6f8a4a', 30000, 0.16), roughness: 1, vertexColors: true })
+export const grass = new THREE.MeshStandardMaterial({ map: grain('#5b7340', 30000, 0.16), roughness: 1, vertexColors: true })
 export const paint = new THREE.MeshStandardMaterial({ roughness: 0.7, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
 
 /** Carriageway, planted strips and markings of 仁愛路 and the start plaza. */
@@ -85,8 +85,6 @@ export function renaiRoad() {
     for (let s = s0; s < s1 - 4; s += 10) b.add(paint, ribbon(s, s + 4, k * 15.6 - 0.06, k * 15.6 + 0.06, Y), null, WHITE)
   }
   for (const c of CROSSINGS) for (const e of [-8.5, 5.5]) for (let d = -6.2; d < 6.6; d += 1.1) b.add(paint, ribbon(c + e, c + e + 3, d, d + 0.5, Y), null, WHITE)
-  // The measured "blue line" runners follow, as painted for big-city marathons
-  b.add(paint, ribbon(0, MARK.memorial, 0.85, 1.0, Y + 0.002, 6, 1), null, 0x2aa3c9)
   // Start line and timing mats
   b.add(paint, ribbon(-0.35, 0.35, -6.9, 6.9, Y + 0.004), null, WHITE)
   for (const s of [-1.6, 1]) b.add(solid, ribbon(s, s + 0.6, -6.9, 6.9, 0.02), null, 0x1f6f8f)
