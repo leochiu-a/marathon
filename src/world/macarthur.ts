@@ -16,14 +16,14 @@ const weathered = new THREE.MeshStandardMaterial({ vertexColors: true, roughness
   for (let i = 0; i < 3000; i++) { const v = r.chance(0.5) ? 255 : 40; g.fillStyle = `rgba(${v},${v},${v},${r.range(0.02, 0.07)})`; g.fillRect(r.range(0, 256), r.range(0, 256), r.range(1, 4), r.range(1, 3)) }
   for (let i = 0; i < 46; i++) { const x = r.range(0, 256), y = r.range(0, 130), h = r.range(40, 126), k = g.createLinearGradient(0, y, 0, y + h); k.addColorStop(0, `rgba(74,50,32,${r.range(0.05, 0.2)})`); k.addColorStop(1, 'rgba(74,50,32,0)'); g.fillStyle = k; g.fillRect(x, y, r.range(1, 9), h) }
 }) })
-const ORANGE = 0xc9772a, CONCRETE = 0xd8d0c0, GRIME = 0x9a917f, SOFFIT = 0x6d655b, GREEN = 0x2f7a5c
+const ORANGE = 0xe09a2c, CONCRETE = 0xd8d0c0, GRIME = 0x9a917f, SOFFIT = 0x6d655b, GREEN = 0x2f7a5c
 const ease = (a: number, b: number, u: number) => THREE.MathUtils.smoothstep(u, a, b)
 /** Metres along the bridge from its foot: where the steel starts and ends. */
 const STEEL = { from: 66, to: 138 }
 /** Half the road between the walls: they close in from the street to two lanes. */
 const wide = (u: number) => 8 - 1.9 * (ease(0, 26, u) - ease(172, 196, u))
 /** The expressway: how far it lies to the right of the road, and how high. */
-const side = (u: number) => -17 * (1 - ease(2, 58, u)) - 30 * ease(144, 212, u), level = (u: number) => 9.6 + 5.6 * ease(-30, 62, u), HALF = 7.6
+const side = (u: number) => -18 * (1 - ease(34, 68, u)) - 30 * ease(144, 212, u), level = (u: number) => 8.8 + 4.9 * ease(-30, 62, u), HALF = 7.6
 
 export function macarthur(q: Site) {
   const b = q.still, c = q.casting, s0 = M.maishuai - 4, s1 = M.nanjing + 2, o = place(M.maishuai + 1, 0)
@@ -62,7 +62,7 @@ export function macarthur(q: Site) {
   for (const x of [-HALF, HALF]) sheet(A, E, u => [side(u) + x, level(u) - 1.5, side(u) + x, level(u) + 1.1], CONCRETE)
   for (let u = STEEL.from; u <= STEEL.to; u += 3) { const p = spot(u, 0, 0); c.box(solid, at(p.x, 0, p.z), 0.3, 0.7, 14.4, 0, level(u) - 1.9, 0, 0x8d7b62) }
   for (const d of [-5, -2.2, 2.2, 5]) sheet(STEEL.from, STEEL.to, u => [d, level(u) - 2.3, d, level(u) - 1.5], 0x7d6d57)
-  for (let u = A + 6; u < 24; u += 23) { const d = side(u), y = level(u) - 1.5; for (const k of [-4, 4]) block(u, d + k, 0, y - 1.4, 2, 2, CONCRETE); block(u, d, y - 1.5, y, 2.2, 13.5, CONCRETE) }
+  for (let u = A + 6; u < 34; u += 23) { const d = side(u), y = level(u) - 1.5; for (const k of [-4, 4]) block(u, d + k, 0, y - 1.4, 2, 2, CONCRETE); block(u, d, y - 1.5, y, 2.2, 13.5, CONCRETE) }
 
   // White portals astride the road
   for (const u of [40, 58, 149, 167]) {
@@ -91,7 +91,7 @@ export function macarthur(q: Site) {
     for (const y of [30, 36, 42]) for (const k of [-1, 1]) { rod(b, V(0, y, 0), V(0, y + 0.8, k * 6.5), 0.1, grey); rod(b, V(0, y + 2.2, 0), V(0, y + 0.8, k * 6.5), 0.08, grey) }
     q.reserve(p.x, p.z, 6, 6)
   }
-  for (const [a, e] of [[10, 60], [150, 190]]) q.lamps(M.maishuai + a, M.maishuai + e, 8.6, 22, [1], null)
+  for (const [a, e] of [[10, 60], [150, 190]]) q.lamps(M.maishuai + a, M.maishuai + e, 8.6, { gap: 22, sides: [1] })
   for (let u = 8; u < 40; u += 6) { const p = spot(u, r.range(13, 19), 0); q.grove.add('camphor', { x: p.x, z: p.z }, r.range(1, 1.3)) } // trees on the bank, level with the ramp
   const near = spot(-34, -17, 0), far = spot(95, -6, 0); q.reserve(near.x, near.z, 52, 10); q.reserve(far.x, far.z, 100, 18)
 }

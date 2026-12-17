@@ -112,7 +112,7 @@ function fitted(b: Batch, m: THREE.Matrix4, part: 0 | 1 | 2, w: number, h: numbe
 const picture = (b: Batch, mat: THREE.Material, m: THREE.Matrix4, g: THREE.BufferGeometry, i: number, cols: number, rows: number) => { const u = g.attributes.uv; for (let j = 0; j < u.count; j++) u.setXY(j, ((i % cols) + u.getX(j)) / cols, 1 - (Math.floor(i / cols) + 1 - u.getY(j)) / rows); b.add(mat, g, m) }
 /** A tower going up, wrapped in blue netting over its scaffold. */
 const netting = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, map: canvasTexture(256, 256, g => {
-  g.fillStyle = '#2f74b8'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 60; i++) { g.fillStyle = r.chance(0.5) ? 'rgba(255,255,255,.07)' : 'rgba(0,20,50,.1)'; g.fillRect(r.range(0, 256), r.range(0, 256), r.range(20, 70), r.range(20, 70)) }
+  g.fillStyle = '#5a88b2'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 60; i++) { g.fillStyle = r.chance(0.5) ? 'rgba(255,255,255,.07)' : 'rgba(0,20,50,.1)'; g.fillRect(r.range(0, 256), r.range(0, 256), r.range(20, 70), r.range(20, 70)) }
   g.fillStyle = 'rgba(20,40,70,.6)'; for (let i = 0; i < 256; i += 32) g.fillRect(i, 0, 3, 256); for (let i = 0; i < 256; i += 51) g.fillRect(0, i, 256, 4)
 }) })
 export function scaffold(b: Batch, m: THREE.Matrix4, w: number, h: number, d: number) {

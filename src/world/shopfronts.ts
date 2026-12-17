@@ -18,27 +18,27 @@ export interface Lot {
   /** a round tower standing on a square base */ round?: boolean
 }
 
-const COLS = 16
+const write = (g: CanvasRenderingContext2D, size: number, ink: string) => { g.fillStyle = ink; g.font = `900 ${size}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle' }
+const lit = (map: THREE.Texture) => new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.22, roughness: 0.5, vertexColors: true })
+/** What can hang down an upper wall, four side by side. */
+const banners = lit(canvasTexture(1024, 512, g => {
+  let k = g.createLinearGradient(0, 0, 0, 512); k.addColorStop(0, '#dcdad6'); k.addColorStop(1, '#8e8c8a'); g.fillStyle = k; g.fillRect(0, 0, 256, 512) // a faded portrait, no one in particular
+  g.fillStyle = '#4a4644'; g.beginPath(); g.ellipse(128, 190, 92, 120, 0, 0, 7); g.fill(); g.fillStyle = '#e9e2da'; g.beginPath(); g.ellipse(128, 205, 60, 84, 0, 0, 7); g.fill(); g.fillStyle = '#77706c'; g.fillRect(40, 340, 176, 172); g.fillStyle = '#3d3937'; g.fillRect(90, 190, 26, 6); g.fillRect(140, 190, 26, 6)
+  k = g.createLinearGradient(256, 0, 512, 512); k.addColorStop(0, '#f07db4'); k.addColorStop(1, '#c43d86'); g.fillStyle = k; g.fillRect(256, 0, 256, 512); write(g, 92, '#fff'); g.fillText('春裝', 384, 170); g.fillText('上市', 384, 290)
+  g.fillStyle = '#f4f2ec'; g.fillRect(512, 0, 256, 512); write(g, 210, '#c2231c'); g.fillText('售', 640, 190); write(g, 62, '#c2231c'); g.fillText('店面出售', 640, 390)
+  g.fillStyle = '#eeece4'; g.fillRect(768, 0, 256, 512); write(g, 100, '#2b2b2b'); [...'山水書畫'].forEach((c, i) => g.fillText(c, 896, 70 + i * 122))
+}))
 /** A street built house by house. Lots are laid end to end from `from`; those that would stand on a crossing or on reserved ground are left out. */
 export function shopfronts(q: Site, left: Lot[], right: Lot[], from: number, o: { to: number; d: number; depth: number; gaps?: number[]; check?: boolean }) {
   const b = q.still, words: Sign[] = [], names: Sign[] = []
   const index = new Map<Lot, { name: number; sign: number }>()
   for (const l of [...left, ...right]) { index.set(l, { name: names.length, sign: words.length }); words.push(...(l.up ?? [])); if (l.name) names.push(l.name) }
-  const ROWS = Math.max(1, Math.ceil(words.length / COLS)), N = Math.max(1, names.length)
-  const write = (g: CanvasRenderingContext2D, size: number, ink: string) => { g.fillStyle = ink; g.font = `900 ${size}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle' }
-  const lit = (map: THREE.Texture) => new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.22, roughness: 0.5, vertexColors: true })
+  const ROWS = Math.max(1, Math.ceil(words.length / 16)), COLS = Math.max(1, Math.ceil(words.length / ROWS)), N = Math.max(1, names.length)
   const upright = lit(canvasTexture(COLS * 128, ROWS * 512, g => words.forEach(([w, bg, ink], i) => {
     const x = (i % COLS) * 128, y = Math.floor(i / COLS) * 512, h = Math.min(118, 470 / w.length); g.fillStyle = bg; g.fillRect(x, y, 128, 512); g.strokeStyle = ink; g.lineWidth = 5; g.strokeRect(x + 8, y + 8, 112, 496)
     write(g, Math.min(h * 0.94, 98), ink); [...w].forEach((c, k) => g.fillText(c, x + 64, y + 258 + (k - (w.length - 1) / 2) * h))
   })))
   const flat = lit(canvasTexture(1024, N * 128, g => names.forEach(([w, bg, ink], i) => { const y = i * 128; g.fillStyle = bg; g.fillRect(0, y, 1024, 128); write(g, 92, ink); g.fillText([...w].join(' '), 512, y + 68, 900) })))
-  const banners = lit(canvasTexture(1024, 512, g => {
-    let k = g.createLinearGradient(0, 0, 0, 512); k.addColorStop(0, '#dcdad6'); k.addColorStop(1, '#8e8c8a'); g.fillStyle = k; g.fillRect(0, 0, 256, 512) // a faded portrait, no one in particular
-    g.fillStyle = '#4a4644'; g.beginPath(); g.ellipse(128, 190, 92, 120, 0, 0, 7); g.fill(); g.fillStyle = '#e9e2da'; g.beginPath(); g.ellipse(128, 205, 60, 84, 0, 0, 7); g.fill(); g.fillStyle = '#77706c'; g.fillRect(40, 340, 176, 172); g.fillStyle = '#3d3937'; g.fillRect(90, 190, 26, 6); g.fillRect(140, 190, 26, 6)
-    k = g.createLinearGradient(256, 0, 512, 512); k.addColorStop(0, '#f07db4'); k.addColorStop(1, '#c43d86'); g.fillStyle = k; g.fillRect(256, 0, 256, 512); write(g, 92, '#fff'); g.fillText('春裝', 384, 170); g.fillText('上市', 384, 290)
-    g.fillStyle = '#f4f2ec'; g.fillRect(512, 0, 256, 512); write(g, 210, '#c2231c'); g.fillText('售', 640, 190); write(g, 62, '#c2231c'); g.fillText('店面出售', 640, 390)
-    g.fillStyle = '#eeece4'; g.fillRect(768, 0, 256, 512); write(g, 100, '#2b2b2b'); [...'山水書畫'].forEach((c, i) => g.fillText(c, 896, 70 + i * 122))
-  }))
   const show = (mat: THREE.Material, m: THREE.Matrix4, w: number, h: number, i: number, cols: number, rows: number, put: (g: THREE.BufferGeometry) => void) => {
     const g = new THREE.PlaneGeometry(w, h), u = g.attributes.uv; for (let j = 0; j < 4; j++) u.setXY(j, ((i % cols) + u.getX(j)) / cols, 1 - (Math.floor(i / cols) + 1 - u.getY(j)) / rows); put(g); b.add(mat, g, m)
   }

@@ -18,6 +18,7 @@ import { Resolution } from './resolution'
 import { rng } from './rng'
 import { touchKeys } from './touch'
 import { Confetti } from './world/props'
+import type { Site } from './world/site'
 import { sky } from './world/sky'
 import { tickWind } from './world/trees'
 import { scrap, World } from './world/world'
@@ -25,6 +26,7 @@ import { scrap, World } from './world/world'
 const FIELD = 1000, PLAYER_START = -24, COUNTDOWN = 7, SIP = 2 // SIP: stamina per cup
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view') as HTMLCanvasElement, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false }) // only the composer draws to the canvas, and it brings its own depth
+renderer.domElement.addEventListener('webglcontextlost', () => location.reload()) // the scenery is only on the graphics card, so it has to be built again
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
 const resolution = new Resolution(Math.min(devicePixelRatio, QUALITY.pixels), QUALITY.leastPixels, dpr => { renderer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight) })
 renderer.setPixelRatio(resolution.now)
@@ -157,9 +159,9 @@ function update(dt: number) {
       if (Math.floor(ph0 / Math.PI) !== Math.floor(p.phase / Math.PI)) sound.step(p.v / FASTEST, weather.wet)
       const now = stageAt(Math.max(0, p.s)); if (now !== stage) { stage = now; hud.pop(`${now.name}　${now.note}`, 4) }
       if (!TOUCH && p.s > MARK.kaidao + 18 && s0 <= MARK.kaidao + 18) hud.pop('按住 C 回頭看，總統府在身後', 3)
-      sipWait -= dt; const aid = aidNear(p.s)
-      if (aid && p.d > aid.d - 2.3 && sips < 2 && sipWait < 0) { sips++; sipWait = 2; body.recover(SIP); sound.water(); hud.pop(`喝到水了，體力 +${SIP}`, 1.6) }
-      if (AID.some(a => p.s > a.from - 40 && s0 <= a.from - 40)) { sips = 0; hud.pop('前方補給站，靠右側跑', 3) }
+      sipWait -= dt; const aid = aidNear(p.s, p.d)
+      if (aid && Math.abs(p.d - aid.d) < 2.3 && sips < 2 && sipWait < 0) { sips++; sipWait = 2; body.recover(SIP); sound.water(); hud.pop(`喝到水了，體力 +${SIP}`, 1.6) }
+      const next = AID.filter(a => p.s > a.from - 40 && s0 <= a.from - 40); if (next.length) { sips = 0; hud.pop(next.length > 1 ? '前方補給站，兩側都有' : `前方補給站，靠${next[0].d > 0 ? '右' : '左'}側跑`, 3) }
       clapWait -= dt
       if (p.d ** 2 > 0 && clapWait < 0 && p.v > 1 && world.handAt(p.s, p.d)) { clapWait = 1.5; body.recover(0.3); sound.clap(); heat = Math.min(1.4, heat + 0.2); hud.pop('擊掌！', 0.9) }
       if (clapWait < 1.05 && p.v > 1 && eggs.handAt(p.s, p.d)) { clapWait = 1.5; body.recover(0.4); sound.clap(); heat = Math.min(1.4, heat + 0.1); hud.pop(`一路擊掌 ×${++row}`, 1.2) }
@@ -262,21 +264,25 @@ async function prepare(race: typeof RACE) {
   if (world) { scrap(world.group); scrap(eggs.group) }
   world = new World(); eggs = new Eggs(sound, (text, seconds) => hud.pop(text, seconds)); scene.add(world.group, eggs.group)
   let at = 0; await progress(at)
-  while (!world.readyAt(PLAYER_START)) { world.buildNext(); await progress(at += (1 - at) / 2) }
+  const first: Site[] = []
+  while (!world.readyAt(PLAYER_START)) { first.push(world.buildNext()); await progress(at += (1 - at) / 2) }
   setWeather(weather); choose(STAGES[0]); update(0.001); stageView(0.001); confetti.mesh.visible = true; composer.render(); confetti.mesh.visible = false; // drawn once ahead of the gun, so nothing has to be prepared when it fires
   await progress(1)
   for (const b of document.querySelectorAll<HTMLButtonElement>('#races button, #weathers button')) b.disabled = false
-  hurry = false; stocked = stock(world); go.disabled = false; go.focus(); document.body.classList.remove('loading'); last = performance.now(); renderer.setAnimationLoop(frame); void rest(300).then(() => sound.load()) // once the title page has been painted
+  hurry = false; stocked = stock(world, first); go.disabled = false; go.focus(); document.body.classList.remove('loading'); last = performance.now(); renderer.setAnimationLoop(frame); void rest(300).then(() => sound.load()) // once the title page has been painted
+}
+/** Draws the whole of a stage once, unseen, so that the graphics card holds all of it before the race gets there and the page can let go of its own copy. */
+function ready(site: Site) {
+  const a = place(site.from + 1, 0), b = place(site.from + 30, 0), all = (culled: boolean) => site.group.traverse(o => { o.frustumCulled = culled }); scout.position.set(a.x, a.y + 2.4, a.z); scout.lookAt(b.x, b.y + 1.4, b.z)
+  site.group.visible = true; all(false); renderer.setRenderTarget(peek); renderer.render(scene, scout); renderer.setRenderTarget(null); all(true); site.group.visible = false
 }
 /** Builds the rest of the course behind the title page, opening each starting point as it becomes ready. */
-async function stock(w: World) {
+async function stock(w: World, first: Site[]) {
   const open = () => { for (const q of STAGES) if (w.readyAt(q.from + 4)) $('stages').querySelector<HTMLButtonElement>(`[data-id=${q.id}]`)!.disabled = false }
+  for (const q of first) { await (hurry ? progress(w.built) : rest(120)); if (w !== world) return; ready(q) }
   for (open(); w.built < 1; open()) {
     await (hurry ? progress(w.built) : rest(120)); if (w !== world) return // another race was chosen
-    const site = w.buildNext()
-    // Draw it once, unseen, so that its shaders and textures are ready before the race reaches it
-    const a = place(site.from + 1, 0), b = place(site.from + 30, 0); scout.position.set(a.x, a.y + 2.4, a.z); scout.lookAt(b.x, b.y + 1.4, b.z)
-    site.group.visible = true; renderer.setRenderTarget(peek); renderer.render(scene, scout); renderer.setRenderTarget(null); site.group.visible = false
+    ready(w.buildNext())
   }
 }
 let last = 0

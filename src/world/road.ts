@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { AID, MARK, place, ringCentre, RING_RADIUS, RING_S, S_MIN } from '../course'
+import { MARK, place, ringCentre, RING_RADIUS, RING_S, S_MIN } from '../course'
 import { at, Batch, canvasTexture, solid } from './batch'
 import { rng } from '../rng'
 
@@ -10,11 +10,14 @@ export const ringGap = (s: number) => Math.abs(s - RING_S) < 52
 export const inMedian = (s: number) => s > 8 && s < 590 && !ringGap(s) && !CROSSINGS.some(c => Math.abs(c - s) < 8)
 export const MEDIAN = { from: 7.3, to: 12.6 }, SIDEWALK = { from: 18.6, to: 25 }
 
-export function ribbon(s0: number, s1: number, d0: number, d1: number, y: number, uv = 6, step = 2) {
+/** A distance from the centreline: fixed, or changing along the road. */
+export type Offset = number | ((s: number) => number)
+export const offsetAt = (d: Offset, s: number) => typeof d === 'number' ? d : d(s)
+export function ribbon(s0: number, s1: number, d0: Offset, d1: Offset, y: number, uv = 6, step = 2) {
   const n = Math.max(1, Math.ceil((s1 - s0) / step)), pos: number[] = [], t: number[] = [], idx: number[] = []
   for (let i = 0; i <= n; i++) {
     const s = s0 + ((s1 - s0) * i) / n
-    for (const d of [d0, d1]) { const p = place(s, d); pos.push(p.x, p.y + y, p.z); t.push(d / uv, s / uv) }
+    for (const q of [d0, d1]) { const d = offsetAt(q, s), p = place(s, d); pos.push(p.x, p.y + y, p.z); t.push(d / uv, s / uv) }
     if (i < n) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) }
   }
   const g = new THREE.BufferGeometry()
@@ -52,7 +55,7 @@ export const paint = new THREE.MeshStandardMaterial({ roughness: 0.7, vertexColo
 
 /** Carriageway, planted strips and markings of 仁愛路 and the start plaza. */
 export function renaiRoad() {
-  const b = new Batch(), WATER = AID[0]
+  const b = new Batch()
   const E0 = S_MIN, E1 = MARK.memorial + 2
   // One wide sheet of asphalt carries the race road and both side lanes; everything else sits on top of it.
   b.add(asphalt, ribbon(E0, E1, -SIDEWALK.from, SIDEWALK.from, 0), null)
@@ -80,7 +83,6 @@ export function renaiRoad() {
   }
   for (const [s0, s1] of spans) for (const k of [-1, 1]) {
     strip(s0, s1, k * MEDIAN.from, k * MEDIAN.to, 0.16, grass)
-    b.add(paving, ribbon(s0 + 0.2, s1 - 0.2, k > 0 ? 7.5 : -9.4, k > 0 ? 9.4 : -7.5, 0.175, 2.4), null)
     strip(s0, s1, k * SIDEWALK.from, k * SIDEWALK.to, 0.16, paving)
   }
   // Plaza at the start
@@ -89,8 +91,10 @@ export function renaiRoad() {
   // Lane markings
   const WHITE = 0xf2efe8, YELLOW = 0xe9b03a, RED = 0xc8402f, Y = 0.006
   const clear = (s: number) => !CROSSINGS.some(c => Math.abs(c - s) < 10)
-  for (const d of [-0.14, 0.14]) for (const [s0, s1] of spans) b.add(paint, ribbon(s0, s1, d - 0.06, d + 0.06, Y), null, WHITE)
-  for (const d of [-3.4, 3.4]) for (let s = -200; s < 590; s += 10) if (clear(s + 2)) b.add(paint, ribbon(s, s + 4, d - 0.07, d + 0.07, Y), null, WHITE)
+  // Down to 建國 the road is split by a double white line right of its middle; past it a lane comes the other way on the left
+  const WEST = CROSSINGS[2], double = (s0: number, s1: number, d: number, c: number) => { for (const e of [d - 0.14, d + 0.14]) b.add(paint, ribbon(s0, s1, e - 0.06, e + 0.06, Y), null, c) }
+  for (const [s0, s1] of spans) if (s0 < WEST) double(s0, s1, 1, WHITE); else { double(s0, s1, -3.7, YELLOW); double(s0, s1, 3.7, WHITE) }
+  for (let s = -200; s < 590; s += 10) if (clear(s + 2)) for (const d of s < WEST ? [-2.9, 4] : [0]) b.add(paint, ribbon(s, s + 4, d - 0.07, d + 0.07, Y), null, WHITE)
   for (const d of [-6.65, 6.65]) b.add(paint, ribbon(-200, 590, d - 0.07, d + 0.07, Y), null, d < 0 ? YELLOW : WHITE)
   for (const [s0, s1] of spans) for (const k of [-1, 1]) {
     b.add(paint, ribbon(s0, s1, k * 18.1 - 0.06, k * 18.1 + 0.06, Y), null, RED)
@@ -100,7 +104,5 @@ export function renaiRoad() {
   // Start line and timing mats
   b.add(paint, ribbon(-0.35, 0.35, -6.9, 6.9, Y + 0.004), null, WHITE)
   for (const s of [-1.6, 1]) b.add(solid, ribbon(s, s + 0.6, -6.9, 6.9, 0.02), null, 0x1f6f8f)
-  // Damp patch by the water tables
-  b.add(new THREE.MeshStandardMaterial({ color: 0x3c3b42, roughness: 0.22, transparent: true, opacity: 0.45, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, vertexColors: true }), ribbon(WATER.from - 2, WATER.to + 14, 4, 6.9, Y), null)
   return b.build()
 }

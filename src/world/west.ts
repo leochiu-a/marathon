@@ -175,20 +175,15 @@ export function coaches(q: Site, s0: number, s1: number, d: number) {
 const cloth = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide, map: canvasTexture(1024, 128, g => { g.fillStyle = '#17181b'; g.fillRect(0, 0, 1024, 128); g.fillStyle = '#eceae4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 74px ${FONT}`; for (const [x, w] of [[180, '跑・台北'], [512, 'RUN TAIPEI'], [850, '封路中']] as const) g.fillText(w, x, 68) }) })
 export function banners(b: Batch, s0: number, s1: number, d: number, h = 1.05) { b.add(cloth, band(s0, s1, d, 0.1, d, h, 8.4), null) }
 
-/** Where 仁愛路 meets 中山南路: the theatre's green roof on the corner, old trees on every side and barriers across the far lanes. */
+/** Where 仁愛路 meets 中山南路: trees on every side, clipped bushes on the corner and barriers across the far lanes. */
 export function eastGateCorner(q: Site) {
   const half = RACE.id === 'half', x0 = place(M.memorial, 0).x, b = q.casting, r = q.r
-  { // Theatre: a pale base, red columns, and a deep green roof with a yellow and blue eave
-    const m = at(x0 + 15, 0, 27, 0); q.reserve(x0 + 15, 27, 13, 9)
-    b.box(solid, m, 22, 6.4, 13, 0, 3.2, 0, 0xd9d4c8); b.box(solid, m, 23, 0.7, 14, 0, 6.6, 0, 0xefece4); b.box(solid, m, 18, 3.4, 10, 0, 8.6, 0, 0x8f3a2c); for (let i = 0; i < 7; i++) for (const z of [-5.6, 5.6]) b.box(solid, m, 0.6, 3.6, 0.6, -9 + i * 3, 8.6, z, 0xa8412f)
-    b.box(solid, m, 21, 0.5, 13, 0, 10.5, 0, 0xd9a83a); b.box(solid, m, 20.4, 0.5, 12.4, 0, 10.05, 0, 0x2f5a9a); const t = roof(27, 18, 5.6, 2.2, 0.55); t.translate(0, 10.8, 0); b.add(solid, t, m, 0x2f6a54); b.box(solid, m, 14, 0.6, 0.7, 0, 16.4, 0, 0xc9a24a)
-  }
   const tree = (x: number, z: number, size = 1.2) => { x += r.range(-1.2, 1.2); z += r.range(-1.2, 1.2); if (clearance(x, z, M.memorial - 60, half ? M.bridge : M.xinyi + 40) > 13) q.grove.add('camphor', { x, z }, size * r.range(0.9, 1.2)) }
-  for (let x = x0 - 13; x < x0 - 2; x += 5.6) for (let z = 17; z < 46; z += 6) tree(x, z)
-  for (let z = 26; z < 64; z += 5.8) for (const x of [x0 - 40, x0 - 47]) tree(x, z)
-  for (let x = x0 + 4; x > x0 - 30; x -= 6) for (const z of [-25, -32, -39]) tree(x, z, 1.3)
-  for (let i = 0; i < 6; i++) { const p = place(M.memorial - 12 + i * 3.4, -14.8); q.grove.add('shrub', p, r.range(2.1, 2.5), 0.5) } // clipped bushes under the theatre wall
+  // A few trees round an open junction: the sky stays wide
+  for (let z = 18; z < 46; z += 11) tree(x0 - 8, z, 1)
+  for (let z = 28; z < 64; z += 12) tree(x0 - 43, z, 1)
+  for (let x = x0 + 2; x > x0 - 30; x -= 13) tree(x, -31, 1.1)
+  for (let i = 0; i < 6; i++) { const p = place(M.memorial - 12 + i * 3.4, -14.8); q.grove.add('shrub', p, r.range(2.1, 2.5), 0.5) }
   q.bed(M.memorial + 34, M.xinyi - 24, -1); banners(b, M.memorial + 2, M.memorial + 40, 9.2)
-  if (half) for (let s = M.south + 36; s < M.zhongshan - 12; s += 6) for (const d of [-13, -20]) q.grove.add('camphor', place(s, d), r.range(1.05, 1.35)) // the way back is shaded too
-  else { q.bed(M.memorial + 46, M.xinyi - 24, 1); for (let s = M.memorial + 47; s < M.xinyi - 24; s += 1.5) q.grove.add('flower', place(s, 9), r.range(0.7, 0.95), 0.12) }
+  if (!half) { q.bed(M.memorial + 46, M.xinyi - 24, 1); for (let s = M.memorial + 47; s < M.xinyi - 24; s += 1.5) q.grove.add('flower', place(s, 9), r.range(0.7, 0.95), 0.12) }
 }

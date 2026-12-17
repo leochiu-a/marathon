@@ -9,11 +9,11 @@ const CLOTHS = [['跑・台北', '#f5f6f7', '#1d3f86'], ['最後 200 公尺', '#
 const cloth = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, map: canvasTexture(512 * CLOTHS.length, 192, g => CLOTHS.forEach(([text, bg, ink], i) => {
   g.fillStyle = bg; g.fillRect(i * 512, 0, 512, 192); g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 92px ${FONT}`; g.fillText(text, i * 512 + 256, 100, 440); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(i * 512, 0, 4, 192)
 })) })
-/** A run of printed cloth, h metres high with its foot at y, on side k of the road and facing it. */
-export function hoardings(b: Batch, s0: number, s1: number, k: number, d: number, h = 1.05, y = 0.08) {
+/** A run of printed cloth, h metres high with its foot at y, on side k of the road and facing it. `only` repeats a single print. */
+export function hoardings(b: Batch, s0: number, s1: number, k: number, d: number, h = 1.05, y = 0.08, only?: number) {
   const w = h * 8 / 3
   for (let s = s0 + w / 2, i = 0; s < s1; s += w, i++) {
-    const p = place(s, k * d), g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv, n = (i * 5 + (k > 0 ? 2 : 0) + Math.floor(i / 4)) % CLOTHS.length
+    const p = place(s, k * d), g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv, n = only ?? (i * 5 + (k > 0 ? 2 : 0) + Math.floor(i / 4)) % CLOTHS.length
     for (let j = 0; j < 4; j++) uv.setX(j, (n + uv.getX(j)) / CLOTHS.length)
     const m = at(p.x, p.y + y + h / 2, p.z, p.heading + (k > 0 ? Math.PI / 2 : -Math.PI / 2)); b.add(cloth, g, m); b.box(solid, m, w, h, 0.03, 0, 0, -0.03, 0xdfe1e3)
   }
