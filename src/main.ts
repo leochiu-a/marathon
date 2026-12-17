@@ -3,6 +3,7 @@ import { BloomEffect, EffectComposer, EffectPass, HueSaturationEffect, RenderPas
 import { N8AOPostPass } from 'n8ao'
 import './style.css'
 import { Sound } from './audio'
+import { stayAwake } from './awake'
 import { Eggs } from './eggs'
 import { Body, FASTEST, SLOWEST } from './body'
 import { AID, aidNear, clockRate, dayAt, FINISH_S, frameAt, heightAt, kmAt, MARK, paceForSpeed, place, RACE, RACES, setRace, speedForPace, STAGES, stageAt, streetAt } from './course'
@@ -74,7 +75,7 @@ function reset() {
 }
 function begin() {
   if (mode === 'countdown' || mode === 'race') return
-  reset(); mode = late() ? 'race' : 'countdown'; sound.start(); $('title').hidden = $('result').hidden = true; document.body.classList.remove('menu'); hud.show(true); hud.clearPop(); hud.count('')
+  reset(); mode = late() ? 'race' : 'countdown'; sound.start(); void stayAwake(true); $('title').hidden = $('result').hidden = true; document.body.classList.remove('menu'); hud.show(true); hud.clearPop(); hud.count('')
   if (late()) { hud.pop(`${from.name}　${from.note}`, 3.5); sound.beep(true) }
 }
 function menu() { reset(); mode = 'title'; $('result').hidden = true; $('title').hidden = false; document.body.classList.add('menu'); hud.show(false); hud.clearPop(); $('start').focus() }
@@ -93,7 +94,7 @@ function finish() {
   $('rEggs').textContent = eggs.met.size ? `遇到的彩蛋：${[...eggs.met].join('、')}` : `路上有${'零一二三四五六七八'[eggs.total]}個彩蛋，這次都沒遇到。`
   if (eggs.met.has('舉牌阿嬤')) $('rEggs').textContent += '。阿嬤有看到你跑完。'
   $('rNote').textContent = (late() ? `從${from.name}起跑，前 ${from.km0} 公里以每公里 ${mmss(RACE.steady)} 計算。` : '') + (splits[splits.length - 1] - splits[0] > 20 ? '後段掉速了。下次前半段放慢一點。' : body.stamina > 25 ? '體力還有剩，下次可以早一點加速。' : '體力用得剛好，配速很穩。')
-  setTimeout(() => { if (mode === 'done') { $('result').hidden = false; document.body.classList.add('menu'); hud.show(false); hud.clearPop(); ($('again') as HTMLButtonElement).focus() } }, 4200)
+  setTimeout(() => { if (mode === 'done') { void stayAwake(false); $('result').hidden = false; document.body.classList.add('menu'); hud.show(false); hud.clearPop(); ($('again') as HTMLButtonElement).focus() } }, 4200)
 }
 const option = (text: string, small: string, id: string, go: () => void) => { const b = document.createElement('button'), k = document.createElement('small'); b.type = 'button'; b.dataset.id = id; b.disabled = true; k.textContent = small; b.append(text, k); b.onclick = go; return b }
 for (const q of RACES) $('races').append(option(q.name, `${q.km}K`, q.id, () => { if (q !== RACE) void prepare(q) }))
@@ -111,7 +112,7 @@ let gliding = 0
 addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && (mode === 'race' || mode === 'countdown')) e.preventDefault()
   if (!e.repeat && e.code === 'KeyM') sound.toggle()
-  if (!e.repeat && e.code === 'KeyP' && (mode === 'race' || mode === 'countdown')) { paused = !paused; $('paused').hidden = !paused; sound.pause(paused) }
+  if (!e.repeat && e.code === 'KeyP' && (mode === 'race' || mode === 'countdown')) { paused = !paused; $('paused').hidden = !paused; sound.pause(paused); void stayAwake(!paused) }
   if (!e.repeat && mode === 'race') { if (UP.includes(e.code)) nudge(-5); if (DOWN.includes(e.code)) nudge(5) }
   if (!e.repeat && e.code === 'KeyT' && mode === 'race') eggs.tongue()
   keys.add(e.code)
