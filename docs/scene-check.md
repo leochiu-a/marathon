@@ -72,3 +72,16 @@
 | 西8 | 明顯 | 愛國西路和中華路是瘦高樹，樹冠高 | 矮胖樟樹 | [A 2:50–3:22](https://www.youtube.com/watch?v=kVUnZzGX390&t=170s)、[D 12:10](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=730s) | `stages.ts:144`、`stages.ts:179-180`、`stages.ts:188` | 換瘦高樹種 | 已修 |
 | 西9 | 輕微 | 愛國西路中段左側是深色石材建築，右側路口有白色高牆大樓 | 左側只有樹 | [A 2:53–3:00](https://www.youtube.com/watch?v=kVUnZzGX390&t=173s) | `stages.ts:178-179` `palace()` | 左側樹林開一個缺口放石材建築 | 未修 |
 | 西10 | 輕微 | 重慶南路左側三角錐排在車道內 2–3 m，跑者偏右 | 兩側對稱的護欄 | [A 3:58–4:10](https://www.youtube.com/watch?v=kVUnZzGX390&t=238s)、N | `stages.ts:217` `q.fence(...)` | 左側改三角錐並往內移 | 已修 |
+
+### 四、中山北路與中山橋（s 1545–1880）
+
+做得像的：弧形米色大樓、市民大道高架（[A 4:58–5:05](https://www.youtube.com/watch?v=kVUnZzGX390&t=298s)）、左側綠色分隔桿、橋上黑欄杆、正前方的圓山飯店。
+
+| 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
+|---|---|---|---|---|---|---|---|
+| 北1 | 明顯 | 路寬約為遊戲的兩倍。全馬左邊貼綠籬，右邊先是三角錐，再是空車道，右側的樹在 10 m 外 | 路窄，兩側對稱護欄，樹緊貼兩邊 | [A 5:08–6:02](https://www.youtube.com/watch?v=kVUnZzGX390&t=308s)、[D 14:30–15:10](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=870s) | `stages.ts:228` `q.street(...)`、`stages.ts:239` `q.trees(...)` | 右側加一組空車道（約 7 m）和分隔島，樹往外移；護欄只留一側 | 未修 |
+| 北2 | 明顯 | 過紅橋後豁然開朗：四線道以上、樹退遠、左邊白色建築 | 樹洞一路壓到橋頭 | [A 6:24–6:28](https://www.youtube.com/watch?v=kVUnZzGX390&t=384s)、[B 7:52–7:58](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=472s)、[C 46:00](https://www.youtube.com/watch?v=C45YezjcORI&t=2760s) | `stages.ts:239`（範圍到 `M.bridge - 24`） | 最後 60 m 不種近樹 | 未修 |
+| 北3 | 明顯 | 上橋坡很緩，實跑畫面顯示約 3% | 63 m 升 6 m（約 10%），像突起的土丘 | [C 46:40](https://www.youtube.com/watch?v=C45YezjcORI&t=2800s)、[C 47:30](https://www.youtube.com/watch?v=C45YezjcORI&t=2850s)、[A 6:31–6:39](https://www.youtube.com/watch?v=kVUnZzGX390&t=391s) | `races.ts:84`、`races.ts:117` 的 `height`（`m.bridge - 25` 到 `m.bridge + 38`） | 里程縮短，坡一定偏陡；可把最高點降到約 3.5 m，坡起點提前 30 m | 未修 |
+| 北4 | 明顯 | 橋頭有好幾條彎曲匝道上下交疊，右側一條實心牆匝道下來 | 兩條筆直的板子橫過頭頂 | [A 6:31–6:39](https://www.youtube.com/watch?v=kVUnZzGX390&t=391s)、[D 15:50–16:20](https://www.youtube.com/watch?v=jPgWgYw6xeg&t=950s)、[C 47:30](https://www.youtube.com/watch?v=C45YezjcORI&t=2850s) | `stages.ts:269` | 換成彎曲匝道 | 已修 |
+| 北5 | 明顯 | 紅色人行橋是鏤空弧形桁架 | 實心紅色長方盒 | [A 6:14–6:18](https://www.youtube.com/watch?v=kVUnZzGX390&t=374s) | `stages.ts:241` 第二個 `overpass(...)` | 改成桁架，兩側露空 | 未修 |
+| 北6 | 輕微 | 中山南路段椰子樹和深色樹交錯，長度較長 | 只剩約 60 m | [A 4:40–5:04](https://www.youtube.com/watch?v=kVUnZzGX390&t=280s) | `stages.ts:237` | 屬於里程縮短，可不改 | 未修 |
