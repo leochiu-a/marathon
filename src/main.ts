@@ -37,7 +37,7 @@ const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloat
 composer.addPass(new RenderPass(scene, camera))
 const ao = new N8AOPostPass(scene, camera); ao.configuration.aoRadius = 1.6; ao.configuration.distanceFalloff = 1; ao.configuration.intensity = 2.6; ao.configuration.color = new THREE.Color(0x2a1a2e); ao.configuration.halfRes = true; ao.setQualityMode('Medium')
 composer.addPass(ao)
-composer.addPass(new EffectPass(camera, new SMAAEffect(), new BloomEffect({ intensity: 0.55, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, mipmapBlur: true }), new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), new HueSaturationEffect({ saturation: 0.02 }), new VignetteEffect({ darkness: 0.36, offset: 0.28 })))
+composer.addPass(new EffectPass(camera, new SMAAEffect(), new BloomEffect({ intensity: 0.55, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, mipmapBlur: true }), new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), new HueSaturationEffect({ saturation: 0.12 }), new VignetteEffect({ darkness: 0.36, offset: 0.28 })))
 const resize = () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); composer.setSize(innerWidth, innerHeight) }
 addEventListener('resize', resize); resize()
 
@@ -247,4 +247,4 @@ function frame(now: number) {
   composer.render()
 }
 await prepare(RACES[0])
-if (import.meta.env.DEV) Object.assign(window, { game: { course: await import('./course'), get crowd() { return crowd }, get mode() { return mode }, get body() { return body }, get dpr() { return dpr }, get clock() { return raceClock }, renderer, camera, keys, begin, scene, get world() { return world }, get eggs() { return eggs }, race: (i: number) => prepare(RACES[i]), startAt: (i: number) => { choose(STAGES[i]); begin() }, stop: () => renderer.setAnimationLoop(null), draw: () => composer.render(), advance: (t: number) => { for (let q = 0; q < t; q += 1 / 40) update(1 / 40); composer.render() } } })
+if (import.meta.env.DEV) Object.assign(window, { game: { light, course: await import('./course'), get crowd() { return crowd }, get mode() { return mode }, get body() { return body }, get dpr() { return dpr }, get clock() { return raceClock }, renderer, camera, keys, begin, scene, get world() { return world }, get eggs() { return eggs }, race: (i: number) => prepare(RACES[i]), startAt: (i: number) => { choose(STAGES[i]); begin() }, stop: () => renderer.setAnimationLoop(null), draw: () => composer.render(), advance: (t: number) => { for (let q = 0; q < t; q += 1 / 40) update(1 / 40); composer.render() } } })

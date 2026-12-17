@@ -30,7 +30,7 @@ const grain = (base: string, dots: number, spread: number) => canvasTexture(512,
   for (let i = 0; i < 70; i++) { const X = r.range(0, 512), Y = r.range(0, 512), q = r.range(30, 120), v = r.chance(0.5) ? 255 : 0; for (const x of [X - 512, X, X + 512]) for (const y of [Y - 512, Y, Y + 512]) { const k = g.createRadialGradient(x, y, 0, x, y, q); k.addColorStop(0, `rgba(${v},${v},${v},.05)`); k.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = k; g.fillRect(x - q, y - q, q * 2, q * 2) } }
   for (let i = 0; i < dots; i++) { const v = r.chance(0.5) ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},${r.range(0.02, spread)})`; g.fillRect(r.range(0, 512), r.range(0, 512), r.range(1, 2.6), r.range(1, 2.6)) }
 })
-const asphaltTex = grain('#65676a', 20000, 0.1)
+const asphaltTex = grain('#4e5157', 20000, 0.1)
 export const asphalt = new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.88, vertexColors: true })
 export const paving = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, map: canvasTexture(256, 256, g => {
   g.fillStyle = '#8f8e8a'; g.fillRect(0, 0, 256, 256)

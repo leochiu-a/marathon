@@ -19,8 +19,8 @@ export function sky(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
         float toSun = max(dot(normalize(d.xz), normalize(uSun.xz)), -1.)*.5+.5;
         vec3 low = mix(vec3(.84,.82,.88), vec3(1.16,.92,.78), toSun*toSun);
         vec3 mid = mix(vec3(.68,.72,.84), vec3(.86,.82,.86), toSun);
-        vec3 top = mix(vec3(.44,.53,.72), vec3(.1,.31,.8), uDay);
-        low = mix(low, vec3(.74,.88,1.04), uDay); mid = mix(mid, vec3(.3,.56,.98), uDay);
+        vec3 top = mix(vec3(.44,.53,.72), vec3(.06,.23,.72), uDay);
+        low = mix(low, vec3(.6,.82,1.06), uDay); mid = mix(mid, vec3(.17,.43,.95), uDay);
         vec3 c = mix(uHaze, low, smoothstep(0.,.09,y)); c = mix(c, mid, smoothstep(.06,.26,y)); c = mix(c, top, smoothstep(.14,.62,y));
         vec2 q = d.xz/(y+.16);
         float cl = smoothstep(mix(.28,.56,uDay), mix(.7,.86,uDay), fbm(q*vec2(.9,1.7)+3.)) * smoothstep(.03,.2,y) * (1.-smoothstep(.6,1.,y)*.5);
@@ -52,7 +52,7 @@ export function sky(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
       if (Math.abs(t - day) < 0.0005) return
       day = t; mat.uniforms.uDay.value = t
       SUN.copy(DAWN.sun).lerp(DAY.sun, t).normalize(); HAZE.copy(DAWN.haze).lerp(DAY.haze, t); fog.color.copy(HAZE); fog.far = 700 + 350 * t; fog.near = 60 + 50 * t
-      sun.color.copy(DAWN.light).lerp(DAY.light, t); sun.intensity = 2.6 + 2.2 * t; fill.color.copy(DAWN.above).lerp(DAY.above, t); fill.groundColor.copy(DAWN.below).lerp(DAY.below, t)
+      sun.color.copy(DAWN.light).lerp(DAY.light, t); sun.intensity = 2.6 + 1.2 * t; fill.color.copy(DAWN.above).lerp(DAY.above, t); fill.groundColor.copy(DAWN.below).lerp(DAY.below, t)
       if (Math.abs(t - lit) > 0.06) { lit = t; relight() }
     },
     /** Keeps the crisp shadow area around the action, snapped to texels so edges don't shimmer. */

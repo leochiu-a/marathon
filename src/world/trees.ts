@@ -62,7 +62,7 @@ function camphor(seed: number) {
   const r = rng(seed), parts: THREE.BufferGeometry[] = [], bark = (_x: number, y: number) => y > 4 ? 0x3a3029 : 0x40362e
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), lean = V(r.range(-0.5, 0.5), 3.4, r.range(-0.5, 0.5)), mid = V(0, 6.8, 0)
   const wood = [tube(V(0, 0, 0), V(0.04, 0.7, 0), 0.46, 0.3, 9), tube(V(0.04, 0.7, 0), lean, 0.3, 0.23, 9)]
-  const shades = [0x3f5f2c, 0x4a6c33, 0x35522a, 0x5a7a3a, 0x2f4a26, 0x667f3e]
+  const shades = [0x445a37, 0x4f673f, 0x3a4e32, 0x5f7548, 0x33462d, 0x697b4d]
   const n = 10
   for (let i = 0; i <= n; i++) {
     // A spreading crown: a ring low down, a smaller one above, one on top

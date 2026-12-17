@@ -354,7 +354,7 @@ function viaduct() {
 function river() {
   const g = span('river'), q = new Site(g.from, g.to, 83), b = q.still, r = q.r, west = M.uturn2 - 46 - 28.3, e = place(west, 0), LX = -242
   b.add(grass, flat(760, 240), at(140, -0.045, -385)); b.add(grass, flat(100, 160), at(-192, -0.04, -345))
-  const track = (a: number, z: number, y = 0.012) => { b.add(asphalt, ribbon(a, z, -4.9, 4.9, y), null, 0xe3e0dc); for (const d of [-4.6, 4.6]) b.add(paint, ribbon(a, z, d - 0.05, d + 0.05, y + 0.008), null, 0xf2efe8); for (let s = a; s < z - 2; s += 6) b.add(paint, ribbon(s, s + 2.4, -0.06, 0.06, y + 0.008), null, 0xe9b03a) }
+  const track = (a: number, z: number, y = 0.012) => { b.add(asphalt, ribbon(a, z, -4.9, 4.9, y), null, 0xd6ccb4); for (const d of [-4.6, 4.6]) b.add(paint, ribbon(a, z, d - 0.05, d + 0.05, y + 0.008), null, 0xf2efe8); for (let s = a; s < z - 2; s += 6) b.add(paint, ribbon(s, s + 2.4, -0.06, 0.06, y + 0.008), null, 0xe9b03a) }
   track(g.from - 2, g.to + 2)
   // Banks: flat verge, then a slope down to the water
   b.add(grass, ribbon(g.from, west, -8.4, 12, -0.03), null); b.add(grass, band(g.from, west, 12, -0.03, 19, -0.95), null, 0xe4ecd8); b.add(grass, ribbon(west - 2, M.floodgate, -6.6, 6.6, -0.05), null)
@@ -366,21 +366,22 @@ function river() {
     for (let i = 0; i < 26; i++) { const x = r.range(40, 2000), y = r.range(24, 110); c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.arc(x - 12, y, 13, 3.5, 6); c.arc(x + 12, y, 13, 3.4, 5.9); c.stroke() }
     for (let i = 0; i < 18; i++) { const x = r.range(40, 2000); c.fillStyle = ['#fff3d6', '#f7c948', '#d8343f'][i % 3]; for (let j = 0; j < 6; j++) { c.beginPath(); c.arc(x + Math.cos(j * 1.05) * 12, 218 + Math.sin(j * 1.05) * 12, 8, 0, 7); c.fill() } }
   }) })
-  const grid = (s: number) => g.from + 6 + Math.round((s - g.from - 6) / 8) * 8, lot = [grid(M.guanshan + 74), grid(west - 14)] // 觀山: the wall steps back for a car park
-  const painted = [[g.from + 46, g.from + 120], [M.guanshan - 34, M.guanshan + 30]]
-  for (let s = g.from + 6; s < west; s += 8) {
+  const grid = (s: number) => g.from + 6 + Math.round((s - g.from - 6) / 8) * 8, lot = [grid(M.guanshan + 74), grid(M.guanshan + 106)] // 觀山: the wall steps back for a car park, then gives way to a low grass levee under an open sky
+  const painted = [[g.from + 70, g.from + 102], [M.guanshan - 18, M.guanshan + 14]]
+  for (let s = g.from + 6; s < lot[1]; s += 8) {
     const on = painted.some(([a, z]) => s >= a && s < z); if (on || (s >= lot[0] - 0.1 && s < lot[1] - 0.1)) continue
     b.add(two, band(s, Math.min(west, s + 8), -8.4, -1, -8.4, 6.4), null, s > M.guanshan + 70 ? 0xb4b2aa : r.pick([0x5f5d58, 0x55544f, 0x6b6862]))
   }
   for (const [a, z] of painted) { const a0 = g.from + 6 + Math.ceil((a - g.from - 6) / 8) * 8, z0 = g.from + 6 + Math.ceil((z - g.from - 6) / 8) * 8; const w = band(a0, z0, -8.4, -1, -8.4, 6.4, 45), t = w.attributes.uv; for (let i = 1; i < t.count; i += 2) t.setY(i, 1); b.add(mural, w, null) }
-  for (const [a, z] of [[g.from + 6, lot[0]], [lot[1], west]]) { b.add(two, band(a, z, -8, 6.4, -9.4, 6.4), null, 0xb9b3a8); b.add(grass, band(a, z, -9.4, 6.4, -15, -1), null) }
+  b.add(two, band(g.from + 6, lot[0], -8, 6.4, -9.4, 6.4), null, 0xb9b3a8); b.add(grass, band(g.from + 6, lot[0], -9.4, 6.4, -15, -1), null)
+  for (const [d0, y0, d1, y1] of [[-6.6, -0.03, -11, -0.03], [-11, -0.03, -17, 2.1], [-17, 2.1, -20, 2.1], [-20, 2.1, -27, -0.6]]) b.add(grass, band(lot[1], west + 2, d0, y0, d1, y1), null)
   {
     const [a, z] = lot; b.add(asphalt, ribbon(a, z, -16.6, -5.6, 0.004), null); b.add(two, band(a, z, -17, -0.5, -17, 3.4), null, 0x9b978d)
-    for (const s of [a, z]) { const p = place(s, -12.7); b.box(solid, at(p.x, p.y, p.z, p.heading), 8.8, 6.4, 0.5, 0, 3.2, 0, 0xa09d95) }
+    const end = place(a, -12.7); b.box(solid, at(end.x, end.y, end.z, end.heading), 8.8, 6.4, 0.5, 0, 3.2, 0, 0xa09d95)
     for (let s = a + 2; s < z - 1.5; s += 2.7) { const p = place(s, -10.2); b.box(paint, at(p.x, p.y, p.z, p.heading), 5, 0.02, 0.1, 0, 0.03, 1.35, 0xffffff); if (r.chance(0.9)) car(q.casting, at(p.x, p.y, p.z, p.heading + (r.chance(0.5) ? 1 : -1) * Math.PI / 2), r.pick(CARS.slice(2))) }
     q.row(a - 6, z + 6, -1, 20, { gap: 15, floors: [5, 8], styles: [0, 0, 1], mix: 0, shops: false, busy: 0.7 })
   }
-  for (let s = g.from + 8; s < west - 2; s += r.range(0.7, 2.6)) if (!painted.some(([a, z]) => s > a - 4 && s < z + 8) && !(s > M.guanshan + 70)) { const p = place(s, -8.1); q.grove.add('shrub', { x: p.x, z: p.z }, r.range(0.8, 1.5), r.pick([5.5, 5.6, 5.8, 5, 4.2, 3])) } // creepers hanging down the wall
+  for (let s = g.from + 8; s < lot[0]; s += r.range(0.7, 2.6)) if (!painted.some(([a, z]) => s > a - 4 && s < z + 8) && !(s > M.guanshan + 70)) { const p = place(s, -8.1); q.grove.add('shrub', { x: p.x, z: p.z }, r.range(0.8, 1.5), r.pick([5.5, 5.6, 5.8, 5, 4.2, 3])) } // creepers hanging down the wall
   { // 環東大道 runs overhead on the levee side
     const y = 10.5, e1 = M.guanshan + 40; b.add(two, band(g.from + 4, e1, -20.4, y, -8.6, y, 4, 2, true), null, 0x8f8d88); for (const d of [-8.6, -20.4]) b.add(two, band(g.from + 4, e1, d, y - 0.6, d, y + 1.2, 4, 2, true), null, 0xa5a39d)
     for (const d of [-17.4, -14.4, -11.4]) b.add(two, band(g.from + 4, e1, d, y - 1.4, d, y, 4, 2, true), null, 0x7c7a75)
@@ -389,9 +390,9 @@ function river() {
   // Dark railings by 南湖, yellow ones by 成美; 觀山 is open grass
   for (const [a, z, c] of [[g.from + 4, g.from + 112, 0x26292b], [g.from + 116, M.guanshan + 20, 0xd9a520]]) { for (const h of [0.55, 1.05]) b.add(two, band(a, z, 6.3, h, 6.3, h + 0.09), null, c); for (let s = a; s < z; s += 2.4) { const p = place(s, 6.3); b.box(solid, at(p.x, p.y, p.z, p.heading), 0.08, 1.1, 0.08, 0, 0.55, 0, c) } }
   for (let s = M.guanshan - 60; s < M.guanshan - 36; s += 0.8) { const p = place(s, -8.1); b.box(solid, at(p.x, p.y, p.z, p.heading), 0.2, 2.6, 0.45, 0, 4.6, 0, 0xb3b43a) } // yellow-green slats on the wall
-  { // The wall carries on west, then turns north with a floodgate in it
-    const w = place(west, -8.4), f = place(M.floodgate, 0), wall = (x: number, z: number, hx: number, hz: number) => b.box(solid, at(x, 0, z), hx * 2, 5.6, hz * 2, 0, 2.8, 0, 0x9b968c)
-    wall((w.x + LX) / 2, w.z, (w.x - LX) / 2 + 0.4, 0.4); wall(LX, (w.z + f.z + 6) / 2, 0.4, (w.z - f.z - 6) / 2); wall(LX, f.z - 6 - 60, 0.4, 60)
+  { // The levee carries on west to a wall running north, with a floodgate in it
+    const w = place(west, -18.5), f = place(M.floodgate, 0), wall = (x: number, z: number, hx: number, hz: number) => b.box(solid, at(x, 0, z), hx * 2, 5.6, hz * 2, 0, 2.8, 0, 0x9b968c)
+    b.add(grass, new THREE.ExtrudeGeometry(new THREE.Shape([[-8.5, -0.6], [-1.5, 2.1], [1.5, 2.1], [8.5, -0.6]].map(([x, y]) => new THREE.Vector2(x, y))), { depth: w.x - LX, bevelEnabled: false }).rotateY(Math.PI / 2), at(LX, 0, w.z)); wall(LX, (w.z + f.z + 6) / 2, 0.4, (w.z - f.z - 6) / 2); wall(LX, f.z - 6 - 60, 0.4, 60)
     for (let z = f.z - 60; z < w.z - 2; z += 4) if (Math.abs(z + 2 - f.z) > 9) for (let i = 0; i < 2; i++) b.box(solid, at(LX + 0.42, 0, z + 2), 0.06, 2.7, 4, 0, 1.4 + i * 2.75, 0, (Math.round((z - f.z) / 4) + i) % 2 ? 0xb9685a : 0xd9d4ca) // red and white blocks
     for (const z of [-6.4, 6.4]) q.casting.box(solid, at(LX, 0, f.z + z), 2.2, 8, 1.6, 0, 4, 0, 0xcfc8bb); q.casting.box(solid, at(LX, 0, f.z), 2.6, 1.5, 14.6, 0, 7.6, 0, 0x2f7f86)
     const t = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.2), board(800, 96, '#2f7f86', c => { c.fillStyle = '#fff'; c.font = `800 60px ${FONT}`; c.fillText('基六號　塔悠疏散門', 400, 50) })); t.position.set(LX + 1.35, 7.6, f.z); t.rotation.y = Math.PI / 2; q.group.add(t)
@@ -405,7 +406,7 @@ function river() {
   }
   crossing(g.from + 138, 0xd23b2f, 9, 9, true); crossing(M.guanshan - 66, 0x68509a, 8.6, 5, false); crossing(M.guanshan + 64, 0xe9e5da, 10.5, 15, false); crossing(M.guanshan + 120, 0xe8683a, 8.5, 5, true)
   for (let i = 0; i < 150; i++) { const s = r.range(g.from + 8, west - 6), p = place(s, r.chance(0.75) ? r.range(11, 18) : r.range(-7.8, -6.8)); if (s > lot[0] && s < lot[1] && clearance(p.x, p.z, s - 5, s + 5) < 9) continue; q.grove.add('shrub', p, r.range(0.6, 1.5), p.y > 0.9 ? -0.15 : 0) }
-  for (let s = g.from + 12; s < west; s += 17) { const p = place(s + r.range(-4, 4), 9.6); q.grove.add('camphor', p, r.range(0.55, 0.85), -0.05) }
+  for (const [a, z] of [[g.from + 12, g.from + 60], [M.guanshan - 92, M.guanshan - 70], [M.guanshan + 24, M.guanshan + 60]]) for (let s = a; s < z; s += 10) { const p = place(s + r.range(-3, 3), 9.6); q.grove.add('camphor', p, r.range(0.55, 0.85), -0.05) }
   for (let i = 0; i < 26; i++) { const z = e.z - r.range(6, 150), x = r.chance(0.5) ? r.range(LX + 4, LX + 10) : r.range(e.x - 12, e.x - 5); q.grove.add('camphor', { x, z }, r.range(0.7, 1)) }
   // Opposite bank
   for (let i = 0; i < 60; i++) { const s = r.range(g.from - 50, west), p = place(s, r.range(86, 98)); q.grove.add('camphor', { x: p.x, z: p.z }, r.range(0.9, 1.4)) }
