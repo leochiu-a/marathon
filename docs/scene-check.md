@@ -186,3 +186,13 @@
 | 麥5 | 輕微 | 下坡時上方是好幾條交疊的彎匝道 | 一條彎橋加一座直橋 | [B 14:26](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=866s) | `stages.ts:541` 的 `overpass(...)` | 換成彎匝道（可用分支的 `flyover.ts`） | 未修 |
 | 麥6 | 輕微 | 堤頂大道的跨越橋是淡灰綠色 | 飽和翠綠 | [B 12:36](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=756s)、[B 12:52](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=772s)、[C 1:18:00](https://www.youtube.com/watch?v=C45YezjcORI&t=4680s) | `stages.ts:511` | 改 `0x9fb3a8` 一類的灰綠 | 未修 |
 | 麥7 | 輕微 | 堤頂大道後段左側一直有高架橋與綠籬分隔島，右側黑牆與樹 | 高架只在最後一段出現 | [C 1:16:40–1:18:00](https://www.youtube.com/watch?v=C45YezjcORI&t=4600s)、[B 13:36](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=816s) | `stages.ts:518` `deck(...)` | 起點提前約 60 m | 未修 |
+
+### 十三、南京東路到終點（半馬，s 2524–2754）
+
+做得像的：路寬（半寬 9.8 m）、終點門與兩側布條、沿街店面、終點前才聚集的人潮位置。
+
+| 編號 | 程度 | 真實 | 遊戲 | 證據 | 程式 | 建議 | 分支 |
+|---|---|---|---|---|---|---|---|
+| 半終1 | 明顯 | 左側是分隔島，有綠籬或捷運出口長雨棚，對面還有一整組車道，左邊建築很遠 | 左右對稱，兩邊都是人行道和店面 | [B 14:36–15:23](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=876s)、[C 1:23:30–1:28:20](https://www.youtube.com/watch?v=C45YezjcORI&t=5010s) | `stages.ts:539` `nanjing()`、`stages.ts:542-546` | 左側改為分隔島加對向車道，左邊建築移到約 32 m。和終1 共用同一套做法 | 未修 |
+| 半終2 | 明顯 | 終點前左側是連續布條與雨棚，右側才有整排觀眾 | 兩側觀眾一樣多 | [C 1:27:55–1:28:20](https://www.youtube.com/watch?v=C45YezjcORI&t=5275s)、[B 15:21–15:23](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=921s) | `stages.ts:547` `q.crowd(...)` | 左側人數降到約 0.2 | 未修 |
+| 半終3 | 輕微 | 白帳篷在終點後方右側，前方遠處是小巨蛋附近的大樓 | 帳篷兩側都有 | [B 15:21–15:23](https://www.youtube.com/watch?v=AZuWVHg2qQk&t=921s) | `stages.ts:552` | 左側帳篷拿掉 | 未修 |
