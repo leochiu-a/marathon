@@ -1,4 +1,5 @@
-import { defineConfig, type Plugin } from 'vite'
+import type { Plugin } from 'vite'
+import { defineConfig } from 'vitest/config'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 /** Puts the inlined game after the page, so the loading screen shows while the rest is still downloading. */
 const scriptLast: Plugin = {
@@ -9,4 +10,4 @@ const scriptLast: Plugin = {
     page.source = html.slice(0, from) + html.slice(to, end) + html.slice(from, to) + html.slice(end)
   },
 }
-export default defineConfig({ plugins: [viteSingleFile(), scriptLast], build: { chunkSizeWarningLimit: 4000 } })
+export default defineConfig({ plugins: [viteSingleFile(), scriptLast], test: { dir: 'src' }, build: { chunkSizeWarningLimit: 4000 } })
