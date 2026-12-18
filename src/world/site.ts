@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { AID, clearance, type Frame, frameAt, halfAt, livelyAt, place, taken } from '../course'
+import { AID, AID_LEAD, clearance, edgeAt, type Frame, frameAt, halfAt, livelyAt, place, taken } from '../course'
 import { rng, type Rng } from '../rng'
 import { at, Batch, solid } from './batch'
 import { block, building, CELL, facades, STYLES, TILE } from './kit'
@@ -182,7 +182,7 @@ export class Site {
   }
   finish() {
     kmBoards(this.casting, this.group, this.from, this.to); timingMats(this.casting, this.from, this.to)
-    for (const a of AID) if (a.from >= this.from && a.from < this.to) { aidStation(this.casting, this.group, a, this.r); for (let s = a.from; s < a.to; s += 1.5) this.fan(s, a.d + Math.sign(a.d) * 0.75, 0, 0.4, true) }
+    for (const a of AID) if (a.from >= this.from && a.from < this.to) { aidStation(this.casting, this.group, a, this.r); for (let s = a.from - AID_LEAD; s < a.from - 1; s += 2.2) this.cones(s, s + 1, Math.sign(a.d) * (edgeAt(s, a.d) + 0.45)); for (let s = a.from; s < a.to; s += 1.5) this.fan(s, a.d + Math.sign(a.d) * 0.75, 0, 0.4, true) }
     this.group.add(this.still.build(), this.casting.build({ cast: true }), this.grove.build(), this.clutter.build(this.r)); return this
   }
 }
