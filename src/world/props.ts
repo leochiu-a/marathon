@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { AID, type Aid, RACE, halfAt, place, sAtKm } from '../course'
 import { rng, type Rng } from '../rng'
 import { at, Batch, canvasTexture, glow, metal, solid } from './batch'
+import { castoffs, corrals } from './corral'
 import { CROSSINGS, inMedian, paint, ribbon, ringGap } from './road'
 
 export const FONT = '"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif'
@@ -148,6 +149,7 @@ export function renaiProps() {
   for (const k of [-1, 1]) for (let s = -90; s < 595; s += 2.42 * 3) if (busyRenai(s) && !CROSSINGS.some(c => Math.abs(c - s) < 10) && r.chance(0.65)) slogan(b, s, k, median(s) ? 7.4 : 7.04, median(s) ? 0.8 : 0.64)
   for (let s = -140; s < 590; s += 26) for (const k of [-1, 1]) if (!ringGap(s) && !CROSSINGS.some(c => Math.abs(c - s) < 9)) lamp(b, s + 6, k, 9.5, { kind: CROSSINGS.some(c => Math.abs(c - s - 6) < 20) ? 'twin' : 'single', flag: s < 60 || s > 380 })
   for (const c of CROSSINGS) signals(b, group, c + 7.6, 8.4, c < 240 ? '仁愛路四段' : '仁愛路三段', `Sec. ${c < 240 ? 4 : 3}, Ren'ai Rd.`)
+  corrals(group, b); castoffs(b, r, 4, 320)
   // Marquees on the plaza
   for (let i = 0; i < 9; i++) for (const k of [-1, 1]) {
     tent(b, place(-14 - i * 12, k * 20.5), k, [0xfaf6ee, 0xfaf6ee, 0xe8573a, 0xfaf6ee, 0x1f9aa0][i % 5])

@@ -44,3 +44,24 @@ export function finishLine(group: THREE.Group, b: Batch, half: number, y = 0.03)
   const mat = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, 2.6).rotateX(-Math.PI / 2).rotateY(Math.PI), board(2048, 256, '#1d3f86', g => { g.fillStyle = '#fff'; g.font = '900 190px Arial'; for (const x of [480, 1568]) g.fillText('FINISH', x, 140) })); mat.position.y = y; mat.receiveShadow = true; panel.add(mat)
   for (const z of [-2.2, 2.2]) b.box(metal, m, half * 2, 0.03, 0.7, 0, y, z, 0x3a4048)
 }
+
+/** Past the line: tables handing out the finisher's bag and bananas, then a printed wall to have your picture taken against. */
+export function chute(group: THREE.Group, b: Batch, k: number, d: number, from: number) {
+  const s0 = FINISH_S + from, label = (s: number, text: string, bg: string) => {
+    const p = place(s, k * (d + 0.5)), sign = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.55).rotateY(Math.PI), board(384, 140, bg, g => { g.fillStyle = '#fff'; g.font = `900 92px ${FONT}`; g.fillText(text, 192, 76) }))
+    sign.position.set(p.x, p.y + 2.3, p.z); sign.rotation.y = p.heading; group.add(sign); b.add(metal, new THREE.CylinderGeometry(0.04, 0.04, 2.1, 6).translate(0, 1.05, 0), at(p.x, p.y, p.z), 0xb9bec4)
+  }
+  for (let i = 0; i < 6; i++) {
+    const s = s0 + i * 2.1, p = place(s, k * d), m = at(p.x, p.y, p.z, p.heading), bananas = i >= 4
+    b.box(solid, m, 0.62, 0.05, 2, 0, 0.8, 0, 0xf4f1ea); b.box(solid, m, 0.58, 0.55, 1.96, 0, 0.52, 0, bananas ? 0xf0c030 : 0x1d3f86)
+    for (let j = 0; j < 6; j++) if (bananas) b.box(solid, m, 0.45, 0.1, 0.26, 0, 0.88, -0.75 + j * 0.3, 0xf7d743)
+    else b.box(solid, m, 0.34, 0.42, 0.12, -k * 0.05, 1.04, -0.75 + j * 0.3, j % 2 ? 0x2b62ad : 0x1d3f86)
+  }
+  label(s0 - 0.6, '完賽禮', '#1d3f86'); label(s0 + 7.8, '香蕉', '#c99a12')
+  const w = 6, p = place(s0 + 13.4 + w / 2, k * (d + 0.6)), wall = new THREE.Mesh(new THREE.PlaneGeometry(w, 2.4), board(1024, 410, '#1d3f86', g => {
+    const q = g.createLinearGradient(0, 0, 1024, 0); q.addColorStop(0, '#3f78c4'); q.addColorStop(0.6, '#1d3f86'); q.addColorStop(1, '#c8643c'); g.fillStyle = q; g.fillRect(0, 0, 1024, 410)
+    g.fillStyle = '#fff'; g.font = `900 150px ${FONT}`; g.fillText('我完賽了！', 512, 170); g.font = `800 70px ${FONT}`; g.fillText(`跑・台北 ${RACE.km} 公里`, 512, 320)
+  }))
+  wall.position.set(p.x, p.y + 1.35, p.z); wall.rotation.y = p.heading + (k > 0 ? -Math.PI / 2 : Math.PI / 2); group.add(wall)
+  b.box(solid, at(p.x, p.y, p.z, p.heading), 0.08, 2.5, w + 0.1, k * 0.06, 1.3, 0, 0xdfe1e3)
+}

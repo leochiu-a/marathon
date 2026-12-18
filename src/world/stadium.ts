@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { FINISH_S, MARK as M, place, TRACK } from '../course'
 import { at, beam, flat, glow, metal, solid, V } from './batch'
-import { finishLine, hoardings } from './finish'
+import { chute, finishLine, hoardings } from './finish'
 import { facades, TILE } from './kit'
 import { asphalt, grass, paint, paving, ribbon } from './road'
 import type { Site } from './site'
@@ -72,5 +72,5 @@ export function stadium(q: Site) {
   for (const k of [-1, 1]) hoardings(c, M.home + (k > 0 ? 2 : 4), FINISH_S + 22, k, 5.5, 1.05, 0.1)
   q.crowd(M.home + 2, FINISH_S + 22, 0.9, [1], 1.2); q.crowd(FINISH_S - 24, FINISH_S + 20, 0.4, [-1], 1.2)
   for (let i = 0; i < 3; i++) tent(c, place(FINISH_S + 4 + i * 6, -10.5), -1, 0xf6f6f3)
-  finishLine(q.group, c, 5, 0.11)
+  finishLine(q.group, c, 5, 0.11); chute(q.group, c, -1, 6.1, 24)
 }

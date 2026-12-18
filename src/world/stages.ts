@@ -14,7 +14,7 @@ import { rng } from '../rng'
 import { shopfronts } from './shopfronts'
 import { band, Site } from './site'
 import { bus, mailboxes, metro } from './street'
-import { finishLine, hoardings } from './finish'
+import { chute, finishLine, hoardings } from './finish'
 import { stadium } from './stadium'
 import { CHONGQING, MINGSHUI, NANJING, TAYOU, TAYOU_END, ZHONGHUA, ZHONGSHAN, ZHONGXIAO } from './streets'
 import { renaiTrees } from './trees'
@@ -621,7 +621,7 @@ function nanjing() {
   signals(q.casting, q.group, gaps[0] + 7, 10.3, '南京東路五段', 'Sec. 5, Nanjing E. Rd.'); signals(q.casting, q.group, end + 2, 10.3, '健康路', 'Jiankang Rd.')
   // The last stretch: cloth on both sides right up to the gantry, marquees behind it
   for (const k of [-1, 1]) hoardings(q.casting, M.finish - 62, M.finish + 24, k, halfAt(M.finish) + 0.5)
-  finishLine(q.group, q.casting, halfAt(M.finish), 0.06)
+  finishLine(q.group, q.casting, halfAt(M.finish), 0.06); chute(q.group, q.casting, -1, halfAt(M.finish) + 0.6, 26)
   for (let i = 0; i < 5; i++) tent(q.casting, place(M.finish + 16 + i * 8, 12.9), 1, 0xf6f6f3); for (let i = 0; i < 6; i++) tent(q.casting, place(M.finish - 52 + i * 7, -12.2), -1, 0xe9eef2) // awnings behind the cloth on the left
   q.blocks({ from: g.from - 30, to: end, tall: 1.1, only: (x, z) => x < BEND.west - 14 && z > -138 + shift().z }); return q.finish()
 }

@@ -92,7 +92,7 @@ async function begin() {
   if (mode === 'countdown' || mode === 'race' || hurry) return
   sound.start(); void stayAwake(true) // both have to happen within the tap
   if (world.built < 1) { hurry = true; document.body.classList.add('loading'); await stocked; hurry = false; document.body.classList.remove('loading') }
-  reset(); resolution.restart(); mode = late() ? 'race' : 'countdown'; $('title').hidden = $('result').hidden = true; document.body.classList.remove('menu'); hud.show(true); hud.clearPop(); hud.count('')
+  reset(); resolution.restart(); mode = late() ? 'race' : 'countdown'; $('title').hidden = $('result').hidden = true; document.body.classList.remove('menu'); hud.show(true); hud.clearPop(); hud.count('');
   if (late()) { hud.pop(`${from.name}　${from.note}`, 3.5); sound.beep(true) } else hud.pop(`主持人：${RACE.name}跑者早安！一起倒數！`, 2.6)
 }
 function menu() { reset(); mode = 'title'; $('result').hidden = true; $('title').hidden = false; document.body.classList.add('menu'); hud.show(false); hud.clearPop(); $('start').focus() }
@@ -106,7 +106,7 @@ function finish() {
   mode = 'done'
   const net = raceClock - passedLineAt, rank = crowd.rank(), pace = net / RACE.km
   splits.push((raceClock - splitClock) / (RACE.km - splitKm))
-  $('rTime').textContent = hms(net); $('rPace').textContent = `${mmss(pace)}/公里`; $('rRank').textContent = `${rank} / 1,000`; $('rBest').textContent = `${mmss(Math.min(...splits))}/公里`; $('rStamina').textContent = String(Math.round(body.stamina))
+  $('rTime').textContent = hms(net); $('rGun').textContent = passedLineAt < 1 ? '' : `晶片時間。大會時間 ${hms(raceClock)}，多了走到起跑線的 ${Math.round(passedLineAt)} 秒`; $('rPace').textContent = `${mmss(pace)}/公里`; $('rRank').textContent = `${rank} / 1,000`; $('rBest').textContent = `${mmss(Math.min(...splits))}/公里`; $('rStamina').textContent = String(Math.round(body.stamina))
   $('rSplits').replaceChildren(...splits.map((v, i) => { const li = document.createElement('li'), b = document.createElement('b'), end = i === splits.length - 1 ? '終點' : `${(Math.floor(RACE.km / 5) - (splits.length - 2 - i)) * 5}K`; b.textContent = mmss(v); li.append(end, b); return li }))
   $('rEggs').textContent = eggs.met.size ? `遇到的彩蛋：${[...eggs.met].join('、')}` : `路上有${'零一二三四五六七八'[eggs.total]}個彩蛋，這次都沒遇到。`
   if (eggs.met.has('舉牌阿嬤')) $('rEggs').textContent += '。阿嬤有看到你跑完。'
@@ -165,6 +165,7 @@ function update(dt: number) {
       if (was < 1.2 && doneFor >= 1.2) hud.show(false)
       if (was < 6.2 && doneFor >= 6.2) { snap = 1; sound.shutter() }
       if (was < 4.2 && doneFor >= 4.2) hud.pop('志工幫你掛上獎牌，披上毛巾', 3.4)
+      if (was < 6.6 && doneFor >= 6.6) hud.pop('往前領完賽禮和香蕉，再去背板前拍一張', 2.4)
     }
     const s0 = p.s, ph0 = p.phase, { ahead } = crowd.step(dt, sinceGun, steer)
     const met = eggs.step(dt, crowd, body, s0, mode === 'done', time)
