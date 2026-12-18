@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { type Aid, halfAt, place } from '../course'
+import { type Aid, halfAt, place, TOILETS } from '../course'
 import { FARE, fareAt, type Item } from '../fare'
 import type { Rng } from '../rng'
 import { at, Batch, canvasTexture, metal, solid } from './batch'
@@ -30,6 +30,21 @@ function lay(b: Batch, m: THREE.Matrix4, item: Item, k: number, r: Rng) {
     else if (item === 'soup') { round(new THREE.CylinderGeometry(0.21, 0.21, 0.36, 18), X * 0.8, 1, 0.45, 0xc3c8cc, metal); round(new THREE.CylinderGeometry(0.22, 0.22, 0.03, 18), X * 0.8, 1.19, 0.45, 0xd9dde0, metal) }
     else for (let i = 0; i < 5; i++) { const z = -0.7 + i * 0.16, dark = item === 'cola'; round(new THREE.CylinderGeometry(0.05, 0.05, 0.26, 7, 1, true), X * 1.2, 0.95, z, dark ? 0x2a120c : 0xcfe9f5); round(new THREE.CylinderGeometry(0.018, 0.05, 0.06, 7, 1, true), X * 1.2, 1.11, z, dark ? 0x2a120c : 0xcfe9f5); round(new THREE.CylinderGeometry(0.02, 0.02, 0.03, 6), X * 1.2, 1.15, z, dark ? 0xc8281f : 0x2f7fb8) }
   }
+}
+
+/** A row of portable toilets facing the road, if one stands between s0 and s1. Returns where the queue waits. */
+export function toilets(b: Batch, group: THREE.Group, s0: number, s1: number) {
+  return TOILETS.filter(t => t.s >= s0 && t.s < s1).flatMap(({ s, side: k }) => {
+    const d = k * (halfAt(s) + 1.7)
+    for (let i = 0; i < 5; i++) {
+      const p = place(s + i * 1.3, d), m = at(p.x, p.y, p.z, p.heading + (k > 0 ? -Math.PI / 2 : Math.PI / 2))
+      b.box(solid, m, 1.2, 2.25, 1.15, 0, 1.13, 0, 0x2f6fb0); b.box(solid, m, 1.26, 0.08, 1.21, 0, 2.29, 0, 0xf2f2ee)
+      b.box(solid, m, 0.8, 1.85, 0.03, 0, 1.05, 0.59, i === 2 ? 0x3f8a4f : 0x24588f); b.box(solid, m, 0.1, 0.06, 0.03, 0.28, 1.15, 0.61, i === 2 ? 0x3fd06a : 0xd84a3a)
+    }
+    const p = place(s - 1.4, k * (halfAt(s) + 0.9)), sign = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.5).rotateY(Math.PI), board(384, 136, '#2f6fb0', g => { g.fillStyle = '#fff'; g.font = `900 84px ${FONT}`; g.fillText('流動廁所', 192, 74) }))
+    sign.position.set(p.x, p.y + 2.2, p.z); sign.rotation.y = p.heading; group.add(sign); b.add(metal, new THREE.CylinderGeometry(0.04, 0.04, 2, 6).translate(0, 1, 0), at(p.x, p.y, p.z), 0xb9bec4)
+    return Array.from({ length: 7 }, (_, i) => ({ s: s - 1 - i * 0.62, d: k * (halfAt(s) + 1.5) }))
+  })
 }
 
 /** A drink station: named tables in the order runners reach them, then bins, with what people dropped all around. */

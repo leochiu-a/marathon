@@ -19,6 +19,8 @@ export let RACE!: Race, MARK!: Race['marks'], STAGES!: Stage[], FINISH_S!: numbe
 export interface Aid { from: number; to: number; d: number }
 /** Drink tables; d is negative on the left-hand side. */
 export let AID!: Aid[]
+/** Portable toilets on the pavement just past the first drink stations, where the queues are longest. */
+export let TOILETS!: { s: number; side: number }[]
 /** Where the roadside surprises stand. */
 export let EGG!: Race['eggs']
 let samples: { x: number; z: number; hx: number; hz: number; s: number }[] = []
@@ -48,6 +50,7 @@ export function setRace(race: Race) {
   RING_S = MARK.ring + (RING_RADIUS * 96 * deg) / 2; ringCentre = place(RING_S, -RING_RADIUS)
   // Tables stand out in the road, a lane in from the kerb where there is room, with the crew behind them
   AID = race.aid.map(([from, side]) => { const half = halfAt(from + 10); return { from, to: from + 22, d: side * (half - 0.05 - (half - 4) * 0.7) } })
+  TOILETS = AID.filter((a, i) => i < 4 && !AID.some((b, j) => j < i && b.from === a.from)).map(a => { const clock = [5, 10, 15, 20].map(sAtKm).find(c => Math.abs(c - a.to - 8) < 14); return { s: clock ? clock + 9 : a.to + 5, side: Math.sign(a.d) } }) // clear of the race clocks
 }
 
 export const stageAt = (s: number) => STAGES.findLast(q => s >= q.from) ?? STAGES[0]
@@ -110,7 +113,7 @@ export function livelyAt(s: number) {
 }
 
 /** Is (s, d) needed by one of them? */
-export const taken = (s: number, d: number) => [...RACE.squads, ...RACE.medics].some(([q, side]) => d * side > 0 && Math.abs(q - s) < 5 && Math.abs(d) < halfAt(q) + 4) || RACE.photos.some(([q, side]) => d * side > 0 && Math.abs(q - s) < 1.6 && Math.abs(d) < halfAt(q) + 2) || Object.values(EGG).some((e: Post) => d * e.d > 0 && Math.abs(e.s - s) < e.half && Math.abs(Math.abs(d) - Math.abs(e.d)) < 2)
+export const taken = (s: number, d: number) => TOILETS.some(t => d * t.side > 0 && s > t.s - 3 && s < t.s + 10 && Math.abs(d) < halfAt(t.s) + 4) || [...RACE.squads, ...RACE.medics].some(([q, side]) => d * side > 0 && Math.abs(q - s) < 5 && Math.abs(d) < halfAt(q) + 4) || RACE.photos.some(([q, side]) => d * side > 0 && Math.abs(q - s) < 1.6 && Math.abs(d) < halfAt(q) + 2) || Object.values(EGG).some((e: Post) => d * e.d > 0 && Math.abs(e.s - s) < e.half && Math.abs(Math.abs(d) - Math.abs(e.d)) < 2)
 
 export const streetAt = (s: number) => s < 8 ? '市民廣場' : RACE.streets.findLast(q => s >= q[0])?.[1] ?? '仁愛路四段'
 
