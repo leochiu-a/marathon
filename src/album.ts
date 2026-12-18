@@ -17,5 +17,6 @@ export class Album {
     $('rPhotos').replaceChildren(...this.prints.map(({ picture, caption }) => {
       const a = document.createElement('a'), text = document.createElement('span'); a.href = picture.toDataURL('image/jpeg', 0.9); a.download = `跑台北 ${caption}.jpg`.replace(/:/g, '-'); a.title = '存下這張照片'; text.textContent = caption; a.append(picture, text); return a
     }))
+    const show = $('rShow'); show.textContent = `看沿途照片（${this.prints.length}）`; show.hidden = !this.prints.length
   }
 }

@@ -92,10 +92,10 @@ async function begin() {
   if (mode === 'countdown' || mode === 'race' || hurry) return
   sound.start(); void stayAwake(true) // both have to happen within the tap
   if (world.built < 1) { hurry = true; document.body.classList.add('loading'); await stocked; hurry = false; document.body.classList.remove('loading') }
-  reset(); resolution.restart(); mode = late() ? 'race' : 'countdown'; $('title').hidden = $('result').hidden = true; document.body.classList.remove('menu'); hud.show(true); hud.clearPop(); hud.count('')
+  reset(); resolution.restart(); mode = late() ? 'race' : 'countdown'; $('title').hidden = $('result').hidden = true; $('result').classList.remove('photos'); document.body.classList.remove('menu'); hud.show(true); hud.clearPop(); hud.count('')
   if (late()) { hud.pop(`${from.name}　${from.note}`, 3.5); sound.beep(true) } else hud.pop(`主持人：${RACE.name}跑者早安！一起倒數！`, 2.6)
 }
-function menu() { reset(); mode = 'title'; $('result').hidden = true; $('title').hidden = false; document.body.classList.add('menu'); hud.show(false); hud.clearPop(); $('start').focus() }
+function menu() { reset(); mode = 'title'; $('result').hidden = true; $('result').classList.remove('photos'); $('title').hidden = false; document.body.classList.add('menu'); hud.show(false); hud.clearPop(); $('start').focus() }
 function choose(q: typeof from) {
   from = q; for (const b of $('stages').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === q.id))
   $('start').textContent = late() ? `從${q.name}開始` : '站上起跑線'
@@ -121,6 +121,9 @@ function setWeather(w: Weather) {
   for (const b of $('weathers').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.id === w.id))
 }
 $('start').onclick = $('again').onclick = begin; $('menu').onclick = menu
+// Where the screen is too small to show them beside the result, the photos open over it
+const photos = (on: boolean) => { $('result').classList.toggle('photos', on); if (!on) $('rShow').focus() }
+$('rShow').onclick = () => photos(true); $('rClose').onclick = () => photos(false); $('rPhotos').onclick = e => { if (e.target === e.currentTarget) photos(false) }
 const UP = ['ArrowUp', 'KeyW'], DOWN = ['ArrowDown', 'KeyS']
 /** One tap moves the target to the next five seconds per km; holding the key glides. */
 const nudge = (by: number) => { targetPace = clampPace(Math.round(targetPace / 5) * 5 + by); gliding = 0 }
