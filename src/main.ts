@@ -66,7 +66,7 @@ addEventListener('resize', resize); resize()
 
 type Mode = 'title' | 'countdown' | 'race' | 'done'
 let mode: Mode = 'title', time = 0, sinceGun = -COUNTDOWN, raceClock = 0, passedLineAt = -1, paused = false
-let crowd: Crowd, looks: Look[], body: Body, targetPace = RACE.steady, taken: Item[] = [], sipWait = 0, clapWait = 0, row = 0, heat = 0.3, splitKm = 0, splitClock = 0, splits: number[] = [], stage = STAGES[0], bumpWait = 0, warned = false, fov = 55
+let crowd: Crowd, looks: Look[], body: Body, targetPace = RACE.steady, taken: Item[] = [], sipWait = 0, clapWait = 0, row = 0, heat = 0.3, splitKm = 0, splitClock = 0, lapKm = 0, lapClock = 0, splits: number[] = [], stage = STAGES[0], bumpWait = 0, warned = false, fov = 55
 let from = STAGES[0] // where the next race starts
 let snap = 0 // a photograph is due, from this side: -1 left, 1 right
 let sprayWait = 0
@@ -86,7 +86,7 @@ function reset() {
   if (late()) { // the first part is taken as run at the race's steady pace
     sinceGun = 9999; passedLineAt = 0; raceClock = from.km0 * RACE.steady; body.stamina = Math.max(40, 100 - body.drainPerKm(speedForPace(RACE.steady), 0.3) * from.km0 + SIP * AID.filter(a => a.to < from.from).length); body.heart = 148; crowd.player.run = 1
   }
-  eggs.reset(); calls.reset(); staff.reset(); cup.reset(); album.reset(); snap = sprayWait = doneFor = 0; taken = []; clapWait = 0; row = 0; heat = 0.3; splits = []; splitKm = Math.floor(kmAt(s) / 5) * 5; splitClock = splitKm * RACE.steady; stage = stageAt(Math.max(0, s)); warned = false; camD.v = 0.4; camD.y = heightAt(s)
+  eggs.reset(); calls.reset(); staff.reset(); cup.reset(); album.reset(); snap = sprayWait = doneFor = 0; taken = []; clapWait = 0; row = 0; heat = 0.3; splits = []; splitKm = Math.floor(kmAt(s) / 5) * 5; splitClock = splitKm * RACE.steady; lapKm = Math.floor(kmAt(s)); lapClock = lapKm * RACE.steady; body.reset(); body.fuel = AID.filter(a => a.to < s).length; stage = stageAt(Math.max(0, s)); warned = false; camD.v = 0.4; camD.y = heightAt(s)
 }
 async function begin() {
   if (mode === 'countdown' || mode === 'race' || hurry) return
@@ -188,17 +188,26 @@ function update(dt: number) {
       if (p.s >= MARK.track && s0 < MARK.track) { sound.roar(); heat = 1.4 } // out of the gate, into the stadium
       const shot = staff.shoot(s0, p.s, time); if (shot) { snap = shot; sound.shutter(); hud.pop('攝影師拍到你了！', 1.6) }
       const medics = staff.medicsAhead(s0, p.s); if (medics) hud.pop(`前方醫護站，靠${medics > 0 ? '右' : '左'}側可以噴痠痛噴霧`, 3)
-      sprayWait -= dt; if (sprayWait < 0 && staff.reaches(p.s, p.d)) { sprayWait = 20; staff.spray(time); sound.spray(); body.recover(4); hud.pop('腳涼涼的，體力 +4', 1.8) }
+      sprayWait -= dt; if (sprayWait < 0 && staff.reaches(p.s, p.d)) { sprayWait = 20; staff.spray(time); sound.spray(); body.recover(4); hud.pop(body.sore > 0 ? '噴了藥，小腿鬆開了' : '腳涼涼的，體力 +4', 1.8); body.sore = 0 }
       sipWait -= dt; const aid = aidNear(p.s, p.d)
       const item = aid && Math.abs(p.d - aid.d) < 2.3 && sipWait < 0 ? fareAt(aid, p.s) : null
-      if (aid && item && !taken.includes(item)) { const q = FARE[item]; taken.push(item); sipWait = 0.9; cup.take(Math.sign(aid.d), item); body.recover(q.stamina); body.heart -= q.heart; if (item !== 'banana') sound.water(); hud.pop(`${q.said}，體力 +${q.stamina}`, 1.5) }
+      if (aid && item && !taken.includes(item)) { const q = FARE[item]; taken.push(item); sipWait = 0.9; cup.take(Math.sign(aid.d), item); body.recover(q.stamina); body.heart -= q.heart; body.fuel += q.fuel ?? 0; if (item !== 'banana') sound.water(); hud.pop(`${q.said}，體力 +${q.stamina}`, 1.5) }
       const next = AID.filter(a => p.s > a.from - 40 && s0 <= a.from - 40); if (next.length) { taken = []; hud.pop(`前方補給站，${next.length > 1 ? '兩側都有' : `靠${next[0].d > 0 ? '右' : '左'}側跑`}：${fare(next[0]).map(q => FARE[q].name).join('、')}`, 3.5) }
       clapWait -= dt
       if (p.d ** 2 > 0 && clapWait < 0 && p.v > 1 && world.handAt(p.s, p.d)) { clapWait = 1.5; body.recover(0.3); sound.clap(); heat = Math.min(1.4, heat + 0.2); hud.pop('擊掌！', 0.9) }
       if (clapWait < 1.05 && p.v > 1 && eggs.handAt(p.s, p.d)) { clapWait = 1.5; body.recover(0.4); sound.clap(); heat = Math.min(1.4, heat + 0.1); hud.pop(`一路擊掌 ×${++row}`, 1.2) }
       bumpWait -= dt; if (ahead && p.s > 20 && p.v < p.target * 0.72 && bumpWait < 0) { bumpWait = 25; hud.pop('前面塞住了，往兩側找空隙', 2) }
       if (!warned && body.stamina < 25) { warned = true; hud.pop('體力快沒了。放慢到 6:30 以後會慢慢回復', 3.5) }
-      const km = kmAt(p.s); if (km >= splitKm + 5 && km < RACE.km) { const each = (raceClock - splitClock) / 5; splits.push(each); splitKm += 5; splitClock = raceClock; hud.pop(`${splitKm} 公里　平均 ${mmss(each)}`, 2.8); sound.beep() }
+      const km = kmAt(p.s), cramped = body.cramp > 0; body.ease(dt, p.s > 0 ? kmAt(p.s) - kmAt(Math.max(0, s0)) : 0)
+      if (cramped && body.cramp <= 0) hud.pop('好一點了。先慢慢跑，找醫護站噴一下', 3)
+      if (km >= lapKm + 1 && km < RACE.km) {
+        lapKm = Math.floor(km); const lap = raceClock - lapClock; lapClock = raceClock; sound.watch()
+        const hit = body.kilometre(lapKm, p.v, RACE.km, Math.random())
+        if (hit === 'wall') hud.pop('撞牆了！腿突然變得好重。放慢撐過去，吃點東西會好一點', 4.5)
+        else if (hit === 'cramp') hud.pop('小腿抽筋了！先停下來拉一拉', 3.5)
+        else if (lapKm % 5) hud.pop(`手錶：第 ${lapKm} 公里 ${mmss(lap)}`, 1.6)
+      }
+      if (km >= splitKm + 5 && km < RACE.km) { const each = (raceClock - splitClock) / 5; splits.push(each); splitKm += 5; splitClock = raceClock; hud.pop(`${splitKm} 公里　平均 ${mmss(each)}`, 2.8); sound.beep() }
       if (p.s >= FINISH_S) { sound.beep(true); sound.gun(); sound.roar(); confetti.fire(FINISH_S + 13); hud.pop(`完賽！${RACE.km} 公里`, 4); heat = 1.4; finish() }
       hud.update({ v: p.v, pace: paceForSpeed(p.v), target: targetPace, heart: body.heart, stamina: body.stamina, advice: advise(sprint ? p.target : speedForPace(targetPace), RACE.km - kmAt(p.s)), draft: draft > 0.3 && p.v > 2, km: kmAt(p.s), place: streetAt(p.s), clock: passedLineAt < 0 ? 0 : raceClock - passedLineAt, rank: crowd.rank(), dt })
     } else if (mode === 'countdown') hud.update({ v: 0, pace: 0, target: targetPace, heart: body.heart, stamina: 100, advice: advise(speedForPace(targetPace), RACE.km), draft: false, km: 0, place: '市民廣場', clock: 0, rank: crowd.rank(), dt })

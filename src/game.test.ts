@@ -42,6 +42,22 @@ describe.each(RACES)('$name drink stations', race => {
     expect(fare(AID[0])).toHaveLength(2); expect(fare(AID.at(-1)!)).toContain('sponge')
   })
 })
+describe('the wall and cramp', () => {
+  it('an empty tank late in a full marathon hits the wall, once, and food staves it off', () => {
+    const b = new Body(); b.stamina = 30
+    expect(b.kilometre(20, speedForPace(340), 42.195, 1)).toBeNull()
+    expect(b.kilometre(29, speedForPace(340), 42.195, 1)).toBe('wall'); expect(b.topSpeed).toBeLessThan(speedForPace(400))
+    b.ease(0, 3); expect(b.wall).toBe(0); expect(b.kilometre(31, speedForPace(340), 42.195, 1)).toBeNull()
+    const fed = new Body(); fed.stamina = 30; fed.fuel = 5; expect(fed.kilometre(29, speedForPace(340), 42.195, 1)).toBeNull()
+    const half = new Body(); half.stamina = 10; expect(half.kilometre(20, speedForPace(340), 21.0975, 1)).toBeNull()
+  })
+  it('a cramp stops the runner, then leaves a limp', () => {
+    const b = new Body(); b.stamina = 15; b.kilometre(29, speedForPace(340), 42.195, 1)
+    expect(b.kilometre(30, speedForPace(340), 42.195, 0)).toBe('cramp'); expect(b.topSpeed).toBe(0)
+    b.ease(5, 0); expect(b.topSpeed).toBeGreaterThan(0); expect(b.topSpeed).toBeLessThanOrEqual(speedForPace(390))
+    b.ease(0, 2); expect(b.sore).toBe(0)
+  })
+})
 describe('body', () => {
   const run = (b: Body, pace: number, km: number) => { for (let k = 0; k < km && b.stamina > 0; k += 0.1) b.step({ v: speedForPace(pace), draft: 0, km: 0.1, raceSeconds: pace / 10 }); return b.stamina }
   it('lasts a full marathon at 5:40 but not at 5:00', () => { expect(run(new Body(), 340, 42.2)).toBeGreaterThan(5); expect(run(new Body(), 300, 26)).toBeGreaterThan(5); expect(run(new Body(), 300, 42.2)).toBe(0) })

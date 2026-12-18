@@ -86,6 +86,8 @@ export class Sound {
   }
   /** A chip read at a timing mat. A pack crossing together runs into one chatter. */
   chip(gain: number) { if (!this.c || this.c.currentTime < this.chipped) return; this.chipped = this.c.currentTime + 0.06; this.tone(1960 + Math.random() * 60, 0.07, gain) }
+  /** The watch on the wrist, at each kilometre. */
+  watch() { this.tone(2900, 0.05, 0.05); setTimeout(() => this.tone(2900, 0.05, 0.05), 110) }
   beep(high = false) { this.tone(high ? 880 : 587, 0.16, 0.16) }
   gun() { this.burst(5200, 0.7, 1.1); this.tone(160, 0.3, 0.8, 40) }
   whistle() { for (const f of [523, 659, 784]) this.tone(f, 0.55, 0.07, f * 0.985); this.burst(3200, 0.5, 0.12, 'bandpass') }
